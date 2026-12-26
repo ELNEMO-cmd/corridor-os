@@ -1,0 +1,146 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+tool=${0##*/}
+case "$tool:${*}" in
+    corridor-miner:on|corridor-miner:off|corridor-miner:event|corridor-miner:resume|corridor-guest-release:|corridor-gpu-release:) ;;
+    *) echo 'Usage: corridor-miner on|off|event|resume or corridor-gpu-release' >&2; exit 2 ;;
+esac
+if ! systemd-detect-virt --vm --quiet; then
+    if [[ $tool != corridor-miner ]]; then
+        echo 'GPU release is available only in the Corridor guest.' >&2
+        exit 1
+    fi
+    exit 0
+fi
+if (( EUID != 0 )); then
+    echo 'Run this command with sudo in the guest.' >&2
+    exit 1
+fi
+
+if [[ $tool != corridor-miner && ${CORRIDOR_RELEASE_RUNNING:-} != 1 ]]; then
+    if CORRIDOR_RELEASE_RUNNING=1 timeout --kill-after=2s 30s "$0"; then
+        exit 0
+    else
+        status=$?
+        if [[ $status == 124 || $status == 137 ]]; then
+            echo 'GPU release timed out after 30 seconds. Check the miner, NVIDIA device holders, and loaded modules.' >&2
+        fi
+        exit "$status"
+    fi
+fi
+
+state=/run/corridor-guest
+mkdir -p "$state"
+exec 9>"$state/miner.lock"
+flock 9
+shopt -s nullglob
+
+miner=miner.service
+if [[ -f /etc/corridor-guest/miner.conf ]]; then
+    miner=$(< /etc/corridor-guest/miner.conf)
+fi
+if [[ ! $miner =~ ^[[:alnum:]_][[:alnum:]_.@-]*\.service$ || $miner == corridor-miner-trigger.service ]]; then
+    echo 'Expected one miner service name in /etc/corridor-guest/miner.conf.' >&2
+    exit 1
+fi
+
+miner_action() {
+    local load_state
+    load_state=$(systemctl show --property=LoadState --value "$miner") ||
+        [[ $load_state == not-found ]] || return 1
+    [[ $load_state == not-found ]] && return 0
+    systemctl "$@" "$miner"
+}
+
+modules_file=$state/nvidia-modules
+
+start_miner_if_enabled() {
+    local gpu
+    [[ ! -e $state/miner.off ]] || return 0
+    for gpu in /sys/bus/pci/drivers/nvidia/*/class; do
+        if [[ -r $gpu && $(< "$gpu") == 0x03* ]]; then
+            miner_action --no-block start
+            return
+        fi
+    done
+}
+
+restore_modules() {
+    local module restored=true
+    [[ -f $modules_file ]] || return 0
+    # A cancelled handoff can leave the PCI device present with its driver unloaded.
+    while IFS= read -r module; do
+        if [[ ! -d /sys/module/$module ]] && ! modprobe "$module"; then
+            restored=false
+        fi
+    done < "$modules_file"
+    "$restored" && rm -f -- "$modules_file"
+}
+
+resume_miner() {
+    local status=0
+    restore_modules || status=$?
+    start_miner_if_enabled || return
+    return "$status"
+}
+
+case "${1:-release}" in
+    on)
+        rm -f -- "$state/miner.off"
+        start_miner_if_enabled
+        ;;
+    event) start_miner_if_enabled ;;
+    resume) resume_miner ;;
+    off)
+        touch "$state/miner.off"
+        miner_action stop
+        ;;
+    release) ;;
+esac
+[[ $tool != corridor-miner ]] || exit 0
+
+for tool in fuser modprobe; do
+    command -v "$tool" >/dev/null || { echo "GPU release requires $tool." >&2; exit 1; }
+done
+# Restore guest state on a failed probe even if the caller loses its QGA connection.
+trap 'status=$?; if (( status != 0 )); then resume_miner || echo "Cannot resume the Zorin miner after release failed." >&2; fi' EXIT
+miner_action stop
+
+devices=()
+for device in /dev/nvidia* /dev/nvidia-caps/*; do
+    [[ ! -c $device ]] || devices+=("$device")
+done
+if (( ${#devices[@]} )); then
+    if holders=$(LC_ALL=C fuser -v "${devices[@]}" 2>&1); then
+        printf 'NVIDIA devices are still in use:\n%s\n' "$holders" >&2
+        exit 1
+    elif [[ $? != 1 || -n $holders ]]; then
+        printf 'Cannot check NVIDIA device holders:\n%s\n' "$holders" >&2
+        exit 1
+    fi
+fi
+
+loaded=()
+for module in nvidia nvidia_modeset nvidia_peermem nvidia_uvm nvidia_drm; do
+    [[ ! -d /sys/module/$module ]] || loaded+=("$module")
+done
+if (( ${#loaded[@]} )); then
+    if [[ ! -e $modules_file ]]; then
+        printf '%s\n' "${loaded[@]}" > "$modules_file"
+    fi
+    for (( i=${#loaded[@]}-1; i>=0; i-- )); do
+        module=${loaded[i]}
+        if [[ -d /sys/module/$module ]] && ! modprobe -r "$module"; then
+            echo "Cannot unload NVIDIA module: $module" >&2
+            exit 1
+        fi
+    done
+fi
+for module in /sys/module/nvidia /sys/module/nvidia_*; do
+    if [[ -d $module ]]; then
+        echo "NVIDIA module is still loaded: ${module##*/}" >&2
+        exit 1
+    fi
+done
+echo 'NVIDIA GPU released.'

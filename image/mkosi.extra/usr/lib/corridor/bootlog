@@ -1,0 +1,27 @@
+#!/bin/sh
+# Save boot diagnostics to <corridor partition>/log/ so they can be read from Zorin after a reboot
+# (the host has no persistent journal). Keeps the newest 5 logs in a writable bind mount.
+# usage: bootlog <tag>   (tag: ready | late)
+export PATH=/usr/bin:/usr/sbin
+case ${1:-} in ready|late) ;; *) exit 2 ;; esac
+d=/run/corridor
+mountpoint -q "$d/log" || exit 0
+f=$(mktemp "$d/log/boot-$(date +%Y%m%d-%H%M%S)-$1.XXXXXX.txt") || exit 1
+{
+    echo "== $1"; uname -a; cat /proc/cmdline
+    echo "== ip"; ip -br a; ip r
+    echo "== nmcli"; nmcli -t dev; nmcli -t con show; nmcli general
+    echo "== rfkill"; rfkill
+    echo "== iwd"; iwctl station list; iwctl known-networks list
+    echo "== failed"; systemctl --failed --no-pager
+    echo "== journal"; journalctl -b --no-pager -o short-monotonic
+} > "$f" 2>&1
+find "$d/log" -maxdepth 1 -type f -name 'boot-*' -printf '%T@ %p\0' |
+    sort -znr | tail -z -n +6 | cut -z -d ' ' -f 2- | xargs -0r rm -f --
+sync
+# Test phase: no network 2 min after boot and state/autoreturn exists -> reboot (BootNext is used up, so Zorin comes up).
+if [ "$1" = late ] && [ -f "$d/data/state/autoreturn" ]; then
+    routes=$(ip -4 route show default) || exit 1
+    [ -n "$routes" ] || systemctl reboot || exit 1
+fi
+exit 0

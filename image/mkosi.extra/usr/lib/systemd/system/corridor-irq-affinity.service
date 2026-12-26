@@ -1,0 +1,10 @@
+[Unit]
+Description=Keep device interrupts on Corridor host CPUs
+Before=corridord.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/lib/corridor/irq-affinity
+
+[Install]
+WantedBy=multi-user.target

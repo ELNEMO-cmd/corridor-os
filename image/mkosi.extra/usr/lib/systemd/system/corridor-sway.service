@@ -1,0 +1,28 @@
+# Blank kiosk compositor on tty1, started by the amdgpu DRM udev rule.
+[Unit]
+# Retry if compositor startup fails after the device appears.
+StartLimitIntervalSec=120
+StartLimitBurst=20
+Description=Corridor kiosk compositor (sway) on tty1
+# Wait for the Radeon primary node even when simpledrm registered a card first.
+BindsTo=dev-dri-corridor\x2damdgpu.device
+After=dev-dri-corridor\x2damdgpu.device systemd-user-sessions.service getty@tty1.service
+Conflicts=getty@tty1.service
+
+[Service]
+User=corridor
+PAMName=login
+TTYPath=/dev/tty1
+TTYReset=yes
+TTYVHangup=yes
+TTYVTDisallocate=yes
+StandardInput=tty-fail
+StandardOutput=journal
+UtmpIdentifier=tty1
+UtmpMode=user
+Environment=XDG_SESSION_TYPE=wayland
+Environment=WLR_DRM_DEVICES=/dev/dri/corridor-amdgpu
+ExecStartPre=-/usr/lib/corridor/kiosk-defaults
+ExecStart=/usr/bin/sway -c /usr/share/corridor/sway.conf
+Restart=on-failure
+RestartSec=3

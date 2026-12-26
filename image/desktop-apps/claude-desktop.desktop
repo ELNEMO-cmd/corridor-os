@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Claude Desktop
+Comment=Claude desktop assistant
+Exec=/usr/bin/claude-desktop %U
+TryExec=/usr/bin/claude-desktop
+Icon=claude-desktop
+Terminal=false
+Categories=Office;Development;

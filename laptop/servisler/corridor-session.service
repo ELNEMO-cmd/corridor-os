@@ -1,0 +1,10 @@
+[Unit]
+Description=Announce the Corridor kiosk session to systemd
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/bin/bash %h/.local/share/corridor-local/session/start.sh
+
+[Install]
+WantedBy=default.target

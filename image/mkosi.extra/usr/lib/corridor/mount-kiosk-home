@@ -1,0 +1,27 @@
+#!/bin/bash
+# Called before tmpfiles and user sessions, after the image has assigned system UIDs.
+set -euo pipefail
+export PATH=/usr/bin:/usr/sbin
+
+source=/run/corridor/kiosk-home
+# The UKI may use a temporary home if the data partition was mounted read-only.
+mountpoint -q "$source" || exit 0
+read -r account < /run/corridor/username
+IFS=: read -r name _ uid gid _ home _ < <(getent passwd "$account")
+[[ $name == "$account" && $uid != 0 && $home == "/home/$account" &&
+   ! -L ${home%/*} && ! -L $home ]]
+
+# A different set of image packages can change the dynamically allocated kiosk
+# UID/GID. Migrate only the previous kiosk owner's entries. Never follow links
+# and change the mountpoint ownership last, so an interrupted migration retries.
+read -r old_uid old_gid < <(stat -c '%u %g' "$source")
+if [[ $old_uid != 0 && $old_uid != "$uid" ]]; then
+    find "$source" -xdev -mindepth 1 -uid "$old_uid" -exec chown -h "$uid" {} +
+fi
+if [[ $old_gid != 0 && $old_gid != "$gid" ]]; then
+    find "$source" -xdev -mindepth 1 -gid "$old_gid" -exec chgrp -h "$gid" {} +
+fi
+chown "$uid:$gid" "$source"
+chmod 0700 "$source"
+install -d -m 0700 "$home"
+mount --bind "$source" "$home"

@@ -1,0 +1,15 @@
+#!/bin/bash
+# Keep panel controls available in guest workspaces through the host settings socket.
+set -eu
+case ${1:-} in
+get|up|down) ;;
+*) exit 2 ;;
+esac
+reply=$(/usr/bin/corridor brightness "$1" --socket /run/corridor-display/settings.sock)
+percent=$(jq -er '.percent | numbers' <<<"$reply")
+if [[ $1 == get ]]; then
+    printf '%s%%\n' "$percent"
+else
+    gapplication action org.corridor.Home brightness-changed >/dev/null 2>&1 || :
+    /usr/lib/corridor/control-osd Brightness "$percent" || :
+fi

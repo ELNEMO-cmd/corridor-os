@@ -1,0 +1,12 @@
+[Unit]
+Description=Mask hibernation targets for the Corridor guest
+ConditionVirtualization=vm
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/libexec/corridor-guest-sleep mask
+ExecStopPost=/usr/local/libexec/corridor-guest-sleep unmask
+
+[Install]
+WantedBy=multi-user.target

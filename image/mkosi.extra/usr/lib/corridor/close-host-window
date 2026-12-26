@@ -1,0 +1,22 @@
+#!/bin/bash
+# Capture the focused host leaf; protect Home and both viewers independently
+# of the compositor's current binding mode.
+set -euo pipefail
+selection=$(swaymsg -rt get_tree | jq -r '
+    def children: .nodes[]?, .floating_nodes[]?;
+    first(recurse(children) | select(.type == "workspace" and .name != "zorin" and .name != "windows")
+    | recurse(children) | select(.focused and (.shell != null or .window != null))
+    | [.id, (.app_id // .window_properties.class // "")] | @tsv) // empty
+')
+read -r container app <<<"$selection"
+if [[ ! $container =~ ^[0-9]+$ ]]; then
+    if swaymsg -rt get_workspaces | jq -e 'any(.[]; .focused and .name == "ultra")' >/dev/null; then
+        exec gapplication action org.corridor.Home close-settings
+    fi
+    exit 0
+fi
+case $app in
+    corridor-zorin|corridor-windows) exit 0 ;;
+    org.corridor.Home) exec gapplication action org.corridor.Home close-settings ;;
+    *) exec swaymsg -q "[con_id=$container] kill" ;;
+esac

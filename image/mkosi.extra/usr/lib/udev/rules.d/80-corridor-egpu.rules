@@ -1,0 +1,11 @@
+# Runtime suspend of the AMD USB4 NHI can tear down the eGPU's PCIe tunnel.
+# On the laptop the NHI alone was not enough: the USB4 tunnel root ports (1022:150a) also had to stay on.
+ACTION=="add|bind", SUBSYSTEM=="pci", ATTR{vendor}=="0x1022", ATTR{class}=="0x0c0340", TEST=="power/control", ATTR{power/control}="on"
+ACTION=="add|bind", SUBSYSTEM=="pci", ATTR{vendor}=="0x1022", ATTR{device}=="0x150a", TEST=="power/control", ATTR{power/control}="on"
+
+# Authorize only the ADTLINK UT3G so USB4 user security allows its PCI tunnel.
+ACTION=="add", SUBSYSTEM=="thunderbolt", ATTR{unique_id}=="07514c17-603c-3709-ffff-ffffffffffff", ATTR{authorized}=="0", ATTR{authorized}="1"
+
+# Hot-attach: once a hot-plugged eGPU function binds to vfio-pci, offer the pair to a running Windows door.
+# The request is idempotent and refused when no Windows door is running; it fires once per function.
+ACTION=="bind", SUBSYSTEM=="pci", DRIVER=="vfio-pci", ATTR{vendor}=="0x10de", RUN+="/usr/bin/corridor gpu attach"

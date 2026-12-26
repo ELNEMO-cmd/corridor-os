@@ -1,0 +1,12 @@
+[Unit]
+Description=Corridor dock and window switcher for the numbered workspaces
+StartLimitIntervalSec=0
+
+[Service]
+ExecStart=/usr/bin/bash /home/kullanici/.local/share/corridor-local/dock/run.sh
+Restart=always
+RestartSec=3
+UnsetEnvironment=LD_PRELOAD
+
+[Install]
+WantedBy=default.target

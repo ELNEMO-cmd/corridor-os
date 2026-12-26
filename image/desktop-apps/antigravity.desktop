@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Antigravity
+Comment=Antigravity desktop app
+Exec=/usr/bin/antigravity %U
+TryExec=/usr/bin/antigravity
+Icon=antigravity
+Terminal=false
+Categories=Development;

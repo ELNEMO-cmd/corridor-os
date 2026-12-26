@@ -1,0 +1,6 @@
+[Unit]
+Description=Save Corridor boot diagnostics (%i)
+
+[Service]
+Type=oneshot
+ExecStart=/usr/lib/corridor/bootlog %i

@@ -1,0 +1,7 @@
+root ::= command "\n"
+command ::= "click " uint " " uint | "double " uint " " uint | "move " uint " " uint | "drag " uint " " uint " " uint " " uint | "scroll " uint " " uint " " integer " " integer | "type " string | "press " keys | "open " string | "wait " uint | "say " string | "done " string
+uint ::= [0-9]{1,5}
+integer ::= "-"? uint
+keys ::= [a-zA-Z0-9_+]{1,64}
+string ::= "\"" char* "\""
+char ::= [^"\\\x7F\x00-\x1F] | "\\" (["\\/bfnrt] | "u" [0-9a-fA-F]{4})

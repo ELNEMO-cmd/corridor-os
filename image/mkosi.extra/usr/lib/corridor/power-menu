@@ -1,0 +1,32 @@
+#!/bin/bash
+# Show the active platform mode and pass only fixed selections to corridord.
+set -u
+
+exec 9>"${XDG_RUNTIME_DIR:?}/corridor-power-menu.lock" || exit 1
+flock -n 9 || exit 0
+
+active=
+if [[ -x /usr/bin/powerprofilesctl ]]; then
+    active=$(/usr/bin/timeout --kill-after=0.2s 0.8s /usr/bin/powerprofilesctl get 2>/dev/null) || active=
+fi
+if [[ -z "$active" && -r /sys/firmware/acpi/platform_profile ]]; then
+    read -r active < /sys/firmware/acpi/platform_profile
+fi
+
+case $active in
+    power-saver|low-power|quiet) current='Power saver' ;;
+    balanced) current=Balanced ;;
+    performance) current=Performance ;;
+    balanced-performance) current='Balanced performance' ;;
+    cool) current=Cool ;;
+    *) current=Unavailable ;;
+esac
+selection=$(printf '%s\n' 'Power saver' Balanced Performance |
+    /usr/lib/corridor/fuzzel-session --dmenu \
+        --lines=3 --prompt="Current: $current  " 9>&-) || exit 0
+
+case $selection in
+    'Power saver') exec swaymsg -q -t send_tick 'nop corridor-power power-saver' 9>&- ;;
+    Balanced) exec swaymsg -q -t send_tick 'nop corridor-power balanced' 9>&- ;;
+    Performance) exec swaymsg -q -t send_tick 'nop corridor-power performance' 9>&- ;;
+esac

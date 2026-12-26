@@ -1,0 +1,15 @@
+/* Approval dialog in the desktop's own colours (loaded as the dialog's user stylesheet only). */
+window, dialog, messagedialog, .dialog-vbox, .background { background: transparent; color: #f2f6fa; font-family: Inter, "Noto Sans", sans-serif; }
+window.csd, window.dialog, messagedialog.background {
+    background: linear-gradient(148deg, #17262d, #0b111a 60%); border: 1px solid rgba(215,232,248,.22); border-radius: 23px;
+    box-shadow: 0 18px 50px rgba(0,0,0,.55);
+}
+label { color: #d0dbe6; }
+label.title, label.title-2 { color: #f2f6fa; font-weight: 700; font-size: 17px; }
+.dialog-action-area, .dialog-action-box { margin: 10px 16px 16px 16px; border: none; }
+.dialog-action-area { border-spacing: 10px; }
+button { background: rgba(160,228,224,.08); background-image: none; border: 1px solid rgba(160,228,224,.24); border-radius: 13px;
+    color: #f2f6fa; min-height: 38px; padding: 2px 16px; box-shadow: none; text-shadow: none; }
+button:hover { background: rgba(160,228,224,.18); }
+button:focus-visible { outline: 2px solid #a0e4e0; outline-offset: 2px; }
+headerbar, .titlebar { background: transparent; background-image: none; border: none; box-shadow: none; min-height: 16px; }

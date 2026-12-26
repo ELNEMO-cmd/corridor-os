@@ -1,0 +1,111 @@
+--- /dev/null
++++ b/asistan/backend.py
+@@ -0,0 +1,26 @@
++"""Architecture-independent hands transport; no desktop or model imports.
++
++Python forwards whole tools (including ekran_gorevi). The Rust screen worker
++owns observations, state IDs, TTL and audit; this layer never invents screen
++states or retries potentially dispatched requests. Future remote transports can
++implement Backend without changing MCP or the Goose planner.
++"""
++from dataclasses import dataclass
++from typing import Callable, Protocol
++
++
++class Backend(Protocol):
++    @property
++    def name(self) -> str: ...
++
++    def request(self, payload: dict) -> dict: ...
++
++
++@dataclass(frozen=True)
++class RelayBackend:
++    path: str
++    send: Callable[[str, dict], dict]
++    name: str = "hands-relay"
++
++    def request(self, payload: dict) -> dict:
++        return self.send(self.path, payload)
+--- a/asistan/eller_mcp.py
++++ b/asistan/eller_mcp.py
+@@ -2,6 +2,11 @@
+ import json
+ import socket
+ import sys
++
++if __package__:
++    from .backend import Backend, RelayBackend
++else:  # Existing direct-script MCP launcher.
++    from backend import Backend, RelayBackend
+ 
+ 
+ def line(obj):
+@@ -21,7 +26,9 @@
+             return json.loads(data)
+ 
+ 
+-def dispatch(path, method, params):
++def dispatch(path, method, params, *, backend: Backend | None = None):
++    if backend is None:
++        backend = RelayBackend(path, relay)
+     if method == "initialize":
+         version = params.get("protocolVersion")
+         return dict(protocolVersion=version if version in ("2024-11-05", "2025-03-26", "2025-06-18",
+@@ -30,10 +37,10 @@
+     if method == "ping":
+         return {}
+     if method == "tools/list":
+-        return relay(path, {"op": "list"})
++        return backend.request({"op": "list"})
+     if method == "tools/call":
+         try:
+-            r = relay(path, dict(op="call", tool=params["name"], args=params.get("arguments", {})))
++            r = backend.request(dict(op="call", tool=params["name"], args=params.get("arguments", {})))
+         except (OSError, ValueError):
+             r = dict(code="missing", data="Laptop bağlı değil veya yanıt vermedi.")
+         return dict(isError=r["code"] != "ok", content=[dict(type="text", text=json.dumps(r, ensure_ascii=False))])
+--- /dev/null
++++ b/test_backend.py
+@@ -0,0 +1,41 @@
++"""No sockets, screens, GPU or audio: fake transport protocol regressions."""
++import unittest
++from unittest.mock import Mock
++
++from asistan.backend import RelayBackend
++from asistan.eller_mcp import dispatch
++
++
++class BackendTests(unittest.TestCase):
++    def test_existing_relay_payload_and_result_are_preserved(self):
++        send = Mock(return_value={"code": "ok", "data": "receipt"})
++        backend = RelayBackend("unused.sock", send)
++        result = dispatch("ignored", "tools/call", {
++            "name": "ekran_gorevi", "arguments": {"gorev": "example"}}, backend=backend)
++        send.assert_called_once_with("unused.sock", {
++            "op": "call", "tool": "ekran_gorevi", "args": {"gorev": "example"}})
++        self.assertFalse(result["isError"])
++        self.assertEqual(backend.name, "hands-relay")
++
++    def test_alternative_backend_needs_no_desktop_knowledge(self):
++        backend = Mock()
++        backend.request.return_value = {"tools": []}
++        self.assertEqual(dispatch("unused", "tools/list", {}, backend=backend), {"tools": []})
++        backend.request.assert_called_once_with({"op": "list"})
++
++    def test_uncertain_transport_failure_is_not_replayed(self):
++        backend = Mock()
++        backend.request.side_effect = OSError("private failure")
++        result = dispatch("unused", "tools/call", {"name": "ekran_gorevi"}, backend=backend)
++        self.assertTrue(result["isError"])
++        self.assertEqual(backend.request.call_count, 1)
++
++    def test_handshake_does_not_contact_backend(self):
++        backend = Mock()
++        result = dispatch("unused", "initialize", {}, backend=backend)
++        self.assertEqual(result["serverInfo"]["name"], "eller")
++        backend.request.assert_not_called()
++
++
++if __name__ == "__main__":
++    unittest.main()

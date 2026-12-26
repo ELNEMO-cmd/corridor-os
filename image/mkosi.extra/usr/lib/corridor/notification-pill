@@ -1,0 +1,17 @@
+#!/bin/bash
+set -o pipefail
+modes=$(timeout 1s makoctl mode 2>/dev/null)
+if [[ $? != 0 ]]; then
+    echo '{"text":"","class":"unavailable","tooltip":"Notifications unavailable"}'
+elif [[ $'\n'$modes$'\n' == *$'\ndo-not-disturb\n'* ]]; then
+    echo '{"text":"","class":"quiet","tooltip":"Do Not Disturb is on. Click for notifications."}'
+else
+    count=$(timeout 1s makoctl list -j 2>/dev/null | jq -e 'arrays | [.[] | select(.app_name != "Corridor OSD")] | length') || {
+        echo '{"text":"","class":"unavailable","tooltip":"Notifications unavailable"}'
+        exit 0
+    }
+    jq -cn --arg number "$count" '
+        {text:(if $number == "0" then "" else " " + $number end),
+         class:(if $number == "0" then "idle" else "active" end),
+         tooltip:"Notifications · right-click for Do Not Disturb"}'
+fi

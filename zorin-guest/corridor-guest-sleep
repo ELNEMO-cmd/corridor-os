@@ -1,0 +1,21 @@
+#!/bin/sh
+set -eu
+systemd-detect-virt --vm --quiet || exit 0
+state=/run/corridor-guest/sleep
+for target in hibernate.target hybrid-sleep.target suspend-then-hibernate.target; do
+    case "$1" in
+        mask)
+            if [ "$(systemctl show -p LoadState --value "$target")" != masked ]; then
+                mkdir -p "$state"
+                touch "$state/$target"
+                systemctl --runtime mask "$target"
+            fi
+            ;;
+        unmask)
+            if [ -f "$state/$target" ]; then
+                systemctl --runtime unmask "$target"
+                rm -f "$state/$target"
+            fi
+            ;;
+    esac
+done

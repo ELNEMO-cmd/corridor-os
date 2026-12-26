@@ -1,0 +1,10 @@
+[Unit]
+Description=Corridor: saatte bir bakar, son sağlam yedek 20 saatten eskiyse yenisini alır
+
+[Timer]
+OnBootSec=10min
+OnUnitActiveSec=1h
+RandomizedDelaySec=5min
+
+[Install]
+WantedBy=timers.target

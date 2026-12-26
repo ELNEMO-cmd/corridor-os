@@ -1,0 +1,52 @@
+@define-color ink #eef5fb;
+@define-color dim #b2bfce;
+@define-color accent #a0e4e0;
+@define-color base rgba(11,17,26,.93);
+@define-color edge rgba(213,232,251,.17);
+
+* { font-family: Inter, "Font Awesome 7 Free", "Font Awesome 6 Free", "Font Awesome 5 Free", sans-serif; font-size: 13px; font-weight: 600; }
+window#waybar { background: transparent; color: @ink; }
+.modules-left, .modules-right { margin: 1px 0 4px; }
+#host, #status {
+    border: 1px solid @edge;
+    border-top-color: rgba(213,232,251,.25);
+    border-radius: 15px;
+    background: linear-gradient(160deg, alpha(@accent,.095), transparent 65%), @base;
+    box-shadow: 0 4px 11px rgba(0,0,0,.21);
+    padding: 3px;
+}
+#workspaces button, #custom-menu, #custom-desktop-add,
+#custom-controls, #custom-mode, #clock, #custom-notifications, #network, #pulseaudio, #battery {
+    border: 1px solid transparent;
+    border-radius: 10px;
+    padding: 1px 11px;
+    color: @dim;
+    min-height: 27px;
+    box-shadow: none;
+    transition: background-color 150ms ease-out, border-color 150ms ease-out, color 150ms ease-out;
+}
+#custom-menu { color: @ink; font-weight: 700; padding: 1px 14px; }
+#workspaces { margin-left: 3px; }
+#workspaces button { min-width: 20px; margin-left: 2px; }
+#workspaces button.focused, #workspaces button.visible {
+    color: @accent;
+    background: alpha(@accent,.14);
+    border-color: alpha(@accent,.25);
+}
+#custom-desktop-add { color: @accent; font-size: 17px; padding: 1px 9px; }
+#battery.critical { color: #ffc2a8; }
+#workspaces button:hover, #custom-menu:hover, #custom-desktop-add:hover, #custom-controls:hover, #clock:hover,
+#custom-notifications:hover, #network:hover, #pulseaudio:hover, #battery:hover {
+    color: @ink;
+    background: alpha(@accent,.18);
+    border-color: alpha(@accent,.25);
+    text-shadow: none;
+    box-shadow: none;
+}
+#custom-controls { color: @accent; }
+#clock { color: @ink; }
+#battery.warning { color: #f3d09e; }
+#pulseaudio.muted { color: #f0b5ac; }
+#custom-notifications.dnd { color: #f3d09e; }
+tooltip { background: #151f2c; border: 1px solid @edge; border-radius: 10px; }
+tooltip label { color: @ink; }

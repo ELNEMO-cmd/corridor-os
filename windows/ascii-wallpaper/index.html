@@ -1,0 +1,618 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Corridor ASCII</title>
+<style>
+  html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #11111b }
+  canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated }
+</style>
+<canvas aria-hidden="true"></canvas>
+<script>
+"use strict";
+
+// Defaults match corridor-ascii. Edit these settings in the installed copy to pin a scene.
+const settings = { effect: "cycle", theme: "catppuccin-mocha", brightness: 36, cellSize: 16 };
+const fps = 15, sceneDuration = 5 * 60_000, frameInterval = 1000 / fps;
+const rotation = ["aurora", "eclipse", "dunes", "starfield", "synthwave"];
+const themes = {
+  "catppuccin-mocha": [[17, 17, 27], [[203, 166, 247], [137, 180, 250], [166, 227, 161], [250, 179, 135]]],
+  "neon": [[9, 8, 22], [[252, 37, 196], [43, 174, 255], [39, 255, 164], [255, 225, 58]]],
+  "green-terminal": [[5, 16, 9], [[129, 255, 109], [35, 205, 87], [77, 255, 146], [191, 255, 131]]],
+  "mono": [[16, 16, 16], Array(4).fill([235, 235, 235])]
+};
+const [background, accents] = themes[settings.theme] || themes["catppuccin-mocha"];
+const canvas = document.querySelector("canvas");
+const context = canvas.getContext("2d", { alpha: false });
+const font = document.createElement("canvas");
+font.width = font.height = 8;
+const fontContext = font.getContext("2d", { willReadFrequently: true });
+const masks = [];
+const color = new Uint32Array(65536);
+const endianTest = new Uint32Array([1]);
+const littleEndian = new Uint8Array(endianTest.buffer)[0] === 1;
+const pack = littleEndian
+  ? (r, g, b) => (r | g << 8 | b << 16 | 0xff000000) >>> 0
+  : (r, g, b) => (r << 24 | g << 16 | b << 8 | 255) >>> 0;
+const base = pack(...background);
+document.documentElement.style.backgroundColor = `rgb(${background.join(",")})`;
+
+for (let hue = 0; hue < 256; hue++) {
+  const first = accents[hue >> 6], second = accents[((hue >> 6) + 1) % 4];
+  const fraction = hue & 63;
+  const accent = first.map((value, i) => (value * (64 - fraction) + second[i] * fraction) >> 6);
+  for (let level = 0; level < 256; level++) {
+    color[hue * 256 + level] = pack(...background.map((value, i) =>
+      value + Math.trunc((accent[i] - value) * level * settings.brightness / 25500)));
+  }
+}
+
+const shadeMasks = [
+  [0x11, 0, 0x44, 0, 0x11, 0, 0x44, 0],
+  [0x55, 0, 0x55, 0, 0x55, 0, 0x55, 0],
+  [0x55, 0x22, 0x55, 0x88, 0x55, 0x22, 0x55, 0x88],
+  [0x55, 0xaa, 0x55, 0xaa, 0x55, 0xaa, 0x55, 0xaa]
+];
+function mask(code) {
+  if (!masks[code]) {
+    const rows = new Uint8Array(8);
+    if (code >= 128) {
+      rows.set(shadeMasks[code - 128]);
+    } else {
+      fontContext.clearRect(0, 0, 8, 8);
+      fontContext.font = "9px Consolas, monospace";
+      fontContext.textAlign = "center";
+      fontContext.textBaseline = "alphabetic";
+      fontContext.fillText(String.fromCharCode(code), 4, 7);
+      const rgba = fontContext.getImageData(0, 0, 8, 8).data;
+      for (let i = 0; i < 64; i++) {
+        if (rgba[i * 4 + 3] >= 100) rows[i >> 3] |= 1 << (i & 7);
+      }
+    }
+    masks[code] = rows;
+  }
+  return masks[code];
+}
+
+const { abs, sin, cos, sqrt, floor, trunc, min, max, round, imul } = Math;
+const tau = 2 * Math.PI;
+const clamp = (value, lo, hi) => min(hi, max(lo, value));
+const wrap = (value, period) => (value % period + period) % period;
+const cells = (count, create) => Array.from({ length: count }, (_, i) => create(i));
+let cols, rows, current, previous, image, pixels, sceneStates;
+let elapsed = 0, lastFrame, nextFrame, request = null, livelyPaused = false;
+let needsResize = true;
+
+function resize() {
+  // A single 8×8 tile per logical cell keeps work independent of monitor DPI.
+  const scale = max(settings.cellSize, innerWidth / 256, innerHeight / 160);
+  cols = max(1, Math.ceil(innerWidth / scale));
+  rows = max(1, Math.ceil(innerHeight / scale));
+  canvas.width = cols * 8;
+  canvas.height = rows * 8;
+  image = context.createImageData(canvas.width, canvas.height);
+  pixels = new Uint32Array(image.data.buffer);
+  pixels.fill(base);
+  context.putImageData(image, 0, 0);
+  current = new Uint32Array(cols * rows);
+  previous = new Uint32Array(current.length);
+  sceneStates = new Map();
+  needsResize = false;
+}
+
+function encode(glyph, hue, level) {
+  return typeof glyph === "string" ? (glyph.charCodeAt(0) << 16) | ((hue & 255) << 8) | level
+    : (glyph << 16) | ((hue & 255) << 8) | level;
+}
+
+function put(x, y, glyph, hue, level, target = current) {
+  if (x >= 0 && x < cols && y >= 0 && y < rows) {
+    target[y * cols + x] = encode(glyph, hue, level);
+  }
+}
+
+function shade(x, y, hue, level) {
+  level = clamp(level, 0, 255) & 255;
+  if (level >= 16) put(x, y, 128 + (level >> 6), hue & 240, level & 240);
+}
+
+function wave(phase) {
+  const half = phase & 511, amplitude = half * (512 - half) >> 9;
+  return phase & 512 ? -amplitude : amplitude;
+}
+
+function aurora(tick) {
+  const t = (tick % 65536) * 0.045;
+  for (let x = 0; x < cols; x++) {
+    const u = x * 160 / cols;
+    const center = rows * (0.50 + 0.10 * sin(u * 0.07 + t * 0.35) + 0.05 * sin(u * 0.17 - t * 0.5));
+    const streak = 0.60 + 0.40 * sin(u * 0.5 + t * 1.1 + sin(u * 0.13 + t * 0.3) * 3);
+    const rear = rows * (0.32 + 0.10 * sin(u * 0.054 - t * 0.18) + 0.035 * sin(u * 0.19 + t * 0.22));
+    const top = trunc(max(0, min(center - rows * 0.44, rear - rows * 0.10)));
+    const bottom = min(rows, trunc(max(center + rows * 0.22, rear + rows * 0.12)) + 1);
+    for (let y = top; y < bottom; y++) {
+      const distance = (y - center) / (rows * 0.17);
+      const glow = 1 / (1 + distance * distance * (distance < 0 ? 0.30 : 1));
+      const level = trunc(255 * streak * glow * glow);
+      const hue = 74 + clamp(-distance, 0, 3) * 47;
+      const rearDistance = (y - rear) / (rows * 0.09);
+      const rearGlow = 1 / (1 + rearDistance * rearDistance);
+      const rearLevel = trunc(78 * rearGlow * rearGlow);
+      if (rearLevel > level) shade(x, y, 32, rearLevel);
+      else if (level < 112) shade(x, y, hue, level);
+      else put(x, y, " .:;|!Il#"[trunc(level * 9 / 256)], hue & 240, level & 240);
+    }
+    const hash = imul(x, 0x9e3779b9);
+    const rotated = ((hash << 11) | (hash >>> 21)) >>> 0;
+    const y = (rotated >>> 11) % rows;
+    if (rotated % 13 === 4 && !current[y * cols + x]) put(x, y, ".", 160, 74);
+  }
+}
+
+function plasma(tick) {
+  const t = tick & 1023;
+  for (let y = 0; y < rows; y++) {
+    const ny = trunc(y * 1024 / rows), vertical = wave(ny * 2 + t * 7), dy = abs(ny - 512);
+    for (let x = 0; x < cols; x++) {
+      const nx = trunc(x * 1024 / cols), dx = abs(nx - 512);
+      const radius = max(dx, dy) + trunc(min(dx, dy) * 3 / 8);
+      const value = vertical + wave(nx * 2 + t * 9) +
+        wave(trunc((nx + ny) * 3 / 2) + t * 11) + wave(radius * 3 - t * 13);
+      const level = clamp((value + 512) >> 2, 0, 255);
+      shade(x, y, level + 112, level - 24);
+    }
+  }
+}
+
+function synthwave(tick) {
+  const horizon = trunc(rows * 53 / 100), radius = min(cols >> 2, trunc(rows / 5));
+  const sunY = horizon - trunc(radius * 2 / 3), t = tick & 1023;
+  for (let y = 0; y < rows; y++) {
+    if (y < horizon) {
+      const dy = y - sunY;
+      if (abs(dy) > radius || (dy > 0 && (dy >> 1) % 3 === 2)) continue;
+      const half = trunc(sqrt(radius * radius - dy * dy));
+      for (let x = -half; x <= half; x++) {
+        put((cols >> 1) + x, y, dy < 0 ? "+" : "=", (210 + trunc(dy * 30 / max(1, radius))) & 240, 128);
+      }
+      continue;
+    }
+    const depth = max(32, trunc((y - horizon + 1) * 1024 / (rows - horizon)));
+    const inverse = trunc(1048576 / depth), bend = wave(inverse + t * 9);
+    const crossbar = ((inverse * 2 + t * 37) & 1023) < 135;
+    const level = (55 + trunc(depth / 6)) & 240;
+    for (let x = 0; x < cols; x++) {
+      const offset = trunc((x - (cols >> 1)) * 4096 / cols);
+      const across = trunc((offset + bend) * 3 * inverse / 1024) & 1023;
+      const rail = across < 65 || across > 959;
+      if (crossbar || rail) put(x, y, crossbar ? (rail ? "+" : "-") : (offset < 0 ? "/" : "\\"), 176, level);
+    }
+  }
+}
+
+function lava(tick) {
+  const t = tick & 1023, width = trunc(1024 * clamp(cols / rows, 0.5, 3));
+  const blobs = cells(6, i => {
+    const radius = 73 + (i * 7 % 5) * 21;
+    return [wave(t * (2 + i) + i * 277) * 5, wave(t * (3 + i * 2) + i * 375) * 2, radius * radius * 256];
+  });
+  const rowTerms = new Int32Array(6);
+  for (let y = 0; y < rows; y++) {
+    const py = trunc(y * 1024 / rows) - 512;
+    for (let i = 0; i < blobs.length; i++) rowTerms[i] = (py - blobs[i][1]) ** 2 + 620;
+    for (let x = 0; x < cols; x++) {
+      const px = trunc(x * width / cols) - (width >> 1);
+      let field = 0;
+      for (let i = 0; i < blobs.length; i++) field += trunc(blobs[i][2] / ((px - blobs[i][0]) ** 2 + rowTerms[i]));
+      if (field > 142) shade(x, y, trunc(py / 12) + 218, min(trunc((field - 142) * 4 / 3), 255));
+    }
+  }
+}
+
+function dna(tick) {
+  const radius = min(cols >> 2, trunc(rows / 3)), center = cols >> 1, t = tick & 1023;
+  const spacing = max(2, trunc(rows / 26)), pairs = ["AT", "GC", "TA", "CG"];
+  for (let y = 0; y < rows; y++) {
+    const phase = trunc(y * 2304 / rows) + t * 8;
+    const x = trunc(wave(phase) * radius / 128), z = wave(phase + 256);
+    const first = center + trunc(x * 512 / (512 - z)), second = center - trunc(x * 512 / (512 + z));
+    const pair = y % spacing ? "oo" : pairs[y / spacing % 4];
+    if (pair !== "oo") {
+      for (let across = min(first, second) + 1; across < max(first, second); across++) put(across, y, "-", 144, 64);
+    }
+    if (z >= 0) put(second, y, pair[1], 176, (144 - trunc(z / 2)) & 240);
+    put(first, y, pair[0], 48, (144 + trunc(z / 2)) & 240);
+    if (z < 0) put(second, y, pair[1], 176, (144 - trunc(z / 2)) & 240);
+  }
+}
+
+class Random {
+  constructor(seed) { this.seed = seed >>> 0 || 1; }
+  next() {
+    this.seed ^= this.seed << 13;
+    this.seed ^= this.seed >>> 17;
+    this.seed ^= this.seed << 5;
+    return this.seed >>> 0;
+  }
+  below(limit) { return this.next() % max(1, limit); }
+  unit() { return (this.next() >>> 8) / 16777216; }
+}
+
+function stream(rng) {
+  return { head: -rng.below(38) * 16, speed: 3 + rng.below(9), length: 5 + rng.below(19), seed: rng.next() };
+}
+
+function matrix(tick, state) {
+  const { rng } = state;
+  state.streams ??= cells(cols, () => {
+    const column = stream(rng);
+    if (!rng.below(3)) column.head = rng.below(rows) * 16;
+    return column;
+  });
+  const symbols = "0123456789ABCDEF+*=|:<>";
+  for (let x = 0; x < cols; x++) {
+    const column = state.streams[x];
+    column.head += column.speed;
+    const head = floor(column.head / 16);
+    if (head - column.length >= rows) {
+      state.streams[x] = stream(rng);
+      continue;
+    }
+    for (let y = max(0, head - column.length); y <= min(rows - 1, head); y++) {
+      const distance = head - y;
+      const key = column.seed ^ imul(y, 0x9e3779b9) ^ (distance <= 1 ? floor(tick / 5) : 0);
+      const glyph = symbols[((key ^ (key >>> 16)) >>> 0) % symbols.length];
+      const fade = trunc((column.length - distance) * 8 / column.length);
+      put(x, y, glyph, distance ? 124 : 10, distance ? 18 + fade * 24 : 255);
+    }
+  }
+}
+
+function star(rng, initial) {
+  return {
+    x: rng.unit() * 2 - 1, y: rng.unit() * 2 - 1,
+    z: initial ? 0.1 + 0.9 * rng.unit() : 1, hue: rng.below(256)
+  };
+}
+
+function starfield(tick, state) {
+  const { rng } = state;
+  state.stars ??= cells(clamp(trunc(cols * rows / 50), 8, 600), () => star(rng, true));
+  const t = tick % 120000, warp = ((1 - cos(t * tau / 600)) * 0.5) ** 4;
+  const speed = 0.008 + 0.025 * warp;
+  const cx = cols * 0.5 * (1 + 0.13 * sin(t * 0.005)), cy = rows * 0.5 * (1 + 0.13 * sin(t * 0.007));
+  for (let i = 0; i < state.stars.length; i++) {
+    const point = state.stars[i];
+    point.z -= speed;
+    const dx = point.x * cols * 0.325, dy = point.y * rows * 0.325;
+    const x = cx + dx / point.z, y = cy + dy / point.z;
+    if (point.z <= 0.04 || x < 0 || x >= cols || y < 0 || y >= rows) {
+      state.stars[i] = star(rng, false);
+      continue;
+    }
+    const level = 66 + trunc((1 - point.z) * 12) * 15;
+    if (warp > 0.2 && point.z < 0.7) {
+      for (let j = 4; j > 0; j--) {
+        const depth = point.z + speed * j;
+        const tx = trunc(cx + dx / depth), ty = trunc(cy + dy / depth);
+        if (tx !== trunc(x) || ty !== trunc(y)) put(tx, ty, abs(dx) >= abs(dy) ? "-" : "|", point.hue, trunc(level / (j + 1)));
+      }
+    }
+    put(trunc(x), trunc(y), point.z < 0.28 ? "*" : point.z < 0.58 ? "+" : ".", point.hue, level);
+  }
+}
+
+function flake(rng) {
+  return { x: rng.unit() * cols, y: -2 * rng.unit(), depth: rng.below(3), phase: tau * rng.unit() };
+}
+
+function snow(tick, state) {
+  const { rng } = state;
+  if (!state.landscape) {
+    const landscape = state.landscape = new Uint32Array(current.length);
+    const ground = rows - 1, moonX = trunc(cols * 4 / 5), moonY = trunc(rows / 5);
+    const radius = clamp(trunc(rows / 17), 1, 6);
+    for (let y = -radius; y <= radius; y++) {
+      for (let x = -radius; x <= radius; x++) {
+        if (x * x + y * y <= radius * radius) put(moonX + x, moonY + y, (x + y) % 4 ? "o" : "+", 170, 118, landscape);
+      }
+    }
+    for (let x = 0; x < cols; x++) put(x, ground, "_", 179, 65, landscape);
+    let x = 1;
+    while (x < cols && ground >= 7) {
+      const height = clamp(trunc(ground / 5) + rng.below(8), 3, 20);
+      for (let row = 0; row < height; row++) {
+        const half = trunc(row / 5) + trunc(row % 5 / 2);
+        for (let dx = -half; dx <= half; dx++) {
+          put(x + dx, ground - height + row, dx < 0 ? "/" : dx ? "\\" : "|", 88, row % 5 === 4 ? 92 : 65, landscape);
+        }
+      }
+      put(x, ground, "|", 58, 60, landscape);
+      x += trunc(height / 2) + 3 + rng.below(12);
+    }
+    state.flakes = cells(clamp(trunc(cols * rows / 65), 8, 600), () => {
+      const item = flake(rng);
+      item.y = rng.unit() * rows;
+      return item;
+    });
+  }
+  current.set(state.landscape);
+  const t = tick % 120000, wind = sin(t * 0.017) * 0.25, levels = [105, 150, 205];
+  for (let i = 0; i < state.flakes.length; i++) {
+    let item = state.flakes[i];
+    item.x = wrap(item.x + wind + sin(t * 0.062 + item.phase) * (0.12 + item.depth * 0.08), cols);
+    item.y += 0.12 + item.depth * 0.13;
+    if (item.y >= rows) item = state.flakes[i] = flake(rng);
+    put(trunc(item.x), floor(item.y), ".+*"[item.depth], 185, levels[item.depth]);
+  }
+}
+
+function burst(state, rocket) {
+  const { rng, sparks } = state;
+  const radius = clamp(min(rows, cols) * 0.18, 1, 21);
+  const count = min(trunc(radius * 4) + 8, 900 - sparks.length);
+  for (let i = 0; i < count; i++) {
+    const angle = tau * (i + rng.unit()) / count, random = rng.unit();
+    const speed = radius * 0.065 * (rocket.shell === 0 ? 0.9 + 0.12 * random :
+      rocket.shell === 1 ? 0.36 + 0.55 * random : 0.12 + 0.85 * random);
+    const willow = rocket.shell === 1;
+    sparks.push({
+      x: rocket.x, y: rocket.y, dx: cos(angle) * speed,
+      dy: sin(angle) * speed * (rocket.shell === 0 ? 0.7 : 1),
+      hue: willow ? 32 : (rocket.hue + rng.below(30)) & 255,
+      life: 24 + rng.below(16) + (willow ? 4 : 0), willow
+    });
+  }
+}
+
+function fireworks(tick, state) {
+  const { rng } = state;
+  if (!state.city) {
+    const city = state.city = new Uint32Array(current.length);
+    let x = 0;
+    while (x < cols && rows >= 12) {
+      const width = 3 + rng.below(9), roof = rows - 2 - rng.below(trunc(rows / 6));
+      for (let px = x; px < x + width; px++) {
+        put(px, roof, "_", 154, 57, city);
+        for (let y = roof + 1; y < rows; y++) {
+          if (px === x || px === x + width - 1) put(px, y, "|", 155, 44, city);
+          else if (!(px % 2 || y % 2) && rng.below(4)) put(px, y, ":", 30, 75 + rng.below(54), city);
+        }
+      }
+      x += width + rng.below(4);
+    }
+    state.rockets = [];
+    state.sparks = [];
+    state.countdown = 0;
+  }
+  current.set(state.city);
+  const { rockets, sparks } = state;
+  if (!state.countdown && rockets.length < 6) {
+    rockets.push({
+      x: cols * (0.15 + 0.7 * rng.unit()), y: rows - 1, dx: (rng.unit() - 0.5) * 0.36,
+      dy: -sqrt(2 * 0.14 * rows * (0.45 + 0.35 * rng.unit())),
+      hue: rng.below(256), shell: rng.below(3)
+    });
+    state.countdown = 16 + rng.below(22);
+  }
+  state.countdown = max(0, state.countdown - 1);
+  let i = 0;
+  while (i < rockets.length) {
+    const rocket = rockets[i];
+    rocket.x += rocket.dx;
+    rocket.y += rocket.dy;
+    rocket.dy += 0.14;
+    if (rocket.dy >= 0) {
+      const last = rockets.pop();
+      if (i < rockets.length) rockets[i] = last;
+      burst(state, rocket);
+      continue;
+    }
+    put(trunc(rocket.x), trunc(rocket.y), "^", rocket.hue, 235);
+    put(trunc(rocket.x), trunc(rocket.y - rocket.dy), ".", 26, 132);
+    i++;
+  }
+  let live = 0;
+  for (const spark of sparks) {
+    spark.x += spark.dx;
+    spark.y += spark.dy;
+    spark.dx *= spark.willow ? 0.975 : 0.946;
+    spark.dy = spark.dy * 0.965 + 0.021;
+    const age = --spark.life;
+    if (!age || spark.y >= rows) continue;
+    sparks[live++] = spark;
+    const level = 44 + (age >> 2) * 19 - ((tick & age) ? 0 : 12);
+    put(floor(spark.x), floor(spark.y), age > 28 ? "*" : age > 14 ? "+" : ".", spark.hue, level);
+    if (age > 28 && spark.willow) put(floor(spark.x - spark.dx * 2), floor(spark.y - spark.dy * 2), ".", spark.hue, level >> 1);
+  }
+  sparks.length = live;
+}
+
+function makeFish(rng, initial) {
+  const direction = rng.below(2) ? 1 : -1;
+  return {
+    x: initial ? rng.unit() * cols : direction > 0 ? -6 : cols,
+    y: (0.12 + rng.unit() * 0.62) * rows, speed: direction * (0.12 + 0.35 * rng.unit()),
+    phase: tau * rng.unit(), hue: rng.below(256), species: rng.below(3)
+  };
+}
+
+function aquarium(tick, state) {
+  const { rng } = state;
+  if (!state.floor) {
+    const floorCells = state.floor = new Uint32Array(current.length);
+    for (let x = 0; x < cols; x++) {
+      put(x, rows - 1 - ((x >> 3) % 2), "._:"[rng.below(3)], 28, 62 + rng.below(55), floorCells);
+    }
+    state.plants = cells(clamp(trunc(cols / 9), 1, 36), () => ({
+      x: rng.below(cols), height: 2 + rng.below(clamp(rows >> 2, 1, 22)), phase: rng.unit() * tau
+    }));
+    state.fish = cells(clamp(trunc(cols * rows / 650), 2, 32), () => makeFish(rng, true));
+    state.bubbles = [];
+  }
+  current.set(state.floor);
+  const t = tick % 120000;
+  for (let x = 0; x < cols; x++) {
+    const surface = sin(x * 0.21 + t * 0.08) + sin(x * 0.13 - t * 0.06);
+    put(x, 0, surface > 0.2 ? "~" : "-", 155, surface > 0.9 ? 85 : 57);
+  }
+  for (const plant of state.plants) {
+    let lastX = plant.x;
+    for (let row = 0; row < plant.height; row++) {
+      const x = plant.x + round(sin(plant.phase + t * 0.06 + row * 0.36) * row * 0.23);
+      put(x, rows - row - 2, x < lastX ? "\\" : x > lastX ? "/" : "|", 88, 85 + trunc(row * 75 / plant.height));
+      lastX = x;
+    }
+  }
+  const sprites = ["><>", ">(o>", ">==@>", "<><", "<o)<", "<@==<"];
+  for (let i = 0; i < state.fish.length; i++) {
+    let fish = state.fish[i];
+    fish.x += fish.speed;
+    if (fish.x < -6 || fish.x > cols) fish = state.fish[i] = makeFish(rng, false);
+    const x = floor(fish.x), y = round(fish.y + sin(t * 0.08 + fish.phase)), left = fish.speed < 0;
+    const sprite = sprites[fish.species + (left ? 3 : 0)], tail = left ? sprite.length - 1 : 0;
+    for (let j = 0; j < sprite.length; j++) {
+      put(x + j, y, j === tail && sin(t * 0.3 + fish.phase) > 0 ? "}" : sprite[j], fish.hue, j === tail ? 155 : 220);
+    }
+    if (state.bubbles.length < 100 && !rng.below(90)) {
+      state.bubbles.push({ x: left ? x - 1 : x + sprite.length, y, phase: tau * rng.unit() });
+    }
+  }
+  let live = 0;
+  for (const bubble of state.bubbles) {
+    bubble.y -= 0.29;
+    if (bubble.y < 1) continue;
+    state.bubbles[live++] = bubble;
+    put(round(bubble.x + sin(t * 0.16 + bubble.phase) * 0.7), trunc(bubble.y), bubble.y < rows * 0.35 ? "o" : ".", 160, 135);
+  }
+  state.bubbles.length = live;
+}
+
+function sky(tick) {
+  const count = max(1, trunc(cols * rows / 115));
+  for (let i = 0; i < count; i++) {
+    let hash = imul(i + 1, 0x9e3779b9);
+    hash = imul(hash ^ (hash >>> 16), 0x85ebca6b);
+    const depth = i % 3, x = ((hash & 65535) + trunc(tick / (42 - depth * 14))) % cols;
+    put(x, (hash >>> 16) % rows, ".", 80 + depth * 32, 48 + depth * 48);
+  }
+}
+
+function eclipse(tick) {
+  sky(tick);
+  const t = tick & 1023;
+  const cx = (cols >> 1) + trunc(wave(t * 3) * rows / 4608), cy = trunc(rows * 47 / 100);
+  const extent = max(1, trunc(rows * 37 / 100)), radiusSquared = 215 ** 2, innerSquared = 201 ** 2;
+  for (let y = max(0, cy - extent); y < min(rows, cy + extent + 1); y++) {
+    const v = trunc((y - cy) * 1024 / rows);
+    for (let x = max(0, cx - extent); x < min(cols, cx + extent + 1); x++) {
+      const u = trunc((x - cx) * 1024 / rows), radius = u * u + v * v;
+      if (radius < innerSquared) {
+        current[y * cols + x] = 0;
+        continue;
+      }
+      const light = clamp(116 - trunc((u + v) / 4), 52, 224);
+      const rays = max(0, wave((u - v) * 6 + t * 7));
+      const falloff = radius <= radiusSquared ? trunc((radius - innerSquared) / 40) :
+        light + 72 - trunc((radius - radiusSquared) / (180 + rays * 2));
+      const level = clamp(trunc(falloff * light / 130), 0, 255);
+      if (level >= 32) shade(x, y, 38 + trunc(clamp(v - u, -300, 300) / 12), level);
+    }
+  }
+}
+
+const duneLayers = [[83, 12, 6, 132, 512], [68, 238, 4, 104, 416], [55, 62, 2, 72, 352]];
+function dunes(tick) {
+  sky(tick);
+  const t = tick & 2047;
+  for (let x = 0; x < cols; x++) {
+    const u = trunc(x * 1024 / cols);
+    let occlusion = rows;
+    for (const [height, hue, speed, intensity, span] of duneLayers) {
+      const phase = trunc(u * (156 + speed * 9) / 100) + t * speed + hue * 4;
+      const ridge = clamp(trunc(height * rows / 100) +
+        trunc((wave(phase) * 3 + wave(trunc(phase * 5 / 2) + 430)) * rows / (24 * speed + 4200)), 0, rows - 1);
+      const shoulder = trunc(wave(phase + 256) / 5);
+      for (let y = ridge; y < occlusion; y++) {
+        const depth = trunc((y - ridge) * 1024 / rows);
+        const contour = (depth + trunc(u / 5) + shoulder * 2 + trunc(t * speed / 2)) & 127;
+        const rim = intensity - trunc(depth * intensity / span);
+        const level = depth < 32 ? rim + 48 : contour < 12 ? rim + 34 : trunc(rim / 2);
+        current[y * cols + x] = 0;
+        shade(x, y, hue, level);
+      }
+      occlusion = min(occlusion, ridge);
+    }
+  }
+}
+
+const scenes = Object.freeze({ aurora, eclipse, dunes, starfield, synthwave, matrix, plasma, lava, snow, fireworks, aquarium, dna });
+const sequence = Object.hasOwn(scenes, settings.effect) ? [settings.effect] : rotation;
+
+function paint() {
+  const width = canvas.width;
+  let left = cols, right = 0, top = rows, bottom = 0;
+  for (let y = 0; y < rows; y++) {
+    for (let x = 0; x < cols; x++) {
+      const index = y * cols + x;
+      const cell = current[index], foreground = cell ? color[cell & 65535] : base;
+      const value = foreground === base ? 0 : cell;
+      if (value === previous[index]) continue;
+      previous[index] = value;
+      const shape = value ? mask(value >>> 16) : null;
+      let start = y * 8 * width + x * 8;
+      for (let row = 0; row < 8; row++, start += width) {
+        const bits = shape ? shape[row] : 0;
+        for (let col = 0; col < 8; col++) pixels[start + col] = bits & (1 << col) ? foreground : base;
+      }
+      left = min(left, x);
+      right = max(right, x + 1);
+      top = min(top, y);
+      bottom = y + 1;
+    }
+  }
+  if (right > left) context.putImageData(image, 0, 0, left * 8, top * 8, (right - left) * 8, (bottom - top) * 8);
+}
+
+function active() {
+  return !document.hidden && !livelyPaused;
+}
+function render(now) {
+  request = null;
+  if (!active()) return;
+  if (nextFrame === undefined || now >= nextFrame - 0.5) {
+    if (needsResize) resize();
+    if (lastFrame !== undefined) elapsed += min(now - lastFrame, 250);
+    lastFrame = now;
+    nextFrame = nextFrame === undefined || now >= nextFrame + frameInterval ? now + frameInterval : nextFrame + frameInterval;
+    const index = floor(elapsed / sceneDuration) % sequence.length;
+    const name = sequence[index];
+    if (!sceneStates.has(name)) sceneStates.set(name, { rng: new Random(421 + index), tick: 0 });
+    const scene = sceneStates.get(name);
+    current.fill(0);
+    scenes[name](scene.tick++ >>> 0, scene);
+    paint();
+  }
+  request = requestAnimationFrame(render);
+}
+
+function syncPlayback() {
+  if (active()) {
+    if (request === null) request = requestAnimationFrame(render);
+  } else {
+    if (request !== null) cancelAnimationFrame(request);
+    request = null;
+    lastFrame = nextFrame = undefined;
+  }
+}
+window.livelyWallpaperPlaybackChanged = data => {
+  const event = typeof data === "string" ? JSON.parse(data) : data;
+  if (typeof event?.IsPaused === "boolean") {
+    livelyPaused = event.IsPaused;
+    syncPlayback();
+  }
+};
+document.addEventListener("visibilitychange", syncPlayback);
+window.addEventListener("resize", () => { needsResize = true; });
+syncPlayback();
+</script>

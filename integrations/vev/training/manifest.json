@@ -1,0 +1,8 @@
+{
+  "seed": 20261218,
+  "train": 246,
+  "dev": 74,
+  "split": "group SHA256 modulo 5",
+  "benchmark_imports": false,
+  "source": "synthetic hand-authored templates"
+}

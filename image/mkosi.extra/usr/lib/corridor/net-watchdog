@@ -1,0 +1,207 @@
+#!/bin/bash
+# One systemd timer tick. Never print profile names, UUIDs, JSON or secrets.
+set -uo pipefail
+export LC_ALL=C PATH=/usr/bin:/usr/sbin
+umask 077
+die() { echo "net-watchdog: $*" >&2; exit 1; }
+runtime=/run/corridor-net-watchdog
+[[ ${RUNTIME_DIRECTORY:-} == "$runtime" && ! -L $runtime && -O $runtime ]] ||
+    die 'unsafe runtime directory'
+cd "$runtime" || die 'runtime directory unavailable'
+exec 9>>lock || die 'cannot open lock'
+flock -n -E 75 9 || {
+    rc=$?
+    if (( rc == 75 )); then echo 'another tick in progress'; exit 0; fi
+    die "flock failed ($rc)"
+}
+number() { [[ $1 =~ ^(0|[1-9][0-9]{0,10})$ ]]; }
+read -r uptime _ < /proc/uptime || die 'cannot read uptime'
+now=${uptime%.*}
+number "$now" || die 'bad uptime'
+
+# A killed tick must never leave a partial quota or count as a good sample.
+save() {
+    printf '%s\n' "$2" > "$1.new" && mv -fT -- "$1.new" "$1" || die "cannot save $1"
+}
+prev='' count=0 stamp=0
+if [[ -e sample ]]; then
+    read -r prev count stamp extra < sample && [[ -z $extra ]] &&
+        number "$count" && (( count <= 3 )) && number "$stamp" && (( stamp <= now )) || die 'bad sample'
+fi
+save sample "interrupted 0 $now"
+sample() {
+    local key=$1
+    if [[ $key != "$prev" ]] || (( now < stamp || now - stamp > 300 )); then
+        count=0
+        echo "state=${key%%:*}"
+    elif (( now - stamp < 60 )); then
+        save sample "$key $count $stamp"
+        exit 0
+    fi
+    if (( count < 3 )); then (( ++count )); fi
+    save sample "$key $count $now"
+}
+observe() { sample "$1"; exit 0; }
+# Reserve before dispatch, including on failure. Optional per-boot ceiling.
+reserve() {
+    local name=$1 gap=$2 limit=${3:-0} last tries=0 rest
+    if [[ -e $name ]]; then
+        read -r last tries rest < "$name" && [[ -z $rest ]] &&
+            number "$last" && number "$tries" && (( last <= now )) || die "bad $name quota"
+        if (( now - last < gap || (limit && tries >= limit) )); then exit 0; fi
+    fi
+    save "$name" "$now $((tries + 1))"
+    if (( limit && tries + 1 == limit )); then echo "$name: last attempt this boot"; fi
+}
+run() { timeout -k 1s "$@" 9>&-; }
+nm() { run 3 nmcli "$@" 2>/dev/null; }
+ctl() { run 4 systemctl "$@"; }
+request() {
+    echo "request $1 $2"
+    ctl --no-block "$@" || die "systemctl $1 $2 failed ($?)"
+}
+# Probe failures are observations. Execution/environment failures are errors.
+probe() {
+    local rc
+    if run "$@" >/dev/null 2>&1; then return 0; else rc=$?; fi
+    case "$2:$rc" in
+        getent:2|bash:1|curl:6|curl:7|curl:22|curl:28|curl:35|curl:52|curl:56|curl:60|*:124|*:137) return 1 ;;
+        *) die "probe $2 failed ($rc)" ;;
+    esac
+}
+https() {
+    probe 6 curl -q -fsSI --noproxy '*' --connect-timeout 3 --max-time 5 "https://$1/"
+}
+ip_ok() {
+    probe 3 bash -c 'exec 3<>/dev/tcp/1.1.1.1/443' ||
+        probe 3 bash -c 'exec 3<>/dev/tcp/8.8.8.8/443'
+}
+
+# Require the same disconnected device and single available UUID on every
+# observation. A filtered gateway, stale ARP or WAN problem cannot drop a LAN.
+wifi() {
+    local radio rows d kind state dev='' auto avail uuid mode check
+    radio=$(nm radio wifi) || die 'cannot read radio state'
+    [[ $radio == enabled ]] || observe radio-unavailable
+    rows=$(nm -t -f DEVICE,TYPE,STATE device status) || die 'cannot enumerate devices'
+    while IFS=: read -r d kind state; do
+        [[ $kind == wifi ]] || continue
+        [[ -z $dev && $d =~ ^[a-zA-Z0-9_][a-zA-Z0-9_.-]{0,14}$ ]] || observe ambiguous-radio
+        [[ $state == disconnected ]] || observe wifi-busy-or-connected
+        dev=$d
+    done <<< "$rows"
+    [[ -n $dev ]] || observe no-radio
+    auto=$(nm -g GENERAL.AUTOCONNECT device show "$dev") || die 'device policy unavailable'
+    [[ $auto == yes ]] || observe manual-device
+    avail=$(nm -t -m multiline -f CONNECTIONS.AVAILABLE-CONNECTIONS device show "$dev") ||
+        die 'available profile query failed'
+    [[ -n $avail && $avail != *$'\n'* ]] || observe no-unique-profile
+    local pattern='^CONNECTIONS\.AVAILABLE-CONNECTIONS\[[0-9]+\]:([[:xdigit:]]{8}(-[[:xdigit:]]{4}){3}-[[:xdigit:]]{12}) \| '
+    [[ $avail =~ $pattern ]] || observe no-usable-profile
+    uuid=${BASH_REMATCH[1]}
+    auto=$(nm -g connection.autoconnect connection show uuid "$uuid") || die 'profile policy unavailable'
+    [[ $auto == yes ]] || observe manual-profile
+    mode=$(nm -g 802-11-wireless.mode connection show uuid "$uuid") || die 'profile mode unavailable'
+    [[ -z $mode || $mode == infrastructure ]] || observe non-infrastructure
+    sample "wifi:$dev:$uuid"
+    (( count >= 3 )) || exit 0
+    check=$(nm -g GENERAL.STATE,GENERAL.AUTOCONNECT device show "$dev") || die 'device recheck failed'
+    [[ $check == $'30 (disconnected)\nyes' ]] || { save sample "changed 0 $now"; exit 0; }
+    reserve wifi 600 3
+    echo 'request saved Wi-Fi activation'
+    run 27 nmcli --wait 23 connection up uuid "$uuid" ifname "$dev" >/dev/null 2>&1 ||
+        die "Wi-Fi activation failed ($?)"
+}
+
+tailnet() {
+    local daemon up backend rc
+    run 3 mountpoint -q /run/corridor/tailscale || {
+        rc=$?
+        (( rc == 32 )) && observe no-tailnet-mount
+        die "mount check failed ($rc)"
+    }
+    daemon=$(ctl show -p ActiveState --value tailscaled.service) || die 'daemon state unavailable'
+    up=$(ctl show -p ActiveState --value corridor-tailscale-up.service) || die 'setup state unavailable'
+    case $up in
+        active|inactive|failed) ;;
+        activating|deactivating|reloading|refreshing) observe configuring ;;
+        *) die 'unknown setup state' ;;
+    esac
+    case $daemon in
+        failed|inactive)
+            sample "daemon-down:$daemon"
+            (( count >= 3 )) || exit 0
+            reserve ts 1800 2
+            request start tailscaled.service
+            return ;;
+        active) ;;
+        activating|deactivating|reloading|refreshing) observe daemon-transition ;;
+        *) die 'unknown daemon state' ;;
+    esac
+    if backend=$(run 6 tailscale status --json --peers=false 2>/dev/null |
+        run 8 jq -ser '
+            if length != 1 then error("status") else .[0] end |
+            if .BackendState == "Running" then
+                if .Self.Online == true then "Running" else "Offline" end
+            elif .BackendState == "NeedsLogin" then "NeedsLogin"
+            elif (.BackendState | type) == "string" then "Manual"
+            else error("status") end' 2>/dev/null); then
+        :
+    else
+        rc=$?
+        die "tailnet status unavailable ($rc)"
+    fi
+    case $backend in
+        NeedsLogin)
+            [[ -f /etc/corridor/tailscale.authkey && -s /etc/corridor/tailscale.authkey ]] ||
+                observe needs-key
+            sample enroll
+            (( count >= 3 )) || exit 0
+            reserve ts 1800 2
+            # Re-run only the enrollment oneshot, even if RemainAfterExit.
+            request restart corridor-tailscale-up.service ;;
+        Running)
+            [[ $up != active ]] || observe healthy
+            sample "configure:$up"
+            (( count >= 3 )) || exit 0
+            reserve ts 1800 2
+            request start corridor-tailscale-up.service ;;
+        Offline|Manual) observe "tailnet-$backend" ;;
+        *) die 'unexpected parser output' ;;
+    esac
+}
+
+# Keep Wi-Fi recovery independent of the clock service. Preserve a clock
+# failure in the unit result even when the network branch exits normally.
+clock_tick() (
+    local sync
+    sync=$(run 4 timedatectl show -p NTPSynchronized --value) || die 'clock query failed'
+    case $sync in
+        yes) ;;
+        no) reserve clock 900; request start systemd-timesyncd.service ;;
+        *) die 'unknown clock state' ;;
+    esac
+)
+clock_tick || trap 'exit 1' EXIT
+if https fedoraproject.org || https example.com; then
+    tailnet
+    exit 0
+fi
+connectivity=$(nm networking connectivity) || die 'connectivity query failed'
+case $connectivity in
+    portal|full|unknown) observe "nm-$connectivity" ;;
+    limited|none) ;;
+    *) die 'unknown connectivity result' ;;
+esac
+if ip_ok; then
+    if probe 4 getent ahosts fedoraproject.org || probe 4 getent ahosts example.com; then
+        observe https-failed
+    fi
+    sample dns
+    (( count >= 3 )) || exit 0
+    reserve flush 900
+    echo 'flushing resolved caches'
+    run 5 resolvectl flush-caches || die 'DNS cache flush failed'
+else
+    wifi
+fi

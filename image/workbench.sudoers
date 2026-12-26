@@ -1,0 +1,2 @@
+# Example rule for the desktop user. Change the name, and narrow it to what you need.
+kullanici ALL=(ALL:ALL) ALL

@@ -1,0 +1,4 @@
+#!/bin/bash
+theme=/usr/share/corridor/ultra
+stylesheet=$(/usr/bin/python3 /usr/lib/corridor/home_preferences.py) || stylesheet=
+exec /usr/bin/waybar -c "$theme/waybar.json" -s "${stylesheet:-$theme/waybar.css}"

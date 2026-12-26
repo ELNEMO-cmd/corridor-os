@@ -1,0 +1,15 @@
+[Unit]
+Description=Corridor local vision decisions (Qwen3-VL, CPU)
+
+[Service]
+Type=simple
+WorkingDirectory=%h
+EnvironmentFile=%h/.config/corridor-freefall/local-vision.env
+ExecStart=%h/.local/opt/corridor-vision/llama-server --model ${VISION_MODEL} --mmproj ${VISION_PROJECTOR} --alias ${VISION_ALIAS} --device none --n-gpu-layers 0 --no-mmproj-offload --no-op-offload --ctx-size 8192 --parallel 1 --threads 16 --threads-batch 16 --flash-attn auto --host 127.0.0.1 --port 8018 --api-key-file %h/.config/corridor-freefall/provider.key --grammar-file %h/.config/corridor-freefall/freefall.gbnf --reasoning off --reasoning-budget 0 --no-reasoning-preserve --image-max-tokens 1536 --temp 0 --offline --cache-ram 0 --no-webui --log-verbosity 1
+Restart=on-failure
+RestartSec=5
+UMask=0077
+NoNewPrivileges=yes
+
+[Install]
+WantedBy=default.target

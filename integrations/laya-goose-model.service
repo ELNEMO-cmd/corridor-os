@@ -1,0 +1,15 @@
+[Unit]
+Description=Corridor local Goose response model (Qwen3-VL-4B text, CPU)
+
+[Service]
+Type=simple
+WorkingDirectory=%h
+ExecStart=%h/.local/opt/corridor-vision/llama-server --model %h/models/Qwen3-VL-4B-Instruct-GGUF/Qwen3VL-4B-Instruct-Q4_K_M.gguf --no-mmproj --alias laya-tools --device none --n-gpu-layers 0 --no-op-offload --ctx-size 8192 --parallel 1 --threads 16 --threads-batch 16 --flash-attn auto --host 127.0.0.1 --port 8020 --reasoning off --reasoning-budget 0 --offline --cache-ram 0 --no-webui --log-verbosity 1
+ExecStartPost=/usr/bin/curl --silent --fail --retry 30 --retry-all-errors --retry-delay 1 --max-time 2 http://127.0.0.1:8020/health
+Restart=on-failure
+RestartSec=5
+UMask=0077
+NoNewPrivileges=yes
+
+[Install]
+WantedBy=default.target

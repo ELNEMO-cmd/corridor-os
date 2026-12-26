@@ -1,0 +1,114 @@
+diff --git a/drivers/platform/x86/asus-wmi.c b/drivers/platform/x86/asus-wmi.c
+index 53d694b..edea1bf 100644
+--- a/drivers/platform/x86/asus-wmi.c
++++ b/drivers/platform/x86/asus-wmi.c
+@@ -102,6 +102,7 @@ module_param(fnlock_default, bool, 0444);
+ #define ASUS_THROTTLE_THERMAL_POLICY_DEFAULT_VIVO	0
+ #define ASUS_THROTTLE_THERMAL_POLICY_SILENT_VIVO	1
+ #define ASUS_THROTTLE_THERMAL_POLICY_OVERBOOST_VIVO	2
++#define ASUS_THROTTLE_THERMAL_POLICY_FULLSPEED_VIVO	3
+
+ #define PLATFORM_PROFILE_MAX 2
+
+@@ -3128,12 +3129,62 @@ static ssize_t fan1_input_show(struct device *dev,
+ 	return sysfs_emit(buf, "%d\n", value < 0 ? -1 : value * 100);
+ }
+
++static bool asus_wmi_um5606wa_fullspeed(struct asus_wmi *asus)
++{
++	return asus->throttle_thermal_policy_dev == ASUS_WMI_DEVID_THROTTLE_THERMAL_POLICY_VIVO &&
++	       dmi_match(DMI_SYS_VENDOR, "ASUSTeK COMPUTER INC.") &&
++	       dmi_match(DMI_PRODUCT_NAME, "ASUS Zenbook S 16 UM5606WA_UM5606WA") &&
++	       dmi_match(DMI_BOARD_NAME, "UM5606WA");
++}
++
++/* Keep the DEVS and DSTS pair together across hwmon and platform-profile writes. */
++static DEFINE_MUTEX(um5606wa_thermal_lock);
++
++static int um5606wa_thermal_mode(struct asus_wmi *asus)
++{
++	return asus_wmi_get_devstate_bits(asus,
++			ASUS_WMI_DEVID_THROTTLE_THERMAL_POLICY_VIVO, 0xff);
++}
++
++static int um5606wa_write_thermal_mode(struct asus_wmi *asus, u8 mode)
++{
++	int ret;
++
++	guard(mutex)(&um5606wa_thermal_lock);
++
++	ret = asus_wmi_set_devstate(ASUS_WMI_DEVID_THROTTLE_THERMAL_POLICY_VIVO,
++				    mode, NULL);
++	if (ret)
++		return ret;
++
++	ret = um5606wa_thermal_mode(asus);
++	if (ret < 0)
++		return ret;
++
++	return ret == mode ? 0 : -EIO;
++}
++
+ static ssize_t pwm1_enable_show(struct device *dev,
+ 						 struct device_attribute *attr,
+ 						 char *buf)
+ {
+ 	struct asus_wmi *asus = dev_get_drvdata(dev);
+
++	if (asus->fan_type == FAN_TYPE_SPEC83 && asus_wmi_um5606wa_fullspeed(asus)) {
++		int mode;
++
++		guard(mutex)(&um5606wa_thermal_lock);
++		mode = um5606wa_thermal_mode(asus);
++		if (mode < 0)
++			return mode;
++		if (mode > ASUS_THROTTLE_THERMAL_POLICY_FULLSPEED_VIVO)
++			return -EIO;
++
++		return sysfs_emit(buf, "%d\n",
++				  mode == ASUS_THROTTLE_THERMAL_POLICY_FULLSPEED_VIVO ?
++				  ASUS_FAN_CTRL_FULLSPEED : ASUS_FAN_CTRL_AUTO);
++	}
++
+ 	/*
+ 	 * Just read back the cached pwm mode.
+ 	 *
+@@ -3161,6 +3212,26 @@ static ssize_t pwm1_enable_store(struct device *dev,
+ 	if (ret)
+ 		return ret;
+
++	if (asus->fan_type == FAN_TYPE_SPEC83 && asus_wmi_um5606wa_fullspeed(asus)) {
++		switch (state) {
++		case ASUS_FAN_CTRL_FULLSPEED:
++			ret = um5606wa_write_thermal_mode(asus,
++					ASUS_THROTTLE_THERMAL_POLICY_FULLSPEED_VIVO);
++			if (ret && throttle_thermal_policy_write(asus))
++				dev_warn(dev, "Failed to restore thermal policy after Full Speed error\n");
++			break;
++		case ASUS_FAN_CTRL_AUTO:
++			ret = throttle_thermal_policy_write(asus);
++			break;
++		default:
++			return -EINVAL;
++		}
++
++		if (ret)
++			return ret;
++		return count;
++	}
++
+ 	if (asus->fan_type == FAN_TYPE_SPEC83) {
+ 		switch (state) { /* standard documented hwmon values */
+ 		case ASUS_FAN_CTRL_FULLSPEED:
+@@ -4179,7 +4250,10 @@ static int throttle_thermal_policy_write(struct asus_wmi *asus)
+ 	}
+
+ 	/* Some machines do not return an error code as a result, so we ignore it */
+-	err = asus_wmi_set_devstate(asus->throttle_thermal_policy_dev, value, NULL);
++	if (asus_wmi_um5606wa_fullspeed(asus))
++		err = um5606wa_write_thermal_mode(asus, value);
++	else
++		err = asus_wmi_set_devstate(asus->throttle_thermal_policy_dev, value, NULL);
+
+ 	sysfs_notify(&asus->platform_device->dev.kobj, NULL,
+ 			"throttle_thermal_policy");

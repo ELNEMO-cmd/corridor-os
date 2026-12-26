@@ -1,0 +1,34 @@
+# ~/.config/corridor/assistant.toml olarak kopyalayın.
+# Yalnız güvenilir LAN veya Tailscale. TCP bağlantısında TLS yoktur.
+enabled = false
+host = "ev-sunucu"
+port = 8766
+# Varsayılan dosya ~/.local/state/corridor/assistant.token (0600).
+# Başka konum için tam yol kullanın. Token değerini burada tutmayın.
+# token_file = "/home/kullanici/.local/state/corridor/assistant.token"
+# Jarvis için host alanına ev-sunucu'nun sayısal LAN/Tailscale IP'sini yazın.
+# Mikrofon panel açılışında kapalıdır. Karttan açılır, Home'da F8 ile kesilir.
+# Yalnız laptopta, yerel izin listesindeki işlemleri sormadan uygula.
+# Kapalıyken tüm planlar önizlemedir. Sunucu daima kuru kalır.
+execute = false
+# Goose için ayrıca execute = true ve daemon tarafında --goose gerekli.
+# Araçların sınırlı durum sonuçları yerel modele gönderilir. Pano içeriği gönderilmez.
+agent = false
+
+# Goose v2: Laya basit komutları yönlendirir, Goose görevi koordine eder,
+# Freefall ekranı kullanır, terminal komutu yalnız Home'daki onayla çalışır.
+# İki taraftaki kod güncellenmeli; sunucuyu --goose ile başlatın.
+[freefall]
+enabled = false
+provider = "openai-compatible:corridor-qwen3-vl-4b"
+profile = "qwen3-vl"
+# Model köprüsü/tüneli ve ~/.config/freefall/config.toml base_urls gereklidir.
+# API sağlayıcıları ve yerel vision modelleri de kullanılabilir.
+# provider = "ollama:qwen3-vl:4b"
+terminal = true
+confirm_screen = true
+# binary = "runtime" # noexec ev dizininde doğrulanmış ikiliyi tmpfs'e yükle
+# cwd = "/home/corridor"
+# output = "eDP-1"
+timeout = 240
+max_turns = 20

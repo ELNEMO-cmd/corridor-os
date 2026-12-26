@@ -1,0 +1,21 @@
+#!/bin/sh
+# Use the full library in Home and keep the compact launcher on numbered desktops.
+on_home() {
+    swaymsg -rt get_workspaces 2>/dev/null |
+        jq -e 'any(.[]; .focused and .name == "ultra")' >/dev/null
+}
+case "${1:-}" in
+    --host-terminal)
+        if on_home && gapplication action org.corridor.Home host-terminal 2>/dev/null; then exit 0; fi
+        exec /usr/lib/corridor/terminal
+        ;;
+    --host-browser)
+        if on_home && gapplication action org.corridor.Home host-browser 2>/dev/null; then exit 0; fi
+        exec /usr/bin/brave-browser --force-renderer-accessibility --new-window
+        ;;
+esac
+if [ "$#" -eq 0 ] && on_home && gapplication action org.corridor.Home apps 2>/dev/null; then
+    exit 0
+fi
+exec /usr/lib/corridor/fuzzel-session \
+    --show-actions --fields=name,generic,keywords --placeholder='App name or keyword' "$@"

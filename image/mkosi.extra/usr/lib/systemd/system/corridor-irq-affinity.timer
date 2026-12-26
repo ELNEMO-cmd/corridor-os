@@ -1,0 +1,10 @@
+[Unit]
+Description=Reapply Corridor IRQ affinity after device hotplug
+
+[Timer]
+OnBootSec=1min
+OnUnitInactiveSec=1min
+AccuracySec=15s
+
+[Install]
+WantedBy=timers.target

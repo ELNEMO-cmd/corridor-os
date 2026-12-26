@@ -1,0 +1,281 @@
+--- a/asistan/ses.py
++++ b/asistan/ses.py
+@@ -201,7 +201,7 @@
+         self.sifirla()
+ 
+     def sifirla(self):
+-        self.uyandir = self.algila()
++        self.uyandir = self.algila() if self.bekle else None
+         self.tampon.clear()
+         self.audit.clear()
+         self.pre.clear()
+@@ -297,19 +297,20 @@
+         )
+ 
+     def baslat(self, hat, req):
++        dikte = req.pop("dictate", False)
+         bekle = req.pop("wake", True)  # False: tıklanan mikrofon, uyanış kelimesi beklemez
+-        if req != ISTEK or type(bekle) is not bool or any(type(req[k]) is not int for k in ("v", "rate", "channels")):
++        if req != ISTEK or type(dikte) is not bool or type(bekle) is not bool or any(type(req[k]) is not int for k in ("v", "rate", "channels")):
+             return hat.gonder({"status": "rejected", "error": "invalid_audio"})
+         if not self.kilit.acquire(False):
+             return hat.gonder({"status": "rejected", "error": "audio_busy"})
+         try:
+-            self.akis(hat, bekle)
++            self.akis(hat, False if dikte else bekle, dikte)
+         except (EOFError, OSError):
+             pass
+         finally:
+             self.kilit.release()
+ 
+-    def akis(self, hat, bekle=True):
++    def akis(self, hat, bekle=True, dikte=False):
+         sock = hat.request
+         sock.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
+         oturum = hat.server.oturum
+@@ -325,7 +326,7 @@
+                 kaydet("", None, [], dict(status="unsure", reason="audit_queue_full"), 0, phase="gap")
+             pending.append(fragment)
+ 
+-        d = Dinle(self.algila, bekle, queue_audio if os.environ.get("LAYA_WAKE_AUDIT", "1") == "1" else None)
++        d = Dinle(self.algila, bekle, queue_audio if not dikte and os.environ.get("LAYA_WAKE_AUDIT", "1") == "1" else None)
+         audit = None
+         busy_audit = UyanisGunlugu()
+         audio = None
+@@ -355,7 +356,7 @@
+                 say += 1
+                 if say % 25 == 0:
+                     gonder(event="ack", frames=say)
+-                if islem is not None and os.environ.get("LAYA_WAKE_AUDIT", "1") == "1":
++                if not dikte and islem is not None and os.environ.get("LAYA_WAKE_AUDIT", "1") == "1":
+                     import math
+                     samples = memoryview(pcm).cast("h")
+                     fragment = busy_audit.al(pcm, math.sqrt(sum(v*v for v in samples) / len(samples)))
+@@ -375,7 +376,7 @@
+                             parca = ara.result()
+                             if parca and len(parca) <= 4000 and parca.isprintable():
+                                 from .goose_loop import route
+-                                secim = route({"text": parca, "source": "heard"}, details=True, partial=True)
++                                secim = None if dikte else route({"text": parca, "source": "heard"}, details=True, partial=True)
+                                 gonder(event="partial", status="listening", text=parca, routing=secim)
+                         except (OSError, RuntimeError, subprocess.SubprocessError, ValueError):
+                             pass
+@@ -405,6 +406,11 @@
+                         if not sonuc or len(sonuc) > 4000 or not sonuc.isprintable():
+                             log_empty(sonuc, "empty")
+                             gonder(event="idle", status="idle", reason="empty")
++                        elif dikte:
++                            from .izler import kaydet
++                            kaydet(sonuc, None, [], dict(status="done", dictation=True, executed=False),
++                                   time.monotonic() - started, phase="conversation", pcm=audio)
++                            gonder(event="dictation", text=sonuc)
+                         elif re.fullmatch(r"dur[.!?,…]*", sonuc, re.IGNORECASE):
+                             from .izler import kaydet
+                             kaydet(sonuc, "T0", [], dict(status="cancelled"), time.monotonic() - started,
+--- a/asistan/goose_loop.py
++++ b/asistan/goose_loop.py
+@@ -1,5 +1,7 @@
+ """One bounded Goose process per opted-in, authenticated Home connection."""
+ import json
++import secrets
++from .model_choice import valid_choice, api_config, ambiguous_shutdown
+ import os
+ from pathlib import Path
+ import re
+@@ -61,8 +63,8 @@
+     else:
+         n = norm(s)
+         ctx = req.get("context", {})
+-        invalid = (not s.strip() or len(s) > MAX_TEXT or not s.isprintable()
+-                   or set(req) - {"op", "text", "source", "context", "desktop"}
++        invalid = (not valid_choice(req) or not s.strip() or len(s) > MAX_TEXT or not s.isprintable()
++                   or set(req) - {"op", "text", "source", "context", "desktop", "model"}
+                    or req.get("desktop", "ultra") not in DESKTOPS
+                    or not isinstance(ctx, dict) or len(ctx) > 1
+                    or any(k not in ("kapi", "uygulama", "yol") or not isinstance(v, str)
+@@ -90,7 +92,14 @@
+                 tier, reason = "T3", "screen_active"
+             if guest_screen(req, card):
+                 tier, reason = "T3", "guest_desktop"
+-            mode = "goose" if tier != "T0" else "laya"
++            selected = req.get("model", "auto")
++            if selected != "auto":
++                tier, reason = selected.upper(), "explicit_model"
++                if selected == "t4" and api_config() is None:
++                    tier, reason = None, "api_unconfigured"
++                elif selected == "t0" and (guest_screen(req, card) or ambiguous_shutdown(s)):
++                    tier, reason = None, "guest_or_ambiguous_shutdown"
++            mode = "deny" if tier is None else "goose" if tier != "T0" else "laya"
+     result = dict(route=mode, tier=tier, reason=reason, speculative=partial,
+                   screen_hint=reason == "guest_desktop" or bool(isinstance(s, str) and SCREEN.search(norm(s))))
+     return result if details else mode
+@@ -98,7 +107,9 @@
+ 
+ def handle(hat, req, *, hands=False):
+     started = time.monotonic()
+-    card = hat.server.oturum.istemci_plani(req, trace=False)
++    # A manual non-T0 choice never invokes the automatic planner first.
++    card = (dict(id=secrets.token_hex(16)) if req.get("model", "auto") != "auto" and req.get("model") != "t0"
++            else hat.server.oturum.istemci_plani(req, trace=False))
+     # v2 is an explicitly opted-in laptop capability negotiation. It does
+     # not give this server shell or screen access; every call still travels
+     # through the per-connection MCP bridge and Home's local validation.
+@@ -126,10 +137,14 @@
+         hat.server.oturum.bekleyen.pop(uid, None)
+     if mode == "deny":
+         return finish(dict(cevap("rejected", "Bu işlem desteklenmiyor.", uid), dry_run=True))
+-    if decision["reason"] == "guest_desktop" and not hands:
++    if (decision["tier"] == "T3" or guest_screen(req, card)) and not hands:
+         return finish(dict(cevap("rejected", "Konuk masaüstü için ekran hattı etkin değil.", uid), dry_run=True))
+-    job = Job(hat, uid, req["text"], hands=hands, tier=decision["tier"],
+-              desktop=req.get("desktop", "ultra"), guest=decision["reason"] == "guest_desktop")
++    try:
++        job = Job(hat, uid, req["text"], hands=hands, tier=decision["tier"],
++                  desktop=req.get("desktop", "ultra"), guest=guest_screen(req, card) or decision["tier"] == "T3",
++                  screen_only=req.get("model") == "t3")
++    except ValueError:
++        return finish(dict(cevap("rejected", "API yapılandırılmadı.", uid), dry_run=True))
+     if not LOCK.acquire(False):
+         return finish(dict(cevap("rejected", "Goose meşgul. Biraz sonra tekrar deneyin.", uid), dry_run=True))
+     try:
+@@ -154,15 +169,19 @@
+     port = int(os.environ.get("LAYA_GOOSE_PORT", "8020"))
+     large_port = int(os.environ.get("LAYA_T2_PORT", "8006"))
+ 
+-    def __init__(self, hat, uid, text, *, hands=False, tier="T1", desktop="ultra", guest=False):
++    def __init__(self, hat, uid, text, *, hands=False, tier="T1", desktop="ultra", guest=False, screen_only=False):
+         self.hat, self.uid, self.text = hat, uid, text
+         self.tier = tier
+         self.coordinator_tier = tier
+         if tier == "T2":
+             self.port = self.large_port
+             self.max_steps, self.max_turns, self.timeout = 12, 16, 360
++        self.api = api_config() if tier == "T4" else None
++        if tier == "T4" and self.api is None:
++            raise ValueError("API yapılandırılmadı")
+         self.hands = hands
+         self.desktop, self.guest = desktop, guest
++        self.screen_only = screen_only
+         if hands:
+             self.max_steps, self.max_turns, self.timeout = 12, 16, 600
+         self.started = time.monotonic()
+@@ -204,6 +223,8 @@
+         if self.desktop in ("windows", "zorin"):
+             self.tools = {k: v for k, v in self.tools.items()
+                           if k in HOST_TOOLS or k in ("ekran_gorevi", "kullaniciya_sor")}
++        if self.screen_only:
++            self.tools = {k: v for k, v in self.tools.items() if k in ("ekran_gorevi", "kullaniciya_sor")}
+         if self.guest and "ekran_gorevi" not in self.tools:
+             self.error = "unsupported"
+             return
+--- a/asistan/goose_provider.py
++++ b/asistan/goose_provider.py
+@@ -171,11 +171,19 @@
+                     return
+         heartbeat_thread = threading.Thread(target=heartbeat, daemon=True)
+         heartbeat_thread.start()
+-        conn = http.client.HTTPConnection("127.0.0.1", job.port, timeout=min(90 if getattr(job, "coordinator_tier", "T1") == "T2" else 60, job.remaining()))
++        headers = {"Content-Type": "application/json"}
++        path = "/v1/chat/completions"
++        if getattr(job, "api", None):
++            api = job.api
++            conn = http.client.HTTPSConnection(api["host"], api["port"], timeout=min(90, job.remaining()))
++            body["model"] = api["model"]
++            path = api["path"]
++            headers["Authorization"] = "Bearer " + api["key"]
++        else:
++            conn = http.client.HTTPConnection("127.0.0.1", job.port, timeout=min(90 if getattr(job, "coordinator_tier", "T1") == "T2" else 60, job.remaining()))
+         self.server.active = conn
+         try:
+-            conn.request("POST", "/v1/chat/completions", json.dumps(body).encode(),
+-                         {"Content-Type": "application/json"})
++            conn.request("POST", path, json.dumps(body).encode(), headers)
+             response = conn.getresponse()
+             if response.status != 200:
+                 raise OSError
+--- a/asistan/oturum.py
++++ b/asistan/oturum.py
+@@ -14,6 +14,7 @@
+ from .parca import bol
+ from .sema import ONAY, YAZMA, cikar, gecerli
+ from .desktop import DESKTOPS, guest_screen
++from .model_choice import valid_choice, api_config, ambiguous_shutdown
+ 
+ 
+ def cevap(status, msg, kimlik=None):
+@@ -132,6 +133,7 @@
+             if op == "health":
+                 return {
+                     "ok": self.tahmin is not None,
++                    "api_configured": api_config() is not None,
+                     "status": "idle" if self.tahmin else "offline",
+                     "dry_run": not self.gercek,
+                 }
+@@ -146,7 +148,9 @@
+                 s = req.get("text")
+                 ctx = req.get("context", {})
+                 if (
+-                    set(req) - {"op", "text", "context", "source", "desktop"}
++                    set(req) - {"op", "text", "context", "source", "desktop", "model"}
++                    or not valid_choice(req)
++                    or req.get("model", "auto") not in ("auto", "t0")
+                     or req.get("desktop", "ultra") not in DESKTOPS
+                     or not isinstance(s, str)
+                     or not s.strip()
+@@ -161,6 +165,8 @@
+                     or req.get("source", "typed") not in ("typed", "heard")
+                 ):
+                     return cevap("rejected", "Geçersiz metin veya bağlam.")
++                if req.get("model") == "t0" and ambiguous_shutdown(s):
++                    return cevap("rejected", "Belirsiz kapatma isteği; hedefi açıkça belirtin.")
+                 try:
+                     r = karar(s, self.tahmin, ctx, gercek=self.gercek or istemci, yavas=self.yavas, istemci=istemci)
+                 except (RuntimeError, ValueError, KeyError, OSError, OverflowError):
+--- /dev/null
++++ b/asistan/model_choice.py
+@@ -0,0 +1,45 @@
++"""Explicit typed model choices and opt-in external API configuration; no shell eval."""
++import os
++import re
++from pathlib import Path
++from urllib.parse import urlsplit
++
++MODELS = ("auto", "t0", "t1", "t2", "t3", "t4")
++
++
++def valid_choice(req):
++    value = req.get("model", "auto")
++    return isinstance(value, str) and value in MODELS and (
++        req.get("source", "typed") == "typed" or value == "auto")
++
++
++def api_config():
++    path = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config") / "laya-asistan/api.env"
++    try:
++        fields = {}
++        for line in path.read_text().splitlines():
++            line = line.strip()
++            if not line or line.startswith("#"):
++                continue
++            key, sep, value = line.partition("=")
++            if not sep or key not in ("OPENAI_API_KEY", "OPENAI_BASE_URL", "OPENAI_MODEL"):
++                return None
++            fields[key] = value.strip().strip("\"'")
++        url = urlsplit(fields.get("OPENAI_BASE_URL", "https://api.openai.com/v1"))
++        key, model = fields.get("OPENAI_API_KEY", ""), fields.get("OPENAI_MODEL", "")
++        if (url.scheme != "https" or not url.hostname or url.username or url.password or url.query or url.fragment
++                or not key or not key.isascii() or not key.isprintable() or not model or not model.isprintable()):
++            return None
++        return dict(host=url.hostname, port=url.port or 443, path=url.path.rstrip("/") + "/chat/completions",
++                    key=key, model=model)
++    except (OSError, UnicodeError, ValueError):
++        return None
++
++
++def ambiguous_shutdown(text):
++    from .sema import norm
++    n = norm(text).replace("’", "'").strip(" .!")
++    return bool(re.search(r"\b(?:windows|zorin)\w*", n) and
++                re.search(r"\b(?:kapat\w*|kapa|durdur\w*|yeniden baslat\w*|sil\w*|bosalt\w*|sonlandir\w*)\b", n) and
++                not re.fullmatch(r"(?:lutfen )?(?:(?:windows|zorin)(?:'?(?:yi|yu|u|i|ni|nu))?(?: kapisini| kapisi)?|bilgisayari|bilgisayar)"
++                                 r" (?:kapat|kapa|durdur|yeniden baslat|kapatir misin)(?: lutfen)?", n))

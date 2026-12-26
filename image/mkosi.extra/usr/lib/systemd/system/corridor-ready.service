@@ -1,0 +1,15 @@
+[Unit]
+Description=Corridor capability self-check
+Wants=network-online.target
+After=network-online.target sshd.service
+
+[Service]
+Type=oneshot
+# Keep readiness visible when the laptop has no usable serial port.
+StandardOutput=journal+console
+RemainAfterExit=yes
+ExecStart=/usr/lib/corridor/selfcheck
+ExecStartPost=-/usr/lib/corridor/bootlog ready
+
+[Install]
+WantedBy=multi-user.target

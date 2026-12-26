@@ -1,0 +1,2 @@
+# The NVIDIA PCI driver is bound before requesting the miner.
+ACTION=="bind", SUBSYSTEM=="pci", DRIVER=="nvidia", ATTR{vendor}=="0x10de", ATTR{class}=="0x03*", PROGRAM=="/usr/bin/systemd-detect-virt --vm --quiet", RUN+="/usr/bin/systemctl --no-block start corridor-miner-trigger.service"

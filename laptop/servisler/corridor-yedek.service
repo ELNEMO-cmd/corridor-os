@@ -1,0 +1,8 @@
+[Unit]
+Description=Corridor: kodun ve ayarların gecelik yedeği (ev-sunucu, Zorin üzerinden)
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 -B %h/.local/share/corridor-local/yedek/yedek.py
+Nice=10
+TimeoutStartSec=900

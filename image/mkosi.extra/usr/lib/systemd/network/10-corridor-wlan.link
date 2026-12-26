@@ -1,0 +1,7 @@
+# Keep the kernel name (wlan0) for Wi-Fi: iwd holds the interface by name, and udev's rename to wlp195s0
+# after iwd picked it up left NetworkManager with "if_nametoindex failed for wlan0" and no connection.
+[Match]
+Type=wlan
+
+[Link]
+NamePolicy=kernel

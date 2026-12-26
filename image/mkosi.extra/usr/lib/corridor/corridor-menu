@@ -1,0 +1,35 @@
+#!/bin/bash
+# Host menu (bar button, Super+Space on the host screen). Runs as the kiosk user.
+set -uo pipefail
+swaymsg -rt get_workspaces |
+    jq -e 'any(.[]; .focused and (.name | . == "ultra" or test("^[1-9][0-9]*$")))' >/dev/null || exit 0
+
+menu() {
+    /usr/lib/corridor/fuzzel-session --dmenu "$@"
+}
+
+confirm() {
+    local prompt=$1
+    local action=$2
+    [ "$(printf 'Cancel\n%s\n' "$action" | menu --lines=2 --prompt="$prompt  ")" = "$action" ]
+}
+
+choice=$(printf '%s\n' 'Go to Home' 'New host desktop' 'Open Zorin' 'Open Windows' \
+    'Terminal' 'Brave' 'Wi-Fi' 'Shut down Zorin' 'Shut down Windows' 'Eject the eGPU' \
+    'Restart the laptop' 'Power off the laptop' | menu --prompt='Corridor  ') || exit 0
+
+case $choice in
+'Go to Home') exec swaymsg -q 'workspace --no-auto-back-and-forth ultra; mode default' ;;
+'New host desktop') exec /usr/lib/corridor/host-desktop new ;;
+'Open Zorin') exec /usr/lib/corridor/door-button open zorin ;;
+'Open Windows') exec /usr/lib/corridor/door-button open windows ;;
+'Terminal') exec /usr/lib/corridor/app-launcher --host-terminal ;;
+'Brave') exec /usr/lib/corridor/app-launcher --host-browser ;;
+'Wi-Fi') exec /usr/lib/corridor/wifi-picker ;;
+'Shut down Zorin') exec /usr/lib/corridor/door-button close zorin ;;
+'Shut down Windows') exec /usr/lib/corridor/door-button close windows ;;
+'Eject the eGPU') exec swaymsg -q -t send_tick 'nop corridor-gpu-detach' ;;
+'Restart the laptop') confirm 'Restart the laptop?' 'Restart' && exec systemctl reboot ;;
+'Power off the laptop') confirm 'Power off the laptop?' 'Power off' && exec systemctl poweroff ;;
+esac
+exit 0

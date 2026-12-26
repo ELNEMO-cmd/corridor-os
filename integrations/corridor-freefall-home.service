@@ -1,0 +1,12 @@
+[Unit]
+Description=Corridor Home with Goose and Freefall
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 -B %h/.local/share/corridor/freefall/home-lib/freefall_home_launcher.py
+Restart=on-failure
+RestartSec=3
+UMask=0077
+
+[Install]
+WantedBy=default.target

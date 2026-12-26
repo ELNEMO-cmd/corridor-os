@@ -1,0 +1,11 @@
+# SSH yalnız Tailscale ve loopback'ten. Ortak Wi-Fi'den parola denemesi yok.
+table inet corridor_ssh_guard
+delete table inet corridor_ssh_guard
+table inet corridor_ssh_guard {
+	chain input {
+		type filter hook input priority filter - 10; policy accept;
+		tcp dport 22 iifname { "lo", "tailscale0" } accept
+		tcp dport 22 ct state established,related accept
+		tcp dport 22 counter drop
+	}
+}

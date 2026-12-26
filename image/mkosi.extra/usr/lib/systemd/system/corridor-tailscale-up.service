@@ -1,0 +1,14 @@
+[Unit]
+Description=Configure the Corridor tailnet node
+ConditionPathIsMountPoint=/run/corridor/tailscale
+Requires=tailscaled.service
+Wants=network-online.target
+After=network-online.target tailscaled.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/lib/corridor/tailscale-up
+
+[Install]
+WantedBy=multi-user.target

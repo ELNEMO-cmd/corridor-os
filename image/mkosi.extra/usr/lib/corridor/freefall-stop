@@ -1,0 +1,3 @@
+#!/usr/bin/python3 -B
+from home_freefall import request_stop
+request_stop()

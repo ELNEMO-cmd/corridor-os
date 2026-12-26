@@ -1,0 +1,7 @@
+[Unit]
+Description=Corridor door TAP devices and firewall
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/lib/corridor/door-net setup

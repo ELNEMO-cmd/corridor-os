@@ -1,0 +1,150 @@
+--- /dev/null
++++ b/asistan/desktop.py
+@@ -0,0 +1,21 @@
++"""Optional desktop scope; independent of legacy target-completion context."""
++DESKTOPS = ("ultra", "windows", "zorin")
++HOST_TOOLS = frozenset({"ses_durum", "ses_degistir", "ses_seviyesi_ayarla", "ses_kapat_ac",
++    "parlaklik_ayarla", "kapi_baslat", "kapi_gec", "kapi_durum", "kapi_durdur",
++    "kapi_yeniden_baslat", "calisma_alani_gec", "calisma_alani_degistir",
++    "saat_tarih", "sistem_ozet", "cpu_ram_bilgi", "disk_bilgi", "acik_kalma_suresi",
++    "pil_bilgi", "sicaklik_bilgi", "ag_durum", "ip_bilgi", "wifi_listele"})
++
++
++def guest_screen(req, card=None):
++    if req.get("desktop", "ultra") not in ("windows", "zorin"):
++        return False
++    card = card or {}
++    plan = card.get("plan") or []
++    if plan and all(p.get("tool") in HOST_TOOLS for p in plan):
++        return False
++    # Speculation has no card: recognize only exact host commands, never a
++    # substring in a compound guest task such as 'sesi kıs sonra Chrome aç'.
++    from .gunluk import gunluk
++    candidate = gunluk(req.get("text", ""))
++    return not (candidate and candidate[0] in HOST_TOOLS)
+--- a/asistan/goose_loop.py
++++ b/asistan/goose_loop.py
+@@ -19,6 +19,7 @@
+ from .oturum import cevap
+ from .parca import bol
+ from .sema import norm
++from .desktop import DESKTOPS, HOST_TOOLS, guest_screen
+ 
+ GOOSE = Path.home() / ".local/bin/goose"
+ NATIVE = Path(os.environ.get("CORRIDOR_ASSISTANT_BIN", str(Path.home() / ".local/bin/corridor-assistant")))
+@@ -53,8 +54,13 @@
+         reason = "offline_or_invalid"
+     else:
+         n = norm(s)
++        ctx = req.get("context", {})
+         invalid = (not s.strip() or len(s) > MAX_TEXT or not s.isprintable()
+-                   or set(req) - {"op", "text", "source", "context"}
++                   or set(req) - {"op", "text", "source", "context", "desktop"}
++                   or req.get("desktop", "ultra") not in DESKTOPS
++                   or not isinstance(ctx, dict) or len(ctx) > 1
++                   or any(k not in ("kapi", "uygulama", "yol") or not isinstance(v, str)
++                          for k, v in ctx.items())
+                    or req.get("source", "typed") not in ("typed", "heard"))
+         blocked = ((CLOSED.search(n) and not dosya_duzenleme(s)) or (kapsam(n) in ("ret", "disari") and not mail_istegi(s)))
+         if invalid or (not hands and blocked) or n.strip(".!? ") in ("dur", "iptal", "vazgec"):
+@@ -72,9 +78,11 @@
+                 tier, reason = "T1", "app_or_steps_or_uncertain"
+             if screen:
+                 tier, reason = "T3", "screen_active"
++            if guest_screen(req, card):
++                tier, reason = "T3", "guest_desktop"
+             mode = "goose" if tier != "T0" else "laya"
+     result = dict(route=mode, tier=tier, reason=reason, speculative=partial,
+-                  screen_hint=bool(isinstance(s, str) and SCREEN.search(norm(s))))
++                  screen_hint=reason == "guest_desktop" or bool(isinstance(s, str) and SCREEN.search(norm(s))))
+     return result if details else mode
+ 
+ 
+@@ -108,7 +116,10 @@
+         hat.server.oturum.bekleyen.pop(uid, None)
+     if mode == "deny":
+         return finish(dict(cevap("rejected", "Bu işlem desteklenmiyor.", uid), dry_run=True))
+-    job = Job(hat, uid, req["text"], hands=hands, tier=decision["tier"])
++    if decision["reason"] == "guest_desktop" and not hands:
++        return finish(dict(cevap("rejected", "Konuk masaüstü için ekran hattı etkin değil.", uid), dry_run=True))
++    job = Job(hat, uid, req["text"], hands=hands, tier=decision["tier"],
++              desktop=req.get("desktop", "ultra"), guest=decision["reason"] == "guest_desktop")
+     if not LOCK.acquire(False):
+         return finish(dict(cevap("rejected", "Goose meşgul. Biraz sonra tekrar deneyin.", uid), dry_run=True))
+     try:
+@@ -133,7 +144,7 @@
+     port = int(os.environ.get("LAYA_GOOSE_PORT", "8020"))
+     large_port = int(os.environ.get("LAYA_T2_PORT", "8006"))
+ 
+-    def __init__(self, hat, uid, text, *, hands=False, tier="T1"):
++    def __init__(self, hat, uid, text, *, hands=False, tier="T1", desktop="ultra", guest=False):
+         self.hat, self.uid, self.text = hat, uid, text
+         self.tier = tier
+         self.coordinator_tier = tier
+@@ -141,6 +152,7 @@
+             self.port = self.large_port
+             self.max_steps, self.max_turns, self.timeout = 12, 16, 360
+         self.hands = hands
++        self.desktop, self.guest = desktop, guest
+         if hands:
+             self.max_steps, self.max_turns, self.timeout = 12, 16, 600
+         self.started = time.monotonic()
+@@ -179,6 +191,12 @@
+             return
+         if not self.hands and set(self.tools) & {"ekran_gorevi", "terminal_calistir"}:
+             raise ValueError
++        if self.desktop in ("windows", "zorin"):
++            self.tools = {k: v for k, v in self.tools.items()
++                          if k in HOST_TOOLS or k in ("ekran_gorevi", "kullaniciya_sor")}
++        if self.guest and "ekran_gorevi" not in self.tools:
++            self.error = "unsupported"
++            return
+         with tempfile.TemporaryDirectory(prefix="eller-", dir="/tmp") as root, socket.socket(socket.AF_UNIX) as bus:
+             bus.bind(root + "/bus")
+             bus.listen(2)
+--- a/asistan/goose_provider.py
++++ b/asistan/goose_provider.py
+@@ -138,6 +138,12 @@
+         hands_prompt = HANDS_PROMPT_COMPACT if compact else HANDS_PROMPT
+         messages = [dict(role="system", content=PROMPT + (hands_prompt if getattr(job, "hands", False) else "")),
+                     dict(role="user", content=job.text)]
++        if getattr(job, "desktop", "ultra") in ("windows", "zorin"):
++            messages.insert(1, dict(role="system", content=f"Aktif masaüstü: {job.desktop}. "
++                "Uygulama, Chrome/tarayıcı, site, mail ve terminal görevlerini yalnız konuk içinde "
++                "ekran_gorevi ile arayüzden yap. Host terminali/uygulaması kullanma. Tarayıcıyı "
++                "görev çubuğu/masaüstü/menüden aç; siteyi adres çubuğuna yaz. Maili arayüzde "
++                "taslak olarak hazırla, gönderme. Ses/parlaklık/kapı işlemleri host araçlarıyla yapılır."))
+         history = [m for m in req["messages"] if m["role"] in ("assistant", "tool")]
+         if getattr(job, "hands", False):
+             # The deployed tools model has an 8k context. Keep two complete
+--- a/asistan/oturum.py
++++ b/asistan/oturum.py
+@@ -13,6 +13,7 @@
+ from .model import ARAC
+ from .parca import bol
+ from .sema import ONAY, YAZMA, cikar, gecerli
++from .desktop import DESKTOPS, guest_screen
+ 
+ 
+ def cevap(status, msg, kimlik=None):
+@@ -145,7 +146,8 @@
+                 s = req.get("text")
+                 ctx = req.get("context", {})
+                 if (
+-                    set(req) - {"op", "text", "context", "source"}
++                    set(req) - {"op", "text", "context", "source", "desktop"}
++                    or req.get("desktop", "ultra") not in DESKTOPS
+                     or not isinstance(s, str)
+                     or not s.strip()
+                     or len(s) > 4000
+@@ -164,6 +166,10 @@
+                 except (RuntimeError, ValueError, KeyError, OSError, OverflowError):
+                     return cevap("offline", "Karar üretilemedi, işlem yapılmadı.")
+                 r.update(id=secrets.token_hex(16), dry_run=not self.gercek)
++                if guest_screen(req, r):
++                    return cevap("rejected", "Konuk işlemi için ekran hattı gerekli.", r["id"])
++                if istemci and r.get("tool") in ("kapi_baslat", "kapi_gec") and len(r.get("plan", [])) == 1:
++                    r.update(status="done", needs_confirm=False)
+                 if r["status"] == "done":
+                     return self.bitir(r)
+                 if (

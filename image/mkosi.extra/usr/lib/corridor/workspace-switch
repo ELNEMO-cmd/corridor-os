@@ -1,0 +1,62 @@
+#!/bin/bash
+# Keep the underlying Sway command available when the overlay cannot start.
+set -u
+[[ -n ${1:-} && -n ${2:-} ]] || exit 2
+direction=$1 target=$2
+shift 2
+logger -t corridor-switch -- "switch $direction $target" 2>/dev/null
+
+# Only one transition layer can own a switch at a time. Recheck the target after
+# waiting so repeated shortcuts do not replay a switch that just finished.
+if [[ -d ${XDG_RUNTIME_DIR:-} ]]; then
+    exec 9>"$XDG_RUNTIME_DIR/corridor-workspace.lock"
+    flock -w 3 9 || exit 1
+fi
+if swaymsg -t get_workspaces 2>/dev/null | jq -e --arg t "$target" 'any(.[]; .focused and .name == $t)' >/dev/null; then
+    exit 0
+fi
+if [[ $target == zorin && -f /run/corridor-display/zorin-journal-needed ]]; then
+    exec /usr/lib/corridor/home-popover zorin-recovery
+fi
+if [[ $target == zorin || $target == windows ]]; then
+    status=${CORRIDOR_STATUS:-/run/corridor-display/status.json}
+    other=windows other_name=Windows name=Zorin
+    [[ $target == windows ]] && other=zorin other_name=Zorin name=Windows
+    states=$(jq -esr --arg door "$target" --arg other "$other" '
+        select(length == 1) | .[0]
+        | select(.ok == true and (.timestamp | type == "number"))
+        | select((now - .timestamp) >= 0 and (now - .timestamp) < 5)
+        | [.doors[$door], .doors[$other]]
+        | select(all(.[]; .state == "running" or .state == "starting" or
+                  .state == "stopping" or .state == "stopped" or .state == "failed"))
+        | map(if .state == "running" and .booted == true then "ready" else .state end)
+        | join(" ")
+    ' "$status" 2>/dev/null) || {
+        notify-send -a Corridor "Door supervisor unavailable" >&2
+        exit 1
+    }
+    read -r state other_state <<< "$states"
+    case $state in
+        ready) set -- swaymsg -q -t send_tick "nop corridor-open $target" ;;
+        starting|stopping|running) exit 0 ;;
+        *)
+            # A shortcut is easy to hit by accident; starting a door while the other runs
+            # takes the RTX from it. Starting both stays available from the Home door menu.
+            case ${other_state:-} in
+                ready|running|starting|stopping)
+                    notify-send -a Corridor -t 2500 "$name not started" \
+                        "$other_name is running. Use the Home door menu to start $name." 2>/dev/null
+                    exit 0 ;;
+            esac
+            exec swaymsg -q -t send_tick "nop corridor-start $target" ;;
+    esac
+elif [[ $# == 0 ]]; then
+    set -- swaymsg -q "workspace --no-auto-back-and-forth $target; mode default"
+fi
+
+ascii=${CORRIDOR_ASCII:-/usr/bin/corridor-ascii}
+if [[ -x $ascii ]]; then
+    # The binary runs the switch itself even if config or Wayland setup fails.
+    exec "$ascii" --transition "$direction" --target "$target" -- "$@"
+fi
+exec "$@"

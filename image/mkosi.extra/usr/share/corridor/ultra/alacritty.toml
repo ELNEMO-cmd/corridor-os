@@ -1,0 +1,36 @@
+[terminal.shell]
+program = "/usr/bin/zsh"
+
+[window]
+padding = { x = 20, y = 16 }
+opacity = 0.94
+
+[font]
+normal = { family = "JetBrains Mono", style = "Regular" }
+size = 12.0
+
+[cursor]
+style = { shape = "Beam", blinking = "On" }
+
+[colors.primary]
+background = "#101923"
+foreground = "#e9f1f8"
+
+[colors.cursor]
+cursor = "#91dbce"
+text = "#101923"
+
+[colors.normal]
+black = "#263647"
+red = "#f2868d"
+green = "#91dbac"
+yellow = "#efca89"
+blue = "#8eb9e5"
+magenta = "#c5a6ed"
+cyan = "#85d4d0"
+white = "#dce8f4"
+
+[[keyboard.bindings]]
+key = "F4"
+mods = "Alt"
+action = "Quit"

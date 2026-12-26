@@ -1,0 +1,15 @@
+[Unit]
+Description=Publish the persistent Corridor kiosk home
+DefaultDependencies=no
+Wants=systemd-sysusers.service
+After=local-fs.target systemd-sysusers.service
+Before=sysinit.target systemd-tmpfiles-setup.service shutdown.target
+Conflicts=shutdown.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/lib/corridor/mount-kiosk-home
+
+[Install]
+WantedBy=sysinit.target

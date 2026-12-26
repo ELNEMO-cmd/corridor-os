@@ -1,0 +1,10 @@
+[Unit]
+Description=Give Windows a screen without the eGPU and let the card come back (until reboot)
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/bin/sudo -n /usr/bin/bash %h/.local/share/corridor-local/ada/kapi_katmani.sh
+
+[Install]
+WantedBy=default.target

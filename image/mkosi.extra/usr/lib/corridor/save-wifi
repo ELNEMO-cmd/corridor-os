@@ -1,0 +1,80 @@
+#!/bin/bash
+# Live system only. Keep the initrd's validator and file format.
+set -uo pipefail
+export LC_ALL=C PATH=/usr/bin:/usr/sbin
+umask 077
+die() { echo "save-wifi: $*" >&2; exit 1; }
+live=/etc/NetworkManager/system-connections
+store=/run/corridor/nm
+seen=/run/corridor-wifi-state
+[[ ${RUNTIME_DIRECTORY:-} == "$seen" && -O $seen && ! -L $seen ]] || die 'unsafe runtime directory'
+mountpoint -q "$store" || die 'persistent mount missing'
+[[ -d $live && -r $live && -x $live && ! -L $live && ! -L $store ]] || die 'invalid directories'
+# shellcheck source=/dev/null
+. /usr/lib/corridor/wifi-state || die 'cannot load validator'
+declare -F valid_wifi_profile >/dev/null || die 'missing validator'
+
+# The shared validator maps several tool failures to invalid input. Check
+# applets with real input and propagate unexpected statuses across subshells.
+cmp() { busybox cmp "$@"; }
+awk() { busybox awk "$@"; }
+cmp -s /dev/null /dev/null || die 'BusyBox cmp unavailable'
+printf 'ok\n' | awk 'END { exit ($1 != "ok") }' || die 'BusyBox awk unavailable'
+printf 'a\0b' | tr -d '\000' | cmp -s - <(printf ab) || die 'binary filter unavailable'
+temporary=''
+cleanup() { if [[ -n $temporary ]]; then rm -f -- "$temporary"; fi; }
+trap cleanup EXIT
+shopt -s nullglob
+for src in "$live"/*.nmconnection; do
+    base=${src##*/}
+    [[ -f $src && ! -L $src ]] || continue
+    fingerprint=$(stat -c '%s:%d:%i:%y:%z' -- "$src" 2>/dev/null) || die 'cannot stat profile'
+    size=${fingerprint%%:*}
+    [[ $size =~ ^[0-9]+$ ]] || die 'invalid size'
+    (( size > 0 && size <= 65536 )) || continue
+    if errors=$(valid_wifi_profile "$src" 2>&1); then
+        :
+    else
+        rc=$?
+        [[ $rc == 1 && -z $errors ]] || die "validation failed ($rc)"
+        echo 'skipped unsupported or invalid profile' >&2
+        continue
+    fi
+    dst=$store/$base
+    [[ ! -L $dst && ( ! -e $dst || -f $dst ) ]] || die 'unsafe target'
+    if [[ -f $dst ]]; then
+        attrs=$(stat -c '%u:%g:%a' -- "$dst") || die 'cannot stat saved profile'
+        if cmp -s "$src" "$dst"; then
+            if [[ $attrs == 0:0:600 ]]; then
+                : > "$seen/$base" || die 'cannot record import'
+                continue
+            fi
+        else
+            (( $? == 1 )) || die 'profile comparison failed'
+        fi
+    fi
+    temporary=$(mktemp "$store/.profile.XXXXXX") || die 'cannot create temporary file'
+    install -m 0600 -- "$src" "$temporary" 2>/dev/null || die 'copy failed'
+    cmp -s "$src" "$temporary" || die 'copy mismatch'
+    current=$(stat -c '%s:%d:%i:%y:%z' -- "$src" 2>/dev/null) || die 'profile vanished'
+    [[ $current == "$fingerprint" ]] || die 'profile changed during validation'
+    sync "$temporary" 2>/dev/null || die 'cannot sync profile'
+    mv -fT -- "$temporary" "$dst" 2>/dev/null || die 'publish failed'
+    temporary=''
+    sync "$store" || die 'cannot sync directory'
+    : > "$seen/$base" || die 'cannot record import'
+done
+
+# An empty or partial import must not erase previously saved credentials.
+# Mirror Forget only for a valid profile observed live during this boot.
+for marker in "$seen"/*.nmconnection; do
+    base=${marker##*/}
+    [[ ! -e $live/$base && ! -L $live/$base ]] || continue
+    dst=$store/$base
+    if [[ -e $dst || -L $dst ]]; then
+        valid_wifi_profile "$dst" 2>/dev/null || die 'refusing to prune invalid record'
+        rm -- "$dst" 2>/dev/null || die 'forget failed'
+        sync "$store" || die 'cannot sync directory'
+    fi
+    rm -- "$marker" || die 'cannot clear import marker'
+done

@@ -1,0 +1,282 @@
+#!/usr/bin/python3
+"""Assemble the Zorin composite disk and check its ext4 journals offline.
+
+The synthetic GPT head/tail and Zorin's OVMF vars live in state/zorin (bound at
+/run/corridor/zorin by the initrd), so guest GPT writes and firmware boot entries
+persist. Explicit recovery replays internal journals only after validating the
+layout and releasing any idle composite mapper.
+"""
+import errno
+import fcntl
+import os
+import shutil
+import stat
+import subprocess
+import sys
+import tempfile
+import tomllib
+from pathlib import Path
+
+LAYOUT = "/usr/share/corridor/examples/zorin-disk.toml"
+STATE = Path("/run/corridor/zorin")
+LIB = Path("/var/lib/corridor")
+MAPPER = Path("/dev/mapper/zorin-disk")
+LOCK = Path("/run/corridor/zorin-disk.lock")
+JOURNAL_NEEDED = Path("/run/corridor-display/zorin-journal-needed")
+OVMF_VARS = "/usr/share/edk2/ovmf/OVMF_VARS.fd"
+GPT_PIECE = 2048 * 512
+# EFI system and Linux filesystem data only: never Windows (basic data, MSR, recovery).
+LINUX_DATA = "0fc63daf-8483-4772-8e79-3d69d8477de4"
+ALLOWED_TYPES = {"c12a7328-f81f-11d2-ba4b-00a0c93ec93b", LINUX_DATA}
+EXT4_MAGIC, EXT4_INCOMPAT_RECOVER = 0xEF53, 0x4
+
+
+def check(*args):
+    return subprocess.check_output(args, text=True).strip()
+
+
+def refuse(reason):
+    sys.exit(f"zorin-disk: refusing, Zorin door stays unavailable: {reason}")
+
+
+def ext4(device):
+    with open(device, "rb") as source:
+        source.seek(1024)
+        superblock = source.read(1024)
+    if len(superblock) != 1024:
+        refuse(f"{device}: could not read superblock")
+    if int.from_bytes(superblock[0x38:0x3A], "little") != EXT4_MAGIC:
+        return None
+    return superblock
+
+
+def needs_recovery(superblock):
+    return int.from_bytes(superblock[0x60:0x64], "little") & EXT4_INCOMPAT_RECOVER
+
+
+def read_mountinfos(proc=Path("/proc")):
+    """Mount tables of every live process; processes exiting during the scan are skipped."""
+    mountinfos = []
+    for mountinfo in proc.glob("[0-9]*/mountinfo"):
+        try:
+            mountinfos.append(mountinfo.read_text().splitlines())
+        except OSError as error:
+            # A process exiting during the scan answers ENOENT, ESRCH or EINVAL (seen live:
+            # "[Errno 22] Invalid argument: '/proc/212974/mountinfo'" crashed the check after
+            # the mapper had been removed, leaving Zorin without a disk). Its mount namespace
+            # is still visible through every other process sharing it.
+            if error.errno in (errno.ENOENT, errno.ESRCH, errno.EINVAL):
+                continue
+            raise
+    return mountinfos
+
+
+def preflight(layout):
+    """The first-run checks: the live disk matches the layout and nothing uses the partitions."""
+    parts = layout["partitions"]
+    disks = {Path("/sys/class/block", Path(p["device"]).name).resolve().parent.name for p in parts}
+    if len(disks) != 1:
+        refuse(f"partitions span disks {sorted(disks)}")
+    disk = "/dev/" + disks.pop()
+    if not int(check("blockdev", "--getss", disk)) == layout["sector_size"] == 512:
+        refuse(f"{disk}: sector size")
+    if int(check("blockdev", "--getsz", disk)) != layout["disk_sectors"]:
+        refuse(f"{disk}: size differs from the layout")
+    swaps = [line.split()[0] for line in Path("/proc/swaps").read_text().splitlines()[1:]]
+    mountinfos = read_mountinfos()
+    dirty = []
+    for part in parts:
+        device = part["device"]
+        sysfs = Path("/sys/class/block") / Path(device).name
+        if part["type_guid"].lower() not in ALLOWED_TYPES:
+            refuse(f"{device}: partition type {part['type_guid']} is not ESP or Linux data")
+        if int((sysfs / "start").read_text()) != part["start_sector"]:
+            refuse(f"{device}: start sector differs")
+        if int((sysfs / "size").read_text()) != part["size_sectors"]:
+            refuse(f"{device}: size differs")
+        for column, key in [("PARTUUID", "unique_guid"), ("PARTTYPE", "type_guid")]:
+            if check("lsblk", "-dnro", column, device).lower() != part[key].lower():
+                refuse(f"{device}: {column} differs")
+        if list((sysfs / "holders").iterdir()):
+            refuse(f"{device}: held by another device")
+        metadata = os.stat(device)
+        if not stat.S_ISBLK(metadata.st_mode):
+            refuse(f"{device}: not a block device")
+        rdev = metadata.st_rdev
+        major_minor = f"{os.major(rdev)}:{os.minor(rdev)}"
+        if any(line.split()[2] == major_minor for mounts in mountinfos for line in mounts):
+            refuse(f"{device}: mounted")
+        if any(os.path.realpath(swap) == device for swap in swaps):
+            refuse(f"{device}: in use as swap")
+        superblock = ext4(device)
+        # A hibernated or uncleanly stopped Zorin can leave its ext4 journal dirty.
+        if superblock is not None and needs_recovery(superblock):
+            internal_journal = (part["type_guid"].lower() == LINUX_DATA
+                                and int.from_bytes(superblock[0x5C:0x60], "little") & 4
+                                and int.from_bytes(superblock[0xE0:0xE4], "little") > 0
+                                and int.from_bytes(superblock[0xE4:0xE8], "little") == 0)
+            dirty.append((device, internal_journal))
+    return dirty
+
+
+def replay(layout, dirty, lock):
+    if not dirty or not all(internal for _, internal in dirty):
+        refuse("no recoverable internal ext4 journal was identified")
+    for device, _ in dirty:
+        # Keep e2fsck to the internal journal. Any deeper check belongs to
+        # an offline maintenance session initiated by the owner.
+        # Keep the disk exclusion lock even if e2fsck outlives this helper.
+        result = subprocess.run(["/usr/sbin/e2fsck", "-p", "-E", "journal_only", device],
+                                stdin=subprocess.DEVNULL, pass_fds=(lock.fileno(),), check=False)
+        recovered = ext4(device)
+        if (result.returncode not in (0, 1)
+                or recovered is None or needs_recovery(recovered)
+                or int.from_bytes(recovered[0x3A:0x3C], "little") & 2):
+            refuse(f"{device}: journal replay did not leave a clean filesystem")
+    if preflight(layout):
+        refuse("journal recovery is still required")
+
+
+def seed_file(source, destination):
+    # Create once, without following a dangling symlink or replacing a concurrent file.
+    with open(source, "rb") as src, open(destination, "xb",
+            opener=lambda path, flags: os.open(path, flags, 0o600)) as dst:
+        shutil.copyfileobj(src, dst)
+
+
+def disk_table(head, tail, seed=False):
+    with tempfile.TemporaryDirectory() as work:
+        subprocess.run(["corridor", "zorin-disk", "plan", LAYOUT, "--out-dir", work,
+                        "--head-device", "HEAD_LOOP", "--tail-device", "TAIL_LOOP"], check=True)
+        # One-time migration: seed the GPT pieces from the plan when state has none yet.
+        if seed and not head.exists() and not tail.exists():
+            for name in ("head.img", "tail.img"):
+                seed_file(Path(work, name), STATE / name)
+        table = Path(work, "dm.table").read_text()
+    for piece in (head, tail):
+        if piece.is_symlink() or not piece.is_file() or piece.stat().st_size != GPT_PIECE:
+            refuse(f"{piece} is not a {GPT_PIECE}-byte file")
+    return table
+
+
+def devnum(number):
+    return f"{os.major(number)}:{os.minor(number)}"
+
+
+def block_devnum(device):
+    metadata = os.stat(device)
+    if not stat.S_ISBLK(metadata.st_mode):
+        refuse(f"{device}: not a block device")
+    return devnum(metadata.st_rdev)
+
+
+def remove_idle_mapper():
+    head, tail = STATE / "head.img", STATE / "tail.img"
+    planned = [row.split() for row in disk_table(head, tail).splitlines()]
+    live = [row.split() for row in check("dmsetup", "table", MAPPER.name).splitlines()]
+    if len(planned) != len(live):
+        refuse(f"{MAPPER}: mapping does not match the layout")
+    loops = []
+    for expected, actual in zip(planned, live):
+        if len(expected) == 3:
+            if actual != expected:
+                refuse(f"{MAPPER}: mapping does not match the layout")
+            continue
+        if len(actual) != 5 or expected[:3] != actual[:3] or expected[4] != actual[4]:
+            refuse(f"{MAPPER}: mapping does not match the layout")
+        backing = expected[3]
+        if backing in ("HEAD_LOOP", "TAIL_LOOP"):
+            # Resolve the kernel's device number, then verify the exact backing
+            # inode, filesystem and slice before detaching a loop.
+            name = Path("/sys/dev/block", actual[3]).resolve().name
+            if not name.startswith("loop") or not name[4:].isdigit():
+                refuse(f"{MAPPER}: expected a GPT loop device")
+            loop = "/dev/" + name
+            piece = head if backing == "HEAD_LOOP" else tail
+            meta = piece.stat()
+            fields = check("losetup", "--list", "--noheadings", "--raw",
+                           "--output", "BACK-INO,BACK-MAJ:MIN,OFFSET,SIZELIMIT", loop).split()
+            if block_devnum(loop) != actual[3] or fields != [str(meta.st_ino), devnum(meta.st_dev), "0", "0"]:
+                refuse(f"{loop}: GPT loop does not match {piece}")
+            loops.append(loop)
+        elif block_devnum(backing) != actual[3]:
+            refuse(f"{MAPPER}: mapping does not match the layout")
+    # The kernel checks the open count atomically with removal. No force or
+    # deferred removal: QEMU, mounted children, and other openers must all be gone.
+    if subprocess.run(["dmsetup", "remove", MAPPER.name], check=False).returncode:
+        refuse(f"{MAPPER} is in use or could not be removed")
+    for loop in loops:
+        subprocess.run(["losetup", "-d", loop], check=True)
+
+
+def assemble():
+    head, tail, vars_fd = STATE / "head.img", STATE / "tail.img", STATE / "zorin.vars.fd"
+    table = disk_table(head, tail, seed=True)
+    if not vars_fd.exists():
+        seed_file(OVMF_VARS, vars_fd)
+    if vars_fd.is_symlink() or not vars_fd.is_file() or vars_fd.stat().st_size == 0:
+        refuse(f"{vars_fd} is not a regular file")
+
+    loops = []
+    try:
+        for piece in (head, tail):
+            loops.append(check("losetup", "--find", "--show", str(piece)))
+        table = table.replace(" linear HEAD_LOOP 0\n", f" linear {loops[0]} 0\n")
+        table = table.replace(" linear TAIL_LOOP 0\n", f" linear {loops[1]} 0\n")
+        subprocess.run(["dmsetup", "create", MAPPER.name], input=table, text=True, check=True)
+    except BaseException:
+        for loop in loops:
+            subprocess.run(["losetup", "-d", loop], check=False)
+        raise
+    LIB.mkdir(mode=0o700, exist_ok=True)
+    for name, target in (("zorin.img", MAPPER), ("zorin.vars.fd", vars_fd)):
+        link = LIB / name
+        link.unlink(missing_ok=True)
+        link.symlink_to(target)
+
+
+def main():
+    os.environ["PATH"] = "/usr/bin:/usr/sbin"
+    args = sys.argv[1:]
+    if args not in ([], ["--check-journal"], ["--repair-journal"]):
+        sys.exit("usage: zorin-disk [--check-journal | --repair-journal]")
+    with LOCK.open("a") as lock:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            refuse("Zorin's disk is in use")
+        if not STATE.is_dir() or STATE.is_symlink():
+            refuse(f"{STATE} is not the state/zorin directory")
+        with open(LAYOUT, "rb") as source:
+            layout = tomllib.load(source)
+        had_mapper = MAPPER.exists()
+        if had_mapper:
+            if not args:
+                refuse(f"{MAPPER} already exists")
+            remove_idle_mapper()
+        try:
+            dirty = preflight(layout)
+        except Exception:
+            # An unexpected crash (not a deliberate refusal) must not leave the door without
+            # the mapping that existed before this check: restore it, then report the error.
+            if had_mapper and not MAPPER.exists():
+                assemble()
+            raise
+        if dirty:
+            if all(internal for _, internal in dirty):
+                JOURNAL_NEEDED.touch(mode=0o644)
+            else:
+                JOURNAL_NEEDED.unlink(missing_ok=True)
+            if args != ["--repair-journal"]:
+                refuse(f"{dirty[0][0]}: ext4 needs journal recovery (hibernated or not shut down cleanly)")
+            replay(layout, dirty, lock)
+        if args == ["--repair-journal"]:
+            # The disk service assembles the clean disk and clears the marker.
+            return
+        if not args or had_mapper:
+            assemble()
+            JOURNAL_NEEDED.unlink(missing_ok=True)
+
+
+if __name__ == "__main__":
+    main()

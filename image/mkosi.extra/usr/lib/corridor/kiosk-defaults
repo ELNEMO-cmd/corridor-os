@@ -1,0 +1,27 @@
+#!/bin/sh
+# Seed missing files without replacing imports or a concurrent launch's defaults.
+set -eu
+: "${HOME:?}"
+umask 077
+share=/usr/share/corridor
+config=${XDG_CONFIG_HOME:-$HOME/.config}
+mkdir -p "$config/alacritty" "$HOME/.oh-my-zsh"
+
+seed() (
+    [ ! -e "$2" ] && [ ! -L "$2" ] || exit 0
+    pending=$(mktemp "${2%/*}/.corridor-default.XXXXXX")
+    trap 'rm -f -- "$pending"' EXIT
+    cat "$1" > "$pending"
+    ln -T "$pending" "$2" 2>/dev/null || [ -e "$2" ] || [ -L "$2" ]
+)
+
+# Older exports can use another configuration filename supported by Alacritty.
+if [ ! -e "$config/alacritty/alacritty.yml" ] && [ ! -e "$config/alacritty/alacritty.yaml" ]; then
+    seed "$share/ultra/alacritty.toml" "$config/alacritty/alacritty.toml"
+fi
+seed "$share/ultra/zshrc" "$HOME/.zshrc"
+for entry in oh-my-zsh.sh lib themes plugins; do
+    dest=$HOME/.oh-my-zsh/$entry
+    [ ! -e "$dest" ] && [ ! -L "$dest" ] || continue
+    ln -sT "$share/oh-my-zsh/$entry" "$dest" 2>/dev/null || [ -e "$dest" ] || [ -L "$dest" ]
+done

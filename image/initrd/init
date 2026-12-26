@@ -1,0 +1,167 @@
+#!/bin/busybox sh
+# Corridor initrd: mount corridor/root.erofs from the partition named by the signed PARTUUID
+# (read-only, through dm-verity, overlaid with a tmpfs for writes) and switch_root into it.
+# Any failure prints "corridor-boot-FAILED: <reason>" and drops to a shell on the console.
+/bin/busybox --install -s /bin
+export PATH=/bin:/usr/sbin
+mount -t devtmpfs devtmpfs /dev
+mount -t proc proc /proc
+mount -t sysfs sysfs /sys
+mount -t tmpfs -o mode=0755,nosuid,nodev tmpfs /run
+
+say() {
+    echo "$*" > /dev/console
+    [ -c /dev/ttyS0 ] && echo "$*" > /dev/ttyS0 2> /dev/null
+    return 0
+}
+fail() {
+    say "corridor-boot-FAILED: $*"
+    say "corridor initrd: emergency shell (exit to retry the shell)"
+    while :; do sh < /dev/console > /dev/console 2>&1; done
+}
+
+while read -r m; do
+    insmod "/lib/modules/$m" || fail "cannot load module $m"
+done < /lib/modules/load.order
+
+part=
+image=root.erofs   # corridor.image= (signed with the UKI) lets several image versions share the partition
+for arg in $(cat /proc/cmdline); do
+    case "$arg" in
+        corridor.part=*) part=${arg#corridor.part=} ;;
+        corridor.image=*) image=${arg#corridor.image=} ;;
+    esac
+done
+case "$image" in ''|.*|*[!A-Za-z0-9._-]*) fail "invalid corridor.image on the kernel command line" ;; esac
+[ -n "$part" ] || fail "no corridor.part on the kernel command line"
+part=$(echo "$part" | tr 'A-F' 'a-f')
+
+# Probe each partition directly so duplicate GPT UUIDs are visible without a blkid cache.
+i=0
+while :; do
+    dev=
+    for partition in /sys/class/block/*/partition; do
+        [ -f "$partition" ] || continue
+        block=${partition%/partition}
+        candidate=/dev/${block##*/}
+        [ -b "$candidate" ] || continue
+        uuid=$(/usr/sbin/blkid -p -s PART_ENTRY_UUID -o value "$candidate" | tr 'A-F' 'a-f')
+        [ "$uuid" = "$part" ] || continue
+        [ -z "$dev" ] || fail "multiple partitions with PARTUUID $part ($dev $candidate), refusing to guess"
+        dev=$candidate
+    done
+    [ -n "$dev" ] && break
+    i=$((i + 1))
+    [ $i -ge 150 ] && fail "no partition with PARTUUID $part (waited 30 s)"
+    sleep 0.2
+done
+
+d=/run/corridor
+mkdir -p $d/data $d/lower $d/rw
+chmod 700 $d   # corridord (root) requires its runtime directory private
+# Allow ext4 journal recovery on the Corridor partition.
+mount -t ext4 -o ro,nosuid,nodev,noexec "$dev" $d/data || fail "cannot mount $dev (PARTUUID $part) read-only as ext4"
+img=$d/data/corridor/$image
+[ -f $img ] || fail "corridor/root.erofs missing on the corridor partition ($dev, $image)"
+# dm-verity: the root hash comes from the signed UKI's cmdline; nothing is mounted from an unverified image.
+hashes=$img.verity
+[ -f $hashes ] || fail "root.erofs missing verity data (corridor/root.erofs.verity not found)"
+roothash=$(sed -n 's/.*corridor\.roothash=\([0-9a-f]*\).*/\1/p' /proc/cmdline)
+[ -n "$roothash" ] || fail "root.erofs missing verity data (no corridor.roothash on the kernel command line)"
+DM_DISABLE_UDEV=1 veritysetup open $img corridor-root $hashes $roothash \
+    || fail "root.erofs verity check failed (veritysetup open)"
+# Read every block once through dm-verity, so a modified image stops the boot here and not at some later read.
+dd if=/dev/mapper/corridor-root of=/dev/null bs=1M 2> /dev/null || fail "root.erofs verity check failed"
+echo 3 > /proc/sys/vm/drop_caches
+mount -t erofs -o ro /dev/mapper/corridor-root $d/lower || fail "cannot mount the verified root.erofs as erofs"
+mount -t tmpfs -o mode=0755 tmpfs $d/rw || fail "cannot mount the tmpfs for writes"
+mkdir $d/rw/upper $d/rw/work
+mount -t overlay overlay -o lowerdir=$d/lower,upperdir=$d/rw/upper,workdir=$d/rw/work /sysroot \
+    || fail "cannot mount the overlay root"
+[ -x /sysroot/usr/lib/systemd/systemd ] || fail "root image has no /usr/lib/systemd/systemd"
+
+# Writes through the merged root land in the tmpfs upper layer.
+# shellcheck source=image/initrd/state-names.sh
+. /lib/state-names.sh
+# shellcheck source=image/mkosi.extra/usr/lib/corridor/wifi-state
+. /lib/wifi-state
+copy_state() {
+    [ -f "$1" ] && [ ! -L "$1" ] || return 0
+    install -d -m 0700 -o 0 -g 0 "${2%/*}" &&
+        install -m 0600 -o 0 -g 0 "$1" "$2" || fail "cannot install host state ${1##*/}"
+    n=$((n + 1))
+}
+n=0
+state=$d/data/state
+if [ -d "$state" ] && [ ! -L "$state" ]; then
+    copy_state "$state/authorized_keys" /sysroot/root/.ssh/authorized_keys
+    if [ -d "$state/nm" ] && [ ! -L "$state/nm" ]; then
+        for connection in "$state"/nm/*.nmconnection; do
+            valid_wifi_profile "$connection" || continue
+            copy_state "$connection" "/sysroot/etc/NetworkManager/system-connections/${connection##*/}"
+        done
+    fi
+    copy_state "$state/tailscale.authkey" /sysroot/etc/corridor/tailscale.authkey
+fi
+install_state_names /sysroot "$d" "$state" || fail "cannot install host names"
+install_ssh_password /sysroot "$state" || say "corridor-state: cannot install the SSH password"
+install_ssh_host_keys /sysroot "$state" || say "corridor-state: cannot install the SSH host keys"
+say "corridor-state: $n files"
+
+# Writable bind mounts need a writable ext4 superblock. Keep the main mount
+# read-only at the VFS layer after publishing the individual writable directories.
+bind_writable() {
+    if [ ! -L "$1" ] && [ -d "$1" ] && mkdir -m 0700 "$2"; then
+        mount --bind "$1" "$2" && return 0
+        rmdir "$2"
+    fi
+    say "corridor-state: cannot bind ${1##*/}"
+}
+make_private_dir() {
+    [ ! -L "$1" ] &&
+        install -d -m 0700 -o 0 -g 0 "$1"
+}
+if mount -o remount,rw,nosuid,nodev,noexec "$dev" "$d/data"; then
+    if make_private_dir "$d/data/log"; then
+        bind_writable "$d/data/log" "$d/log"
+    fi
+    if make_private_dir "$state"; then
+        if make_private_dir "$state/nm"; then
+            bind_writable "$state/nm" "$d/nm"
+        fi
+        if make_private_dir "$state/tailscale"; then
+            bind_writable "$state/tailscale" "$d/tailscale"
+        fi
+        if make_private_dir "$state/ssh-host-keys"; then
+            bind_writable "$state/ssh-host-keys" "$d/ssh-host-keys"
+        fi
+        if make_private_dir "$state/power"; then
+            bind_writable "$state/power" "$d/power"
+        fi
+        if make_private_dir "$state/appearance"; then
+            mkdir -p /run/corridor-display
+            bind_writable "$state/appearance" /run/corridor-display/appearance
+        fi
+        # Publish only the selected account's home. Use a private parent so the
+        # kiosk user can never replace the directory itself on the data volume.
+        read -r kiosk < "$d/username"
+        if make_private_dir "$state/home" &&
+           [ ! -L "$state/home/$kiosk" ] &&
+           { [ -d "$state/home/$kiosk" ] || make_private_dir "$state/home/$kiosk"; }; then
+            bind_writable "$state/home/$kiosk" "$d/kiosk-home"
+        fi
+        if [ -e "$state/windows" ] || [ -L "$state/windows" ]; then
+            bind_writable "$state/windows" "$d/windows"
+        fi
+        if [ -e "$state/zorin" ] || [ -L "$state/zorin" ]; then
+            bind_writable "$state/zorin" "$d/zorin"
+        fi
+    fi
+    mount -o remount,bind,ro,nosuid,nodev,noexec "$dev" "$d/data" ||
+        fail "cannot restore the read-only Corridor partition view"
+else
+    say "corridor-state: writable state unavailable"
+fi
+
+for m in run dev proc sys; do mount --move /$m /sysroot/$m || fail "cannot move /$m into the new root"; done
+exec switch_root /sysroot /usr/lib/systemd/systemd

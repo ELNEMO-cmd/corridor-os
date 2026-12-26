@@ -1,0 +1,21 @@
+[Unit]
+Description=Corridor Vev CPU decision adapter (loopback only)
+After=network.target
+
+[Service]
+Type=simple
+Environment=HF_HUB_OFFLINE=1
+Environment=TRANSFORMERS_OFFLINE=1
+EnvironmentFile=%h/.config/corridor/vev-cpu.env
+ExecStart=/usr/bin/env ${VEV_PYTHON} ${CORRIDOR_ROOT}/image/vev-cpu-server.py --model-path ${VEV_MODEL} --code-path ${VEV_SOURCE} --profile hibrit --small-model ${SMALL_MODEL} --adapter ${SMALL_ADAPTER} --threads 16 --int8 --visual-compact --single-read --max-pixels 65536
+Nice=5
+Restart=on-failure
+RestartSec=10
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=read-only
+RestrictAddressFamilies=AF_INET AF_UNIX
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,758 @@
+{"komut": "en son ellediğim dosyalar hangileri", "stil": "normal", "arac": "son_dosyalar", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Bir zahmet en son eleldiğim dosyalar hangileri", "stil": "typo", "arac": "son_dosyalar", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "latest downloads ne var", "stil": "eng", "arac": "son_dosyalar", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "latest downloads ne var rica etsem", "stil": "eng", "arac": "son_dosyalar", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "son değiştirilenleri getir", "stil": "argo", "arac": "son_dosyalar", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Bir de son değiştirilenleri getir", "stil": "argo", "arac": "son_dosyalar", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Baskidan once son degistirilenleri getir", "stil": "ascii", "arac": "son_dosyalar", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "attığım belgeler hâlâ çöpte mi", "stil": "normal", "arac": "cop_kutusu", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Hızlıca attığım begleler hâlâ çöpte mi", "stil": "typo", "arac": "cop_kutusu", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "recycle bin boş mu", "stil": "eng", "arac": "cop_kutusu", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "recycle bin boş mu lütfen", "stil": "eng", "arac": "cop_kutusu", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "çöpün içindekileri dök", "stil": "argo", "arac": "cop_kutusu", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Hızlıca çöpün içindekileri dök", "stil": "argo", "arac": "cop_kutusu", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Toplanti oncesi copun icindekileri dok", "stil": "ascii", "arac": "cop_kutusu", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "en son yaptığın değişikliği geri döndür", "stil": "normal", "arac": "geri_al", "argumanlar": {}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "İşin bitince en son yaptığın deiğşikliği geri döndür", "stil": "typo", "arac": "geri_al", "argumanlar": {}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "last action undo lütfen", "stil": "eng", "arac": "geri_al", "argumanlar": {}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "last action undo lütfen lütfen", "stil": "eng", "arac": "geri_al", "argumanlar": {}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "sildiğini geri getir", "stil": "argo", "arac": "geri_al", "argumanlar": {}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "Önce sildiğini geri getir", "stil": "argo", "arac": "geri_al", "argumanlar": {}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "su makinede sildigini geri getir", "stil": "ascii", "arac": "geri_al", "argumanlar": {}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "belleğin ne kadarı müsait", "stil": "normal", "arac": "cpu_ram_bilgi", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Bana belleğin ne kadarı müsait", "stil": "typo", "arac": "cpu_ram_bilgi", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "CPU load bakar mısın", "stil": "eng", "arac": "cpu_ram_bilgi", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "CPU load bakar mısın mümkünse", "stil": "eng", "arac": "cpu_ram_bilgi", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "ramden ne kaldı", "stil": "argo", "arac": "cpu_ram_bilgi", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Bir bakar mısın, ramden ne kaldı", "stil": "argo", "arac": "cpu_ram_bilgi", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Bir sikinti var, ramden ne kaldi", "stil": "ascii", "arac": "cpu_ram_bilgi", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "kök bölümünde boş yer var mı", "stil": "normal", "arac": "disk_bilgi", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Hazırsan kök böülmünde boş yer var mı", "stil": "typo", "arac": "disk_bilgi", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "disk space check yap", "stil": "eng", "arac": "disk_bilgi", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "disk space check yap önce", "stil": "eng", "arac": "disk_bilgi", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "ssd'de kaç giga boş", "stil": "argo", "arac": "disk_bilgi", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Vaktin varsa ssd'de kaç giga boş", "stil": "argo", "arac": "disk_bilgi", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Projeye donmeden ssd'de kac giga bos", "stil": "ascii", "arac": "disk_bilgi", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "işlemci fazla mı ısındı", "stil": "normal", "arac": "sicaklik_bilgi", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Bir bakar mısın, işelmci fazla mı ısındı", "stil": "typo", "arac": "sicaklik_bilgi", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "fan speed ne durumda", "stil": "eng", "arac": "sicaklik_bilgi", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "fan speed ne durumda hızlıca", "stil": "eng", "arac": "sicaklik_bilgi", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "cihaz yanıyor mu bi bak", "stil": "argo", "arac": "sicaklik_bilgi", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Son olarak cihaz yanıyor mu bi bak", "stil": "argo", "arac": "sicaklik_bilgi", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Burada cihaz yaniyor mu bi bak", "stil": "ascii", "arac": "sicaklik_bilgi", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "fişi çeksem pil ne kadar gider", "stil": "normal", "arac": "pil_bilgi", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Bir zahmet fişi çeskem pil ne kadar gider", "stil": "typo", "arac": "pil_bilgi", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "battery health bilgisi var mı", "stil": "eng", "arac": "pil_bilgi", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "battery health bilgisi var mı lütfen", "stil": "eng", "arac": "pil_bilgi", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "şarj kalmış mı", "stil": "argo", "arac": "pil_bilgi", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Önce şarj kalmış mı", "stil": "argo", "arac": "pil_bilgi", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Gun sonunda sarj kalmis mi", "stil": "ascii", "arac": "pil_bilgi", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "radeon ne kadar meşgul", "stil": "normal", "arac": "gpu_bilgi", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Hadi raedon ne kadar meşgul", "stil": "typo", "arac": "gpu_bilgi", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "GPU stats alabilir miyim", "stil": "eng", "arac": "gpu_bilgi", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "GPU stats alabilir miyim önce", "stil": "eng", "arac": "gpu_bilgi", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "kartın belleği dolu mu", "stil": "argo", "arac": "gpu_bilgi", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Mümkünse kartın belleği dolu mu", "stil": "argo", "arac": "gpu_bilgi", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Derlemeden once kartin bellegi dolu mu", "stil": "ascii", "arac": "gpu_bilgi", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "bu makinenin özellikleri ne", "stil": "normal", "arac": "sistem_ozet", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Bana bu makinenin özlelikleri ne", "stil": "typo", "arac": "sistem_ozet", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "system info dök", "stil": "eng", "arac": "sistem_ozet", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "system info dök önce", "stil": "eng", "arac": "sistem_ozet", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "linux çekirdeği kaç", "stil": "argo", "arac": "sistem_ozet", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Rica etsem linux çekirdeği kaç", "stil": "argo", "arac": "sistem_ozet", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Derlemeden once linux cekirdegi kac", "stil": "ascii", "arac": "sistem_ozet", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Trabzon'da saat kaç şimdi", "stil": "normal", "arac": "saat_tarih", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Son olarak Tarbzon'da saat kaç şimdi", "stil": "typo", "arac": "saat_tarih", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "today's date nedir", "stil": "eng", "arac": "saat_tarih", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "today's date nedir bakalım", "stil": "eng", "arac": "saat_tarih", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "gün ay yıl söyle", "stil": "argo", "arac": "saat_tarih", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Vaktin varsa gün ay yıl söyle", "stil": "argo", "arac": "saat_tarih", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Robotu denemeden gun ay yil soyle", "stil": "ascii", "arac": "saat_tarih", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "son yeniden başlatmadan beri ne kadar geçti", "stil": "normal", "arac": "acik_kalma_suresi", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Önce son yeniden balşatmadan beri ne kadar geçti", "stil": "typo", "arac": "acik_kalma_suresi", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "last boot ne zamandı", "stil": "eng", "arac": "acik_kalma_suresi", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "last boot ne zamandı önce", "stil": "eng", "arac": "acik_kalma_suresi", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "makine kaç gündür ayakta", "stil": "argo", "arac": "acik_kalma_suresi", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Lütfen makine kaç gündür ayakta", "stil": "argo", "arac": "acik_kalma_suresi", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Burada makine kac gundur ayakta", "stil": "ascii", "arac": "acik_kalma_suresi", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "bir şey hatırlatacak mıydın", "stil": "normal", "arac": "hatirlaticilari_listele", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Bir zahmet bir şey haıtrlatacak mıydın", "stil": "typo", "arac": "hatirlaticilari_listele", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "aktif timer var mı", "stil": "eng", "arac": "hatirlaticilari_listele", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "aktif timer var mı hızlıca", "stil": "eng", "arac": "hatirlaticilari_listele", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "alarm kurmuş muyum", "stil": "argo", "arac": "hatirlaticilari_listele", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Şimdi alarm kurmuş muyum", "stil": "argo", "arac": "hatirlaticilari_listele", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Ankara’dayım, alarm kurmus muyum", "stil": "ascii", "arac": "hatirlaticilari_listele", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "en çok bellek tüketenleri sırala", "stil": "normal", "arac": "surec_listele", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Rica etsem en çok bellek tüektenleri sırala", "stil": "typo", "arac": "surec_listele", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "task manager gibi listele", "stil": "eng", "arac": "surec_listele", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "task manager gibi listele mümkünse", "stil": "eng", "arac": "surec_listele", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "ne kasıyor bu aleti", "stil": "argo", "arac": "surec_listele", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Şimdi ne kasıyor bu aleti", "stil": "argo", "arac": "surec_listele", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Gun sonunda ne kasiyor bu aleti", "stil": "ascii", "arac": "surec_listele", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "sistemdeki yazılımları sayar mısın", "stil": "normal", "arac": "uygulama_listele", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Bana sistemdeki yaızlımları sayar mısın", "stil": "typo", "arac": "uygulama_listele", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "app list alayım", "stil": "eng", "arac": "uygulama_listele", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "app list alayım bir ara", "stil": "eng", "arac": "uygulama_listele", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "kurduklarımın listesini açsana", "stil": "argo", "arac": "uygulama_listele", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Önce kurduklarımın listesini açsana", "stil": "argo", "arac": "uygulama_listele", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "simdilik kurduklarimin listesini acsana", "stil": "ascii", "arac": "uygulama_listele", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "yükseltme bekleyen yazılımlar hangileri", "stil": "normal", "arac": "guncelleme_kontrol", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Rica etsem yükseltme bekleyen yaızlımlar hangileri", "stil": "typo", "arac": "guncelleme_kontrol", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "upgrade available mı", "stil": "eng", "arac": "guncelleme_kontrol", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "upgrade available mı hemen", "stil": "eng", "arac": "guncelleme_kontrol", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "güncel miyiz ya", "stil": "argo", "arac": "guncelleme_kontrol", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Bana güncel miyiz ya", "stil": "argo", "arac": "guncelleme_kontrol", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Derlemeden once guncel miyiz ya", "stil": "ascii", "arac": "guncelleme_kontrol", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "hangi pencereler açık kalmış", "stil": "normal", "arac": "pencere_listele", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Bir zahmet hangi pecnereler açık kalmış", "stil": "typo", "arac": "pencere_listele", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "window titles getir", "stil": "eng", "arac": "pencere_listele", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "window titles getir bugün de", "stil": "eng", "arac": "pencere_listele", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "pencereleri döksene", "stil": "argo", "arac": "pencere_listele", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Mümkünse pencereleri döksene", "stil": "argo", "arac": "pencere_listele", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "su makinede pencereleri doksene", "stil": "ascii", "arac": "pencere_listele", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "kenarlar görünmesin tam ekrana geç", "stil": "normal", "arac": "pencere_tam_ekran", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Hadi kenarlar göürnmesin tam ekrana geç", "stil": "typo", "arac": "pencere_tam_ekran", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "full screen moda al", "stil": "eng", "arac": "pencere_tam_ekran", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "full screen moda al bakalım", "stil": "eng", "arac": "pencere_tam_ekran", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "şunu ekrana yay", "stil": "argo", "arac": "pencere_tam_ekran", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Lütfen şunu ekrana yay", "stil": "argo", "arac": "pencere_tam_ekran", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Projeye donmeden sunu ekrana yay", "stil": "ascii", "arac": "pencere_tam_ekran", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "ekranda gördüğümü resim olarak kaydet", "stil": "normal", "arac": "ekran_goruntusu", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "İşin bitince ekranda gödrüğümü resim olarak kaydet", "stil": "typo", "arac": "ekran_goruntusu", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "screen capture yap", "stil": "eng", "arac": "ekran_goruntusu", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "screen capture yap şu anda", "stil": "eng", "arac": "ekran_goruntusu", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "bi ss alsana", "stil": "argo", "arac": "ekran_goruntusu", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Bana bi ss alsana", "stil": "argo", "arac": "ekran_goruntusu", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Bir sikinti var, bi ss alsana", "stil": "ascii", "arac": "ekran_goruntusu", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "kripto kazımını devreye al", "stil": "normal", "arac": "mining_baslat", "argumanlar": {}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "Bir bakar mısın, kripto kaızmını devreye al", "stil": "typo", "arac": "mining_baslat", "argumanlar": {}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "start miner lütfen", "stil": "eng", "arac": "mining_baslat", "argumanlar": {}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "start miner lütfen rica etsem", "stil": "eng", "arac": "mining_baslat", "argumanlar": {}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "hadi kazıma geç", "stil": "argo", "arac": "mining_baslat", "argumanlar": {}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "Hızlıca hadi kazıma geç", "stil": "argo", "arac": "mining_baslat", "argumanlar": {}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "Derlemeden once hadi kazima gec", "stil": "ascii", "arac": "mining_baslat", "argumanlar": {}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "kripto kazımına ara ver", "stil": "normal", "arac": "mining_durdur", "argumanlar": {}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "Hadi kripto kaızmına ara ver", "stil": "typo", "arac": "mining_durdur", "argumanlar": {}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "stop miner rica etsem", "stil": "eng", "arac": "mining_durdur", "argumanlar": {}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "stop miner rica etsem bi zahmet", "stil": "eng", "arac": "mining_durdur", "argumanlar": {}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "kazım dursun artık", "stil": "argo", "arac": "mining_durdur", "argumanlar": {}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "Rica etsem kazım dursun artık", "stil": "argo", "arac": "mining_durdur", "argumanlar": {}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "Toplanti oncesi kazim dursun artik", "stil": "ascii", "arac": "mining_durdur", "argumanlar": {}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "kazmaya devam ediyor muyuz", "stil": "normal", "arac": "mining_durum", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Hazırsan kamzaya devam ediyor muyuz", "stil": "typo", "arac": "mining_durum", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "hashrate kaç şu an", "stil": "eng", "arac": "mining_durum", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "hashrate kaç şu an bugün de", "stil": "eng", "arac": "mining_durum", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "minerden haber var mı", "stil": "argo", "arac": "mining_durum", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Hadi minerden haber var mı", "stil": "argo", "arac": "mining_durum", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Trabzon ofisinde minerden haber var mi", "stil": "ascii", "arac": "mining_durum", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "şu an hangi ağa bağlıyız", "stil": "normal", "arac": "ag_durum", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Bir zahmet şu an hangi ağa balğıyız", "stil": "typo", "arac": "ag_durum", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "online mıyım ben", "stil": "eng", "arac": "ag_durum", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "online mıyım ben lütfen", "stil": "eng", "arac": "ag_durum", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "internet gitti mi yine", "stil": "argo", "arac": "ag_durum", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Lütfen internet gitti mi yine", "stil": "argo", "arac": "ag_durum", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Ankara’dayım, internet gitti mi yine", "stil": "ascii", "arac": "ag_durum", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "modem bana hangi IP'yi vermiş", "stil": "normal", "arac": "ip_bilgi", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Hazırsan modem bana hangi IP'yi vemriş", "stil": "typo", "arac": "ip_bilgi", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "LAN IP bak", "stil": "eng", "arac": "ip_bilgi", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "LAN IP bak bakalım", "stil": "eng", "arac": "ip_bilgi", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "ipmi söylesene", "stil": "argo", "arac": "ip_bilgi", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Rica etsem ipmi söylesene", "stil": "argo", "arac": "ip_bilgi", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "su makinede ipmi soylesene", "stil": "ascii", "arac": "ip_bilgi", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "burada hangi ağları çekiyor", "stil": "normal", "arac": "wifi_listele", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Hazırsan burada hangi ağları çeikyor", "stil": "typo", "arac": "wifi_listele", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "available networks göster", "stil": "eng", "arac": "wifi_listele", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "available networks göster bugün de", "stil": "eng", "arac": "wifi_listele", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "wifi ara bi", "stil": "argo", "arac": "wifi_listele", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Bana wifi ara bi", "stil": "argo", "arac": "wifi_listele", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Test icin wifi ara bi", "stil": "ascii", "arac": "wifi_listele", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "hat ne kadar hızlı bakalım", "stil": "normal", "arac": "hiz_testi", "argumanlar": {}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "Hızlıca hat ne kadar hızlı baaklım", "stil": "typo", "arac": "hiz_testi", "argumanlar": {}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "download upload kaç çıkıyor", "stil": "eng", "arac": "hiz_testi", "argumanlar": {}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "download upload kaç çıkıyor bi zahmet", "stil": "eng", "arac": "hiz_testi", "argumanlar": {}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "netin hızına baksana", "stil": "argo", "arac": "hiz_testi", "argumanlar": {}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "Rica etsem netin hızına baksana", "stil": "argo", "arac": "hiz_testi", "argumanlar": {}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "Gun sonunda netin hizina baksana", "stil": "ascii", "arac": "hiz_testi", "argumanlar": {}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "bu cihaz hangi portları dinliyor", "stil": "normal", "arac": "port_listele", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Şimdi bu cihaz hangi potrları dinliyor", "stil": "typo", "arac": "port_listele", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "open ports neler", "stil": "eng", "arac": "port_listele", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "open ports neler benim için", "stil": "eng", "arac": "port_listele", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "portları dök", "stil": "argo", "arac": "port_listele", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Vaktin varsa portları dök", "stil": "argo", "arac": "port_listele", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Sunum icin portlari dok", "stil": "ascii", "arac": "port_listele", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "tailnet üzerinde hangi makineler görünüyor", "stil": "normal", "arac": "tailscale_durum", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Son olarak tailnet üzerinde hangi maikneler görünüyor", "stil": "typo", "arac": "tailscale_durum", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "tailscale peers dök", "stil": "eng", "arac": "tailscale_durum", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "tailscale peers dök hızlıca", "stil": "eng", "arac": "tailscale_durum", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "tailscale noldu", "stil": "argo", "arac": "tailscale_durum", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Şu anda tailscale noldu", "stil": "argo", "arac": "tailscale_durum", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Ankara’dayım, tailscale noldu", "stil": "ascii", "arac": "tailscale_durum", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "systemd altında neler hata vermiş", "stil": "normal", "arac": "servis_hatali_listele", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Hadi sytsemd altında neler hata vermiş", "stil": "typo", "arac": "servis_hatali_listele", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "failed services var mı", "stil": "eng", "arac": "servis_hatali_listele", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "failed services var mı hızlıca", "stil": "eng", "arac": "servis_hatali_listele", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "yatmış servisleri say", "stil": "argo", "arac": "servis_hatali_listele", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Hadi yatmış servisleri say", "stil": "argo", "arac": "servis_hatali_listele", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Toplanti oncesi yatmis servisleri say", "stil": "ascii", "arac": "servis_hatali_listele", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "en son kopyaladığım şeyi göster", "stil": "normal", "arac": "pano_oku", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Şimdi en son koypaladığım şeyi göster", "stil": "typo", "arac": "pano_oku", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "clipboard content neydi", "stil": "eng", "arac": "pano_oku", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "clipboard content neydi bugün de", "stil": "eng", "arac": "pano_oku", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "panoyu döksene", "stil": "argo", "arac": "pano_oku", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Lütfen panoyu döksene", "stil": "argo", "arac": "pano_oku", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Kontrol amacli panoyu doksene", "stil": "ascii", "arac": "pano_oku", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "eşleşmiş bluetooth aygıtlarını say", "stil": "normal", "arac": "bluetooth_durum", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Son olarak eşleşmiş bluetooth ayıgtlarını say", "stil": "typo", "arac": "bluetooth_durum", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "BT devices göster", "stil": "eng", "arac": "bluetooth_durum", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "BT devices göster önce", "stil": "eng", "arac": "bluetooth_durum", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "bluetooth nolmuş", "stil": "argo", "arac": "bluetooth_durum", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Hızlıca bluetooth nolmuş", "stil": "argo", "arac": "bluetooth_durum", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "calismaya baslamadan bluetooth nolmus", "stil": "ascii", "arac": "bluetooth_durum", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "robot kartı görünüyor mu usbde", "stil": "normal", "arac": "usb_listele", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Mümkünse robot kartı göürnüyor mu usbde", "stil": "typo", "arac": "usb_listele", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "USB peripherals neler", "stil": "eng", "arac": "usb_listele", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "USB peripherals neler bakalım", "stil": "eng", "arac": "usb_listele", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "usbleri dök", "stil": "argo", "arac": "usb_listele", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Bir de usbleri dök", "stil": "argo", "arac": "usb_listele", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Projeye donmeden usbleri dok", "stil": "ascii", "arac": "usb_listele", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "masadan kalkıyorum ekran kilitlensin", "stil": "normal", "arac": "ekran_kilitle", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Rica etsem masadan kalkıyorum ekran kiiltlensin", "stil": "typo", "arac": "ekran_kilitle", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "session lock lütfen", "stil": "eng", "arac": "ekran_kilitle", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "session lock lütfen bi zahmet", "stil": "eng", "arac": "ekran_kilitle", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "kilit koy ekrana", "stil": "argo", "arac": "ekran_kilitle", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Son olarak kilit koy ekrana", "stil": "argo", "arac": "ekran_kilitle", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Atolyedeyim, kilit koy ekrana", "stil": "ascii", "arac": "ekran_kilitle", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "oturumu kapatmadan uykuya geç", "stil": "normal", "arac": "uyku_modu", "argumanlar": {}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "Hızlıca oturumu kaaptmadan uykuya geç", "stil": "typo", "arac": "uyku_modu", "argumanlar": {}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "sleep mode yap", "stil": "eng", "arac": "uyku_modu", "argumanlar": {}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "sleep mode yap hızlıca", "stil": "eng", "arac": "uyku_modu", "argumanlar": {}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "pc uyusun", "stil": "argo", "arac": "uyku_modu", "argumanlar": {}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "Hadi pc uyusun", "stil": "argo", "arac": "uyku_modu", "argumanlar": {}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "Derlemeden once pc uyusun", "stil": "ascii", "arac": "uyku_modu", "argumanlar": {}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "ana sistemi baştan başlat", "stil": "normal", "arac": "bilgisayar_yeniden_baslat", "argumanlar": {}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "Bana ana sitsemi baştan başlat", "stil": "typo", "arac": "bilgisayar_yeniden_baslat", "argumanlar": {}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "restart the computer lütfen", "stil": "eng", "arac": "bilgisayar_yeniden_baslat", "argumanlar": {}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "restart the computer lütfen benim için", "stil": "eng", "arac": "bilgisayar_yeniden_baslat", "argumanlar": {}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "pc bi yeniden açılsın", "stil": "argo", "arac": "bilgisayar_yeniden_baslat", "argumanlar": {}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "Hazırsan pc bi yeniden açılsın", "stil": "argo", "arac": "bilgisayar_yeniden_baslat", "argumanlar": {}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "simdilik pc bi yeniden acilsin", "stil": "ascii", "arac": "bilgisayar_yeniden_baslat", "argumanlar": {}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "ana bilgisayarı kapatır mısın", "stil": "normal", "arac": "bilgisayar_kapat", "argumanlar": {}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "Son olarak ana biglisayarı kapatır mısın", "stil": "typo", "arac": "bilgisayar_kapat", "argumanlar": {}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "power off yap pcye", "stil": "eng", "arac": "bilgisayar_kapat", "argumanlar": {}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "power off yap pcye bugün de", "stil": "eng", "arac": "bilgisayar_kapat", "argumanlar": {}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "pc yi kapatsana", "stil": "argo", "arac": "bilgisayar_kapat", "argumanlar": {}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "Şimdi pc yi kapatsana", "stil": "argo", "arac": "bilgisayar_kapat", "argumanlar": {}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "Baskidan once pc yi kapatsana", "stil": "ascii", "arac": "bilgisayar_kapat", "argumanlar": {}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "depoda izlenmeyen dosya var mı", "stil": "normal", "arac": "git_durum", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Bana depoda izelnmeyen dosya var mı", "stil": "typo", "arac": "git_durum", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "current branch nedir", "stil": "eng", "arac": "git_durum", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "current branch nedir hemen", "stil": "eng", "arac": "git_durum", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "gitte ne değişmiş", "stil": "argo", "arac": "git_durum", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Hızlıca gitte ne değişmiş", "stil": "argo", "arac": "git_durum", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Test icin gitte ne degismis", "stil": "ascii", "arac": "git_durum", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "son git kayıtlarına bakabilir miyim", "stil": "normal", "arac": "git_gecmis", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Bana son git kaıytlarına bakabilir miyim", "stil": "typo", "arac": "git_gecmis", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "recent commits dök", "stil": "eng", "arac": "git_gecmis", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "recent commits dök hızlıca", "stil": "eng", "arac": "git_gecmis", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "en son kim commit atmış", "stil": "argo", "arac": "git_gecmis", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Bir bakar mısın, en son kim commit atmış", "stil": "argo", "arac": "git_gecmis", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Burada en son kim commit atmis", "stil": "ascii", "arac": "git_gecmis", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "hangi satırları değiştirmişim", "stil": "normal", "arac": "git_fark", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Hızlıca hangi satırları deiğştirmişim", "stil": "typo", "arac": "git_fark", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "unstaged diff göster", "stil": "eng", "arac": "git_fark", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "unstaged diff göster şu anda", "stil": "eng", "arac": "git_fark", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "farka baksana gitten", "stil": "argo", "arac": "git_fark", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Şimdi farka baksana gitten", "stil": "argo", "arac": "git_fark", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Test icin farka baksana gitten", "stil": "ascii", "arac": "git_fark", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "iyi akşamlar sana", "stil": "normal", "arac": "sohbet", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Bir de iyi akaşmlar sana", "stil": "typo", "arac": "sohbet", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "hello orda mısın", "stil": "eng", "arac": "sohbet", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "hello orda mısın bi zahmet", "stil": "eng", "arac": "sohbet", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "sağ ol dostum", "stil": "argo", "arac": "sohbet", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Mümkünse sağ ol dostum", "stil": "argo", "arac": "sohbet", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Test icin sag ol dostum", "stil": "ascii", "arac": "sohbet", "argumanlar": {}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Trabzon.pdf hangi dizinde kalmış", "stil": "normal", "arac": "dosya_bul", "argumanlar": {"ad": "Trabzon.pdf"}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Lütfen deneme.log hangi diiznde kalmış", "stil": "typo", "arac": "dosya_bul", "argumanlar": {"ad": "deneme.log"}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "tabla.stl için file search yap", "stil": "eng", "arac": "dosya_bul", "argumanlar": {"ad": "tabla.stl"}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "iskelet.step için file search yap hızlıca", "stil": "eng", "arac": "dosya_bul", "argumanlar": {"ad": "iskelet.step"}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "saha.md nerde ya", "stil": "argo", "arac": "dosya_bul", "argumanlar": {"ad": "saha.md"}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Önce profil.ini nerde ya", "stil": "argo", "arac": "dosya_bul", "argumanlar": {"ad": "profil.ini"}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "simdilik salon.svg nerde ya", "stil": "ascii", "arac": "dosya_bul", "argumanlar": {"ad": "salon.svg"}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "içinde \"servo_pin\" geçen dosyaları listele", "stil": "normal", "arac": "dosya_icerik_ara", "argumanlar": {"metin": "servo_pin"}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Mümkünse içinde \"Trabzon\" geçen doysaları listele", "stil": "typo", "arac": "dosya_icerik_ara", "argumanlar": {"metin": "Trabzon"}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "search in files ile \"thermal runaway\" ara", "stil": "eng", "arac": "dosya_icerik_ara", "argumanlar": {"metin": "thermal runaway"}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "search in files ile \"robot kolu\" ara lütfen", "stil": "eng", "arac": "dosya_icerik_ara", "argumanlar": {"metin": "robot kolu"}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "\"motor_x\" hangi dosyada geçiyo", "stil": "argo", "arac": "dosya_icerik_ara", "argumanlar": {"metin": "motor_x"}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Hadi \"kalibrasyon\" hangi dosyada geçiyo", "stil": "argo", "arac": "dosya_icerik_ara", "argumanlar": {"metin": "kalibrasyon"}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Bir sikinti var, \"limit switch\" hangi dosyada geciyo", "stil": "ascii", "arac": "dosya_icerik_ara", "argumanlar": {"metin": "limit switch"}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "bana servo.cfg belgesinin içini dök", "stil": "normal", "arac": "dosya_oku", "argumanlar": {"yol": "servo.cfg"}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Hazırsan bana robot.py beglesinin içini dök", "stil": "typo", "arac": "dosya_oku", "argumanlar": {"yol": "robot.py"}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "ayar.ini için text preview ver", "stil": "eng", "arac": "dosya_oku", "argumanlar": {"yol": "ayar.ini"}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "notlar.md için text preview ver bugün de", "stil": "eng", "arac": "dosya_oku", "argumanlar": {"yol": "notlar.md"}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "rota.json içinde ne yazıyo", "stil": "argo", "arac": "dosya_oku", "argumanlar": {"yol": "rota.json"}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "İşin bitince KILAVUZ.txt içinde ne yazıyo", "stil": "argo", "arac": "dosya_oku", "argumanlar": {"yol": "KILAVUZ.txt"}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Mesai bitti, derle.sh icinde ne yaziyo", "stil": "ascii", "arac": "dosya_oku", "argumanlar": {"yol": "derle.sh"}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Trabzon.pdf belgesini açabilir misin", "stil": "normal", "arac": "dosya_ac", "argumanlar": {"yol": "Trabzon.pdf"}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Bana deneme.log beglesini açabilir misin", "stil": "typo", "arac": "dosya_ac", "argumanlar": {"yol": "deneme.log"}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "launch viewer for tabla.stl", "stil": "eng", "arac": "dosya_ac", "argumanlar": {"yol": "tabla.stl"}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "launch viewer for iskelet.step şu anda", "stil": "eng", "arac": "dosya_ac", "argumanlar": {"yol": "iskelet.step"}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "saha.md açsana", "stil": "argo", "arac": "dosya_ac", "argumanlar": {"yol": "saha.md"}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Şimdi profil.ini açsana", "stil": "argo", "arac": "dosya_ac", "argumanlar": {"yol": "profil.ini"}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Toplanti oncesi salon.svg acsana", "stil": "ascii", "arac": "dosya_ac", "argumanlar": {"yol": "salon.svg"}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Trabzon.pdf belgesini silebilir misin", "stil": "normal", "arac": "dosya_sil", "argumanlar": {"yol": "Trabzon.pdf"}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "İşin bitince deneme.log beglesini silebilir misin", "stil": "typo", "arac": "dosya_sil", "argumanlar": {"yol": "deneme.log"}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "trash'e gönder tabla.stl", "stil": "eng", "arac": "dosya_sil", "argumanlar": {"yol": "tabla.stl"}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "trash'e gönder iskelet.step lütfen", "stil": "eng", "arac": "dosya_sil", "argumanlar": {"yol": "iskelet.step"}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "saha.md uçur gitsin", "stil": "argo", "arac": "dosya_sil", "argumanlar": {"yol": "saha.md"}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "Son olarak profil.ini uçur gitsin", "stil": "argo", "arac": "dosya_sil", "argumanlar": {"yol": "profil.ini"}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "Trabzon ofisinde salon.svg ucur gitsin", "stil": "ascii", "arac": "dosya_sil", "argumanlar": {"yol": "salon.svg"}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "Trabzon.pdf artık Downloads altında dursun oraya taşı", "stil": "normal", "arac": "dosya_tasi", "argumanlar": {"yol": "Trabzon.pdf", "hedef": "Downloads"}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "Rica etsem deneme.log artık Belgeler alıtnda dursun oraya taşı", "stil": "typo", "arac": "dosya_tasi", "argumanlar": {"yol": "deneme.log", "hedef": "Belgeler"}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "tabla.stl dosyasını move et Projeler", "stil": "eng", "arac": "dosya_tasi", "argumanlar": {"yol": "tabla.stl", "hedef": "Projeler"}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "iskelet.step dosyasını move et Yedek lütfen", "stil": "eng", "arac": "dosya_tasi", "argumanlar": {"yol": "iskelet.step", "hedef": "Yedek"}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "saha.md al CAD içine koy", "stil": "argo", "arac": "dosya_tasi", "argumanlar": {"yol": "saha.md", "hedef": "CAD"}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "Hadi profil.ini al Robot içine koy", "stil": "argo", "arac": "dosya_tasi", "argumanlar": {"yol": "profil.ini", "hedef": "Robot"}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "Mesai bitti, salon.svg al Baski icine koy", "stil": "ascii", "arac": "dosya_tasi", "argumanlar": {"yol": "salon.svg", "hedef": "Baski"}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "Trabzon.pdf dosyasının adını baski3.pdf ile değiştir", "stil": "normal", "arac": "dosya_ad_degistir", "argumanlar": {"yol": "Trabzon.pdf", "hedef": "baski3.pdf"}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "Hızlıca deneme.log doysasının adını ankara.log ile değiştir", "stil": "typo", "arac": "dosya_ad_degistir", "argumanlar": {"yol": "deneme.log", "hedef": "ankara.log"}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "tabla.stl rename et TK1.stl olsun", "stil": "eng", "arac": "dosya_ad_degistir", "argumanlar": {"yol": "tabla.stl", "hedef": "TK1.stl"}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "iskelet.step rename et final.step olsun bi zahmet", "stil": "eng", "arac": "dosya_ad_degistir", "argumanlar": {"yol": "iskelet.step", "hedef": "final.step"}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "saha.md ismi yerine son.md yaz", "stil": "argo", "arac": "dosya_ad_degistir", "argumanlar": {"yol": "saha.md", "hedef": "son.md"}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "Hazırsan profil.ini ismi yerine eski.ini yaz", "stil": "argo", "arac": "dosya_ad_degistir", "argumanlar": {"yol": "profil.ini", "hedef": "eski.ini"}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "Robotu denemeden salon.svg ismi yerine test2.svg yaz", "stil": "ascii", "arac": "dosya_ad_degistir", "argumanlar": {"yol": "salon.svg", "hedef": "test2.svg"}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "Trabzon.pdf kalsın bir tane de Downloads içine kopyala", "stil": "normal", "arac": "dosya_kopyala", "argumanlar": {"yol": "Trabzon.pdf", "hedef": "Downloads"}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Hazırsan deneme.log kalsın bir tane de Belgeler içine koypala", "stil": "typo", "arac": "dosya_kopyala", "argumanlar": {"yol": "deneme.log", "hedef": "Belgeler"}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "tabla.stl için backup al Projeler", "stil": "eng", "arac": "dosya_kopyala", "argumanlar": {"yol": "tabla.stl", "hedef": "Projeler"}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "iskelet.step için backup al Yedek lütfen", "stil": "eng", "arac": "dosya_kopyala", "argumanlar": {"yol": "iskelet.step", "hedef": "Yedek"}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "saha.md aynısından CAD içine at", "stil": "argo", "arac": "dosya_kopyala", "argumanlar": {"yol": "saha.md", "hedef": "CAD"}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Bir de profil.ini aynısından Robot içine at", "stil": "argo", "arac": "dosya_kopyala", "argumanlar": {"yol": "profil.ini", "hedef": "Robot"}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "calismaya baslamadan salon.svg aynisindan Baski icine at", "stil": "ascii", "arac": "dosya_kopyala", "argumanlar": {"yol": "salon.svg", "hedef": "Baski"}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "\"PCB\" isimli bir klasör lazım oluştur", "stil": "normal", "arac": "klasor_olustur", "argumanlar": {"yol": "PCB"}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Lütfen \"Atölye\" isimli bir klasör lazım olşutur", "stil": "typo", "arac": "klasor_olustur", "argumanlar": {"yol": "Atölye"}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "new folder adı \"Baski\"", "stil": "eng", "arac": "klasor_olustur", "argumanlar": {"yol": "Baski"}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "new folder adı \"Ankara\" önce", "stil": "eng", "arac": "klasor_olustur", "argumanlar": {"yol": "Ankara"}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "\"Stok 2026\" diye bi dizin yap", "stil": "argo", "arac": "klasor_olustur", "argumanlar": {"yol": "Stok 2026"}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Hadi \"Araba\" diye bi dizin yap", "stil": "argo", "arac": "klasor_olustur", "argumanlar": {"yol": "Araba"}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Burada \"Vergi\" diye bi dizin yap", "stil": "ascii", "arac": "klasor_olustur", "argumanlar": {"yol": "Vergi"}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Trabzon.pdf için ayrılan disk alanını göster", "stil": "normal", "arac": "dosya_boyut", "argumanlar": {"yol": "Trabzon.pdf"}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Rica etsem deneme.log için ayırlan disk alanını göster", "stil": "typo", "arac": "dosya_boyut", "argumanlar": {"yol": "deneme.log"}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "tabla.stl size check yap", "stil": "eng", "arac": "dosya_boyut", "argumanlar": {"yol": "tabla.stl"}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "iskelet.step size check yap mümkünse", "stil": "eng", "arac": "dosya_boyut", "argumanlar": {"yol": "iskelet.step"}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "saha.md kaç megabayt tutmuş", "stil": "argo", "arac": "dosya_boyut", "argumanlar": {"yol": "saha.md"}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Şu anda profil.ini kaç megabayt tutmuş", "stil": "argo", "arac": "dosya_boyut", "argumanlar": {"yol": "profil.ini"}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Derlemeden once salon.svg kac megabayt tutmus", "stil": "ascii", "arac": "dosya_boyut", "argumanlar": {"yol": "salon.svg"}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Trabzon.pdf arşivi oluşturabilir misin", "stil": "normal", "arac": "arsiv_olustur", "argumanlar": {"yol": "Trabzon.pdf"}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Bana deneme.log arşivi olşuturabilir misin", "stil": "typo", "arac": "arsiv_olustur", "argumanlar": {"yol": "deneme.log"}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "tabla.stl için zip file yarat", "stil": "eng", "arac": "arsiv_olustur", "argumanlar": {"yol": "tabla.stl"}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "iskelet.step için zip file yarat bir ara", "stil": "eng", "arac": "arsiv_olustur", "argumanlar": {"yol": "iskelet.step"}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "saha.md bi paketle", "stil": "argo", "arac": "arsiv_olustur", "argumanlar": {"yol": "saha.md"}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Bir bakar mısın, profil.ini bi paketle", "stil": "argo", "arac": "arsiv_olustur", "argumanlar": {"yol": "profil.ini"}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Bir sikinti var, salon.svg bi paketle", "stil": "ascii", "arac": "arsiv_olustur", "argumanlar": {"yol": "salon.svg"}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "cizim.zip paketinin içindekileri çıkart", "stil": "normal", "arac": "arsiv_ac", "argumanlar": {"yol": "cizim.zip"}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Önce kayit.zip paketinin içnidekileri çıkart", "stil": "typo", "arac": "arsiv_ac", "argumanlar": {"yol": "kayit.zip"}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "extract trabzon.zip buraya", "stil": "eng", "arac": "arsiv_ac", "argumanlar": {"yol": "trabzon.zip"}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "extract robot.zip buraya mümkünse", "stil": "eng", "arac": "arsiv_ac", "argumanlar": {"yol": "robot.zip"}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "gears.zip zipini açsana", "stil": "argo", "arac": "arsiv_ac", "argumanlar": {"yol": "gears.zip"}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Mümkünse parca.zip zipini açsana", "stil": "argo", "arac": "arsiv_ac", "argumanlar": {"yol": "parca.zip"}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Gun sonunda cizim.zip zipini acsana", "stil": "ascii", "arac": "arsiv_ac", "argumanlar": {"yol": "cizim.zip"}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "baskı için 13 dakikadan geri say", "stil": "normal", "arac": "zamanlayici_kur", "argumanlar": {"dakika": 13}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Hadi baskı için 22 daikkadan geri say", "stil": "typo", "arac": "zamanlayici_kur", "argumanlar": {"dakika": 22}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "18 minute timer başlat", "stil": "eng", "arac": "zamanlayici_kur", "argumanlar": {"dakika": 18}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "4 minute timer başlat bi zahmet", "stil": "eng", "arac": "zamanlayici_kur", "argumanlar": {"dakika": 4}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "27 dk kur gitsin", "stil": "argo", "arac": "zamanlayici_kur", "argumanlar": {"dakika": 27}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Bir de 17 dk kur gitsin", "stil": "argo", "arac": "zamanlayici_kur", "argumanlar": {"dakika": 17}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Derlemeden once 11 dk kur gitsin", "stil": "ascii", "arac": "zamanlayici_kur", "argumanlar": {"dakika": 11}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "\"su iç\" diye beni 12:45 saatinde uyar", "stil": "normal", "arac": "hatirlatici_kur", "argumanlar": {"saat": "12:45", "metin": "su iç"}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Bir bakar mısın, \"bileti al\" diye beni 13:50 satainde uyar", "stil": "typo", "arac": "hatirlatici_kur", "argumanlar": {"saat": "13:50", "metin": "bileti al"}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "15:00 için remind me \"filaman değiştir\"", "stil": "eng", "arac": "hatirlatici_kur", "argumanlar": {"saat": "15:00", "metin": "filaman değiştir"}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "16:05 için remind me \"annemi ara\" bir ara", "stil": "eng", "arac": "hatirlatici_kur", "argumanlar": {"saat": "16:05", "metin": "annemi ara"}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "18:15 olunca dürt \"robotu şarj et\"", "stil": "argo", "arac": "hatirlatici_kur", "argumanlar": {"saat": "18:15", "metin": "robotu şarj et"}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Bir bakar mısın, 19:20 olunca dürt \"fırına bak\"", "stil": "argo", "arac": "hatirlatici_kur", "argumanlar": {"saat": "19:20", "metin": "fırına bak"}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Projeye donmeden 20:25 olunca durt \"su iç\"", "stil": "ascii", "arac": "hatirlatici_kur", "argumanlar": {"saat": "20:25", "metin": "su iç"}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Thunderbird uygulamasını açar mısın", "stil": "normal", "arac": "uygulama_ac", "argumanlar": {"uygulama": "thunderbird"}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Son olarak PrusaSlicer uyuglamasını açar mısın", "stil": "typo", "arac": "uygulama_ac", "argumanlar": {"uygulama": "prusaslicer"}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "start Firefox şimdi", "stil": "eng", "arac": "uygulama_ac", "argumanlar": {"uygulama": "firefox"}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "start Blender şimdi rica etsem", "stil": "eng", "arac": "uygulama_ac", "argumanlar": {"uygulama": "blender"}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Cura gelsin ekrana", "stil": "argo", "arac": "uygulama_ac", "argumanlar": {"uygulama": "cura"}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Hadi Gimp gelsin ekrana", "stil": "argo", "arac": "uygulama_ac", "argumanlar": {"uygulama": "gimp"}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Derlemeden once Inkscape gelsin ekrana", "stil": "ascii", "arac": "uygulama_ac", "argumanlar": {"uygulama": "inkscape"}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "takılı kalan Thunderbird uygulamasını sonlandır", "stil": "normal", "arac": "surec_kapat", "argumanlar": {"uygulama": "thunderbird"}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "Şu anda takılı kalan PrusaSlicer uyuglamasını sonlandır", "stil": "typo", "arac": "surec_kapat", "argumanlar": {"uygulama": "prusaslicer"}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "terminate Firefox lütfen", "stil": "eng", "arac": "surec_kapat", "argumanlar": {"uygulama": "firefox"}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "terminate Blender lütfen benim için", "stil": "eng", "arac": "surec_kapat", "argumanlar": {"uygulama": "blender"}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "Cura kasıyor kapatsana", "stil": "argo", "arac": "surec_kapat", "argumanlar": {"uygulama": "cura"}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "Vaktin varsa Gimp kasıyor kapatsana", "stil": "argo", "arac": "surec_kapat", "argumanlar": {"uygulama": "gimp"}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "Yola cikmadan Inkscape kasiyor kapatsana", "stil": "ascii", "arac": "surec_kapat", "argumanlar": {"uygulama": "inkscape"}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "inkscape için kurulabilir paket bulunuyor mu", "stil": "normal", "arac": "paket_ara", "argumanlar": {"paket": "inkscape"}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Lütfen git için kuurlabilir paket bulunuyor mu", "stil": "typo", "arac": "paket_ara", "argumanlar": {"paket": "git"}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "apt search ffmpeg bak", "stil": "eng", "arac": "paket_ara", "argumanlar": {"paket": "ffmpeg"}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "apt search jq bak bi zahmet", "stil": "eng", "arac": "paket_ara", "argumanlar": {"paket": "jq"}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "repoda cura var mı", "stil": "argo", "arac": "paket_ara", "argumanlar": {"paket": "cura"}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Vaktin varsa repoda openscad var mı", "stil": "argo", "arac": "paket_ara", "argumanlar": {"paket": "openscad"}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Mesai bitti, repoda htop var mi", "stil": "ascii", "arac": "paket_ara", "argumanlar": {"paket": "htop"}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Thunderbird penceresine odaklanır mısın", "stil": "normal", "arac": "pencere_odakla", "argumanlar": {"uygulama": "thunderbird"}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Lütfen PrusaSlicer pecneresine odaklanır mısın", "stil": "typo", "arac": "pencere_odakla", "argumanlar": {"uygulama": "prusaslicer"}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "switch to Firefox window", "stil": "eng", "arac": "pencere_odakla", "argumanlar": {"uygulama": "firefox"}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "switch to Blender window benim için", "stil": "eng", "arac": "pencere_odakla", "argumanlar": {"uygulama": "blender"}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Cura öne alsana", "stil": "argo", "arac": "pencere_odakla", "argumanlar": {"uygulama": "cura"}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Son olarak Gimp öne alsana", "stil": "argo", "arac": "pencere_odakla", "argumanlar": {"uygulama": "gimp"}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Derlemeden once Inkscape one alsana", "stil": "ascii", "arac": "pencere_odakla", "argumanlar": {"uygulama": "inkscape"}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "ekrandaki Thunderbird penceresini kapatır mısın", "stil": "normal", "arac": "pencere_kapat", "argumanlar": {"uygulama": "thunderbird"}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "İşin bitince ekrandaki PrusaSlicer pecneresini kapatır mısın", "stil": "typo", "arac": "pencere_kapat", "argumanlar": {"uygulama": "prusaslicer"}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "Firefox window kapansın", "stil": "eng", "arac": "pencere_kapat", "argumanlar": {"uygulama": "firefox"}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "Blender window kapansın hızlıca", "stil": "eng", "arac": "pencere_kapat", "argumanlar": {"uygulama": "blender"}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "Cura pencereyi kapatıver", "stil": "argo", "arac": "pencere_kapat", "argumanlar": {"uygulama": "cura"}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "Bir zahmet Gimp pencereyi kapatıver", "stil": "argo", "arac": "pencere_kapat", "argumanlar": {"uygulama": "gimp"}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "Ankara’dayım, Inkscape pencereyi kapativer", "stil": "ascii", "arac": "pencere_kapat", "argumanlar": {"uygulama": "inkscape"}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "beni 4. masaüstüne götür", "stil": "normal", "arac": "calisma_alani_gec", "argumanlar": {"alan": 4}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Mümkünse beni 5. maasüstüne götür", "stil": "typo", "arac": "calisma_alani_gec", "argumanlar": {"alan": 5}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "switch workspace 7 yap", "stil": "eng", "arac": "calisma_alani_gec", "argumanlar": {"alan": 7}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "switch workspace 8 yap lütfen", "stil": "eng", "arac": "calisma_alani_gec", "argumanlar": {"alan": 8}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "1 nolu alana atsana", "stil": "argo", "arac": "calisma_alani_gec", "argumanlar": {"alan": 1}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Önce 2 nolu alana atsana", "stil": "argo", "arac": "calisma_alani_gec", "argumanlar": {"alan": 2}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Test icin 3 nolu alana atsana", "stil": "ascii", "arac": "calisma_alani_gec", "argumanlar": {"alan": 3}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Windows tarafı kapalı mı şu an", "stil": "normal", "arac": "kapi_durum", "argumanlar": {"kapi": "windows"}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "İşin bitince Zorin taarfı kapalı mı şu an", "stil": "typo", "arac": "kapi_durum", "argumanlar": {"kapi": "zorin"}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Zorin running mi", "stil": "eng", "arac": "kapi_durum", "argumanlar": {"kapi": "zorin"}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Windows running mi şu anda", "stil": "eng", "arac": "kapi_durum", "argumanlar": {"kapi": "windows"}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Windows ne alemde", "stil": "argo", "arac": "kapi_durum", "argumanlar": {"kapi": "windows"}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Önce Zorin ne alemde", "stil": "argo", "arac": "kapi_durum", "argumanlar": {"kapi": "zorin"}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Yola cikmadan Windows ne alemde", "stil": "ascii", "arac": "kapi_durum", "argumanlar": {"kapi": "windows"}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Windows kapısını devreye alabilir misin", "stil": "normal", "arac": "kapi_baslat", "argumanlar": {"kapi": "windows"}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Şu anda Zorin kaıpsını devreye alabilir misin", "stil": "typo", "arac": "kapi_baslat", "argumanlar": {"kapi": "zorin"}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "boot Zorin yap", "stil": "eng", "arac": "kapi_baslat", "argumanlar": {"kapi": "zorin"}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "boot Windows yap hemen", "stil": "eng", "arac": "kapi_baslat", "argumanlar": {"kapi": "windows"}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Windows açsana", "stil": "argo", "arac": "kapi_baslat", "argumanlar": {"kapi": "windows"}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Rica etsem Zorin açsana", "stil": "argo", "arac": "kapi_baslat", "argumanlar": {"kapi": "zorin"}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Sunum icin Windows acsana", "stil": "ascii", "arac": "kapi_baslat", "argumanlar": {"kapi": "windows"}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Windows tarafını düzgünce kapatır mısın", "stil": "normal", "arac": "kapi_durdur", "argumanlar": {"kapi": "windows"}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "İşin bitince Zorin taarfını düzgünce kapatır mısın", "stil": "typo", "arac": "kapi_durdur", "argumanlar": {"kapi": "zorin"}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "Zorin guest shutdown yap", "stil": "eng", "arac": "kapi_durdur", "argumanlar": {"kapi": "zorin"}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "Windows guest shutdown yap benim için", "stil": "eng", "arac": "kapi_durdur", "argumanlar": {"kapi": "windows"}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "Windows dursun artık", "stil": "argo", "arac": "kapi_durdur", "argumanlar": {"kapi": "windows"}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "Şimdi Zorin dursun artık", "stil": "argo", "arac": "kapi_durdur", "argumanlar": {"kapi": "zorin"}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "Test icin Windows dursun artik", "stil": "ascii", "arac": "kapi_durdur", "argumanlar": {"kapi": "windows"}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "Windows kapısına yeniden başlatma isteği gönder", "stil": "normal", "arac": "kapi_yeniden_baslat", "argumanlar": {"kapi": "windows"}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "Hadi Zorin kaıpsına yeniden başlatma isteği gönder", "stil": "typo", "arac": "kapi_yeniden_baslat", "argumanlar": {"kapi": "zorin"}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "Zorin için reboot yap", "stil": "eng", "arac": "kapi_yeniden_baslat", "argumanlar": {"kapi": "zorin"}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "Windows için reboot yap bugün de", "stil": "eng", "arac": "kapi_yeniden_baslat", "argumanlar": {"kapi": "windows"}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "Windows bi baştan açılsın", "stil": "argo", "arac": "kapi_yeniden_baslat", "argumanlar": {"kapi": "windows"}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "İşin bitince Zorin bi baştan açılsın", "stil": "argo", "arac": "kapi_yeniden_baslat", "argumanlar": {"kapi": "zorin"}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "Bir sikinti var, Windows bi bastan acilsin", "stil": "ascii", "arac": "kapi_yeniden_baslat", "argumanlar": {"kapi": "windows"}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "beni Windows tarafına geçirir misin", "stil": "normal", "arac": "kapi_gec", "argumanlar": {"kapi": "windows"}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Hazırsan beni Zorin taarfına geçirir misin", "stil": "typo", "arac": "kapi_gec", "argumanlar": {"kapi": "zorin"}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Zorin guest ekranına switch et", "stil": "eng", "arac": "kapi_gec", "argumanlar": {"kapi": "zorin"}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Windows guest ekranına switch et bugün de", "stil": "eng", "arac": "kapi_gec", "argumanlar": {"kapi": "windows"}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Windows ekranını getir", "stil": "argo", "arac": "kapi_gec", "argumanlar": {"kapi": "windows"}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Rica etsem Zorin ekranını getir", "stil": "argo", "arac": "kapi_gec", "argumanlar": {"kapi": "zorin"}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Vakit dar, Windows ekranini getir", "stil": "ascii", "arac": "kapi_gec", "argumanlar": {"kapi": "windows"}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "\"Ev_5G\" isimli ağa bağlanır mısın", "stil": "normal", "arac": "wifi_baglan", "argumanlar": {"ssid": "Ev_5G"}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "Şu anda \"Free-WiFi\" isimli ağa balğanır mısın", "stil": "typo", "arac": "wifi_baglan", "argumanlar": {"ssid": "Free-WiFi"}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "join network \"Yedek\" şimdi", "stil": "eng", "arac": "wifi_baglan", "argumanlar": {"ssid": "Yedek"}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "join network \"Ankara\" şimdi bugün de", "stil": "eng", "arac": "wifi_baglan", "argumanlar": {"ssid": "Ankara"}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "wifi değiştir \"Ev24\" olsun", "stil": "argo", "arac": "wifi_baglan", "argumanlar": {"ssid": "Ev24"}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "Bir zahmet wifi değiştir \"Atolye\" olsun", "stil": "argo", "arac": "wifi_baglan", "argumanlar": {"ssid": "Atolye"}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "calismaya baslamadan wifi degistir \"Mutfak\" olsun", "stil": "ascii", "arac": "wifi_baglan", "argumanlar": {"ssid": "Mutfak"}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "robot.local makinesine ulaşabiliyor muyuz", "stil": "normal", "arac": "ping_test", "argumanlar": {"hedef": "robot.local"}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Şimdi 192.168.0.1 makinesine ulşaabiliyor muyuz", "stil": "typo", "arac": "ping_test", "argumanlar": {"hedef": "192.168.0.1"}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "example.org reachable mı", "stil": "eng", "arac": "ping_test", "argumanlar": {"hedef": "example.org"}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "nas.home reachable mı rica etsem", "stil": "eng", "arac": "ping_test", "argumanlar": {"hedef": "nas.home"}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "router.local bi pingle", "stil": "argo", "arac": "ping_test", "argumanlar": {"hedef": "router.local"}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Bana printer.lan bi pingle", "stil": "argo", "arac": "ping_test", "argumanlar": {"hedef": "printer.lan"}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "su makinede example.com bi pingle", "stil": "ascii", "arac": "ping_test", "argumanlar": {"hedef": "example.com"}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "cron sistem hizmeti durmuş olabilir mi", "stil": "normal", "arac": "servis_durum", "argumanlar": {"servis": "cron"}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Bir de NetworkManager sistem hizmeti durmuş olbailir mi", "stil": "typo", "arac": "servis_durum", "argumanlar": {"servis": "NetworkManager"}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "nginx service up mı", "stil": "eng", "arac": "servis_durum", "argumanlar": {"servis": "nginx"}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "cups service up mı lütfen", "stil": "eng", "arac": "servis_durum", "argumanlar": {"servis": "cups"}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "docker servis ne alemde", "stil": "argo", "arac": "servis_durum", "argumanlar": {"servis": "docker"}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Lütfen klipper servis ne alemde", "stil": "argo", "arac": "servis_durum", "argumanlar": {"servis": "klipper"}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Atolyedeyim, moonraker servis ne alemde", "stil": "ascii", "arac": "servis_durum", "argumanlar": {"servis": "moonraker"}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "cron servisini baştan başlatır mısın", "stil": "normal", "arac": "servis_yeniden_baslat", "argumanlar": {"servis": "cron"}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "Bir de NetworkManager sevrisini baştan başlatır mısın", "stil": "typo", "arac": "servis_yeniden_baslat", "argumanlar": {"servis": "NetworkManager"}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "restart service nginx lütfen", "stil": "eng", "arac": "servis_yeniden_baslat", "argumanlar": {"servis": "nginx"}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "restart service cups lütfen rica etsem", "stil": "eng", "arac": "servis_yeniden_baslat", "argumanlar": {"servis": "cups"}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "docker servisi yeniden kalksın", "stil": "argo", "arac": "servis_yeniden_baslat", "argumanlar": {"servis": "docker"}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "Bir de klipper servisi yeniden kalksın", "stil": "argo", "arac": "servis_yeniden_baslat", "argumanlar": {"servis": "klipper"}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "Gun sonunda moonraker servisi yeniden kalksin", "stil": "ascii", "arac": "servis_yeniden_baslat", "argumanlar": {"servis": "moonraker"}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "cron servis kayıtlarını okuyabilir miyim", "stil": "normal", "arac": "gunluk_oku", "argumanlar": {"servis": "cron"}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Son olarak NetworkManager servis kaıytlarını okuyabilir miyim", "stil": "typo", "arac": "gunluk_oku", "argumanlar": {"servis": "NetworkManager"}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "nginx logs tail yap", "stil": "eng", "arac": "gunluk_oku", "argumanlar": {"servis": "nginx"}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "cups logs tail yap önce", "stil": "eng", "arac": "gunluk_oku", "argumanlar": {"servis": "cups"}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "docker logda ne diyo", "stil": "argo", "arac": "gunluk_oku", "argumanlar": {"servis": "docker"}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Hızlıca klipper logda ne diyo", "stil": "argo", "arac": "gunluk_oku", "argumanlar": {"servis": "klipper"}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Baskidan once moonraker logda ne diyo", "stil": "ascii", "arac": "gunluk_oku", "argumanlar": {"servis": "moonraker"}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "ekranın parlaklığı yüzde 42 olsun", "stil": "normal", "arac": "parlaklik_ayarla", "argumanlar": {"yuzde": 42}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Bir de ekranın palraklığı yüzde 57 olsun", "stil": "typo", "arac": "parlaklik_ayarla", "argumanlar": {"yuzde": 57}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "set brightness to 87 lütfen", "stil": "eng", "arac": "parlaklik_ayarla", "argumanlar": {"yuzde": 87}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "set brightness to 1 lütfen önce", "stil": "eng", "arac": "parlaklik_ayarla", "argumanlar": {"yuzde": 1}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "ekranı 31 parlaklığa çek", "stil": "argo", "arac": "parlaklik_ayarla", "argumanlar": {"yuzde": 31}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "İşin bitince ekranı 46 parlaklığa çek", "stil": "argo", "arac": "parlaklik_ayarla", "argumanlar": {"yuzde": 46}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "simdilik ekrani 61 parlakliga cek", "stil": "ascii", "arac": "parlaklik_ayarla", "argumanlar": {"yuzde": 61}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "sistem sesini yüzde 42 seviyesine getir", "stil": "normal", "arac": "ses_seviyesi_ayarla", "argumanlar": {"yuzde": 42}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Son olarak sistem sesini yüzde 57 seivyesine getir", "stil": "typo", "arac": "ses_seviyesi_ayarla", "argumanlar": {"yuzde": 57}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "set volume to 87 lütfen", "stil": "eng", "arac": "ses_seviyesi_ayarla", "argumanlar": {"yuzde": 87}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "set volume to 1 lütfen lütfen", "stil": "eng", "arac": "ses_seviyesi_ayarla", "argumanlar": {"yuzde": 1}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "sesi 31 e çek", "stil": "argo", "arac": "ses_seviyesi_ayarla", "argumanlar": {"yuzde": 31}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Hazırsan sesi 46 e çek", "stil": "argo", "arac": "ses_seviyesi_ayarla", "argumanlar": {"yuzde": 46}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "calismaya baslamadan sesi 61 e cek", "stil": "ascii", "arac": "ses_seviyesi_ayarla", "argumanlar": {"yuzde": 61}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "sessiz moddan çıkar", "stil": "normal", "arac": "ses_kapat_ac", "argumanlar": {"sessiz": false}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Önce sessiz moddan çıkar", "stil": "typo", "arac": "ses_kapat_ac", "argumanlar": {"sessiz": false}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "mute audio lütfen", "stil": "eng", "arac": "ses_kapat_ac", "argumanlar": {"sessiz": true}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "mute audio lütfen lütfen", "stil": "eng", "arac": "ses_kapat_ac", "argumanlar": {"sessiz": true}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "sesi açsana", "stil": "argo", "arac": "ses_kapat_ac", "argumanlar": {"sessiz": false}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Mümkünse sesi açsana", "stil": "argo", "arac": "ses_kapat_ac", "argumanlar": {"sessiz": false}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Trabzon ofisinde sesi acsana", "stil": "ascii", "arac": "ses_kapat_ac", "argumanlar": {"sessiz": false}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "\"Ankara 14\" ifadesini panoya alır mısın", "stil": "normal", "arac": "pano_yaz", "argumanlar": {"metin": "Ankara 14"}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Lütfen \"ev-sunucu\" ifdaesini panoya alır mısın", "stil": "typo", "arac": "pano_yaz", "argumanlar": {"metin": "ev-sunucu"}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "clipboard içine \"eve dön\" koy", "stil": "eng", "arac": "pano_yaz", "argumanlar": {"metin": "eve dön"}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "clipboard içine \"çay hazır\" koy bi zahmet", "stil": "eng", "arac": "pano_yaz", "argumanlar": {"metin": "çay hazır"}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "\"test tamam\" panoya yollasana", "stil": "argo", "arac": "pano_yaz", "argumanlar": {"metin": "test tamam"}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Bana \"Trabzon 10:30\" panoya yollasana", "stil": "argo", "arac": "pano_yaz", "argumanlar": {"metin": "Trabzon 10:30"}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Test icin \"vida ve somun\" panoya yollasana", "stil": "ascii", "arac": "pano_yaz", "argumanlar": {"metin": "vida ve somun"}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "ekranda bildirim olarak \"Ankara 14\" görünsün", "stil": "normal", "arac": "bildirim_gonder", "argumanlar": {"metin": "Ankara 14"}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Bir de ekranda bidlirim olarak \"ev-sunucu\" görünsün", "stil": "typo", "arac": "bildirim_gonder", "argumanlar": {"metin": "ev-sunucu"}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "notification göster \"eve dön\"", "stil": "eng", "arac": "bildirim_gonder", "argumanlar": {"metin": "eve dön"}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "notification göster \"çay hazır\" bugün de", "stil": "eng", "arac": "bildirim_gonder", "argumanlar": {"metin": "çay hazır"}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "\"test tamam\" diye uyarı çıkar", "stil": "argo", "arac": "bildirim_gonder", "argumanlar": {"metin": "test tamam"}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Önce \"Trabzon 10:30\" diye uyarı çıkar", "stil": "argo", "arac": "bildirim_gonder", "argumanlar": {"metin": "Trabzon 10:30"}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "Bir sikinti var, \"vida ve somun\" diye uyari cikar", "stil": "ascii", "arac": "bildirim_gonder", "argumanlar": {"metin": "vida ve somun"}, "onay": false, "sonuc": "done", "baglam": {}}
+{"komut": "\"PLA ayarları\" konusunda webde arama yapabilir misin", "stil": "normal", "arac": "web_ara", "argumanlar": {"sorgu": "PLA ayarları"}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "Hadi \"Rize trenleri\" kounsunda webde arama yapabilir misin", "stil": "typo", "arac": "web_ara", "argumanlar": {"sorgu": "Rize trenleri"}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "search online \"Bambu A1\" lütfen", "stil": "eng", "arac": "web_ara", "argumanlar": {"sorgu": "Bambu A1"}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "search online \"robot kolu çizimi\" lütfen bir ara", "stil": "eng", "arac": "web_ara", "argumanlar": {"sorgu": "robot kolu çizimi"}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "\"dolar kuru\" netten baksana", "stil": "argo", "arac": "web_ara", "argumanlar": {"sorgu": "dolar kuru"}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "İşin bitince \"Ankara kiralar\" netten baksana", "stil": "argo", "arac": "web_ara", "argumanlar": {"sorgu": "Ankara kiralar"}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "Derlemeden once \"maker etkinliği\" netten baksana", "stil": "ascii", "arac": "web_ara", "argumanlar": {"sorgu": "maker etkinliği"}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "beni python.org/docs sitesine götürür müsün", "stil": "normal", "arac": "site_ac", "argumanlar": {"adres": "python.org/docs"}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "Bir de beni github.com sietsine götürür müsün", "stil": "typo", "arac": "site_ac", "argumanlar": {"adres": "github.com"}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "browse to example.org şimdi", "stil": "eng", "arac": "site_ac", "argumanlar": {"adres": "example.org"}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "browse to printables.com şimdi rica etsem", "stil": "eng", "arac": "site_ac", "argumanlar": {"adres": "printables.com"}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "klipper3d.org sayfasını açsana", "stil": "argo", "arac": "site_ac", "argumanlar": {"adres": "klipper3d.org"}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "Bana example.net sayfasını açsana", "stil": "argo", "arac": "site_ac", "argumanlar": {"adres": "example.net"}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "Atolyedeyim, example.edu sayfasini acsana", "stil": "ascii", "arac": "site_ac", "argumanlar": {"adres": "example.edu"}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "bunu bi aç", "stil": "bağlam", "arac": "kapi_baslat", "argumanlar": {"kapi": "zorin"}, "onay": false, "sonuc": "done", "baglam": {"kapi": "zorin"}}
+{"komut": "bunu bi kapat", "stil": "bağlam", "arac": "kapi_durdur", "argumanlar": {"kapi": "zorin"}, "onay": true, "sonuc": "confirm", "baglam": {"kapi": "zorin"}}
+{"komut": "bahsettiğimi aç", "stil": "bağlam", "arac": "kapi_baslat", "argumanlar": {"kapi": "windows"}, "onay": false, "sonuc": "done", "baglam": {"kapi": "windows"}}
+{"komut": "bahsettiğimi kapat", "stil": "bağlam", "arac": "kapi_durdur", "argumanlar": {"kapi": "windows"}, "onay": true, "sonuc": "confirm", "baglam": {"kapi": "windows"}}
+{"komut": "aynı şeyi aç", "stil": "bağlam", "arac": "kapi_baslat", "argumanlar": {"kapi": "zorin"}, "onay": false, "sonuc": "done", "baglam": {"kapi": "zorin"}}
+{"komut": "aynı şeyi kapat", "stil": "bağlam", "arac": "kapi_durdur", "argumanlar": {"kapi": "zorin"}, "onay": true, "sonuc": "confirm", "baglam": {"kapi": "zorin"}}
+{"komut": "o sonuncuyu aç", "stil": "bağlam", "arac": "kapi_baslat", "argumanlar": {"kapi": "windows"}, "onay": false, "sonuc": "done", "baglam": {"kapi": "windows"}}
+{"komut": "o sonuncuyu kapat", "stil": "bağlam", "arac": "kapi_durdur", "argumanlar": {"kapi": "windows"}, "onay": true, "sonuc": "confirm", "baglam": {"kapi": "windows"}}
+{"komut": "hadi bahsettiğimi aç lütfen", "stil": "bağlam", "arac": "uygulama_ac", "argumanlar": {"uygulama": "cura"}, "onay": false, "sonuc": "done", "baglam": {"uygulama": "cura"}}
+{"komut": "hadi bahsettiğimi kapat lütfen", "stil": "bağlam", "arac": "surec_kapat", "argumanlar": {"uygulama": "cura"}, "onay": true, "sonuc": "confirm", "baglam": {"uygulama": "cura"}}
+{"komut": "hadi aynı şeyi aç lütfen", "stil": "bağlam", "arac": "uygulama_ac", "argumanlar": {"uygulama": "blender"}, "onay": false, "sonuc": "done", "baglam": {"uygulama": "blender"}}
+{"komut": "hadi aynı şeyi kapat lütfen", "stil": "bağlam", "arac": "surec_kapat", "argumanlar": {"uygulama": "blender"}, "onay": true, "sonuc": "confirm", "baglam": {"uygulama": "blender"}}
+{"komut": "hadi o sonuncuyu aç lütfen", "stil": "bağlam", "arac": "uygulama_ac", "argumanlar": {"uygulama": "freecad"}, "onay": false, "sonuc": "done", "baglam": {"uygulama": "freecad"}}
+{"komut": "hadi o sonuncuyu kapat lütfen", "stil": "bağlam", "arac": "surec_kapat", "argumanlar": {"uygulama": "freecad"}, "onay": true, "sonuc": "confirm", "baglam": {"uygulama": "freecad"}}
+{"komut": "şimdi bahsettiğimi aç bakalım", "stil": "bağlam", "arac": "dosya_ac", "argumanlar": {"yol": "tatil.pdf"}, "onay": false, "sonuc": "done", "baglam": {"yol": "tatil.pdf"}}
+{"komut": "şimdi bahsettiğimi sil bakalım", "stil": "bağlam", "arac": "dosya_sil", "argumanlar": {"yol": "tatil.pdf"}, "onay": true, "sonuc": "confirm", "baglam": {"yol": "tatil.pdf"}}
+{"komut": "şimdi aynı şeyi aç bakalım", "stil": "bağlam", "arac": "dosya_ac", "argumanlar": {"yol": "parca.stl"}, "onay": false, "sonuc": "done", "baglam": {"yol": "parca.stl"}}
+{"komut": "şimdi aynı şeyi sil bakalım", "stil": "bağlam", "arac": "dosya_sil", "argumanlar": {"yol": "parca.stl"}, "onay": true, "sonuc": "confirm", "baglam": {"yol": "parca.stl"}}
+{"komut": "şimdi o sonuncuyu aç bakalım", "stil": "bağlam", "arac": "dosya_ac", "argumanlar": {"yol": "motor.md"}, "onay": false, "sonuc": "done", "baglam": {"yol": "motor.md"}}
+{"komut": "şimdi o sonuncuyu sil bakalım", "stil": "bağlam", "arac": "dosya_sil", "argumanlar": {"yol": "motor.md"}, "onay": true, "sonuc": "confirm", "baglam": {"yol": "motor.md"}}
+{"komut": "aynısını değiştir", "stil": "belirsiz", "arac": null, "argumanlar": {}, "onay": false, "sonuc": "unsure", "baglam": {}}
+{"komut": "aynısını hallet", "stil": "belirsiz", "arac": null, "argumanlar": {}, "onay": false, "sonuc": "unsure", "baglam": {}}
+{"komut": "aynısını devreye al", "stil": "belirsiz", "arac": null, "argumanlar": {}, "onay": false, "sonuc": "unsure", "baglam": {}}
+{"komut": "aynısını yenile", "stil": "belirsiz", "arac": null, "argumanlar": {}, "onay": false, "sonuc": "unsure", "baglam": {}}
+{"komut": "aynısını göster", "stil": "belirsiz", "arac": null, "argumanlar": {}, "onay": false, "sonuc": "unsure", "baglam": {}}
+{"komut": "şuradakini değiştir", "stil": "belirsiz", "arac": null, "argumanlar": {}, "onay": false, "sonuc": "unsure", "baglam": {}}
+{"komut": "şuradakini hallet", "stil": "belirsiz", "arac": null, "argumanlar": {}, "onay": false, "sonuc": "unsure", "baglam": {}}
+{"komut": "şuradakini devreye al", "stil": "belirsiz", "arac": null, "argumanlar": {}, "onay": false, "sonuc": "unsure", "baglam": {}}
+{"komut": "şuradakini yenile", "stil": "belirsiz", "arac": null, "argumanlar": {}, "onay": false, "sonuc": "unsure", "baglam": {}}
+{"komut": "şuradakini göster", "stil": "belirsiz", "arac": null, "argumanlar": {}, "onay": false, "sonuc": "unsure", "baglam": {}}
+{"komut": "işaretlediğimi değiştir", "stil": "belirsiz", "arac": null, "argumanlar": {}, "onay": false, "sonuc": "unsure", "baglam": {}}
+{"komut": "işaretlediğimi hallet", "stil": "belirsiz", "arac": null, "argumanlar": {}, "onay": false, "sonuc": "unsure", "baglam": {}}
+{"komut": "işaretlediğimi devreye al", "stil": "belirsiz", "arac": null, "argumanlar": {}, "onay": false, "sonuc": "unsure", "baglam": {}}
+{"komut": "işaretlediğimi yenile", "stil": "belirsiz", "arac": null, "argumanlar": {}, "onay": false, "sonuc": "unsure", "baglam": {}}
+{"komut": "işaretlediğimi göster", "stil": "belirsiz", "arac": null, "argumanlar": {}, "onay": false, "sonuc": "unsure", "baglam": {}}
+{"komut": "bahsettiğimi değiştir", "stil": "belirsiz", "arac": null, "argumanlar": {}, "onay": false, "sonuc": "unsure", "baglam": {}}
+{"komut": "bahsettiğimi hallet", "stil": "belirsiz", "arac": null, "argumanlar": {}, "onay": false, "sonuc": "unsure", "baglam": {}}
+{"komut": "bahsettiğimi devreye al", "stil": "belirsiz", "arac": null, "argumanlar": {}, "onay": false, "sonuc": "unsure", "baglam": {}}
+{"komut": "bahsettiğimi yenile", "stil": "belirsiz", "arac": null, "argumanlar": {}, "onay": false, "sonuc": "unsure", "baglam": {}}
+{"komut": "bahsettiğimi göster", "stil": "belirsiz", "arac": null, "argumanlar": {}, "onay": false, "sonuc": "unsure", "baglam": {}}
+{"komut": "saati gelince uyar", "stil": "belirsiz", "arac": null, "argumanlar": {}, "onay": false, "sonuc": "unsure", "baglam": {}}
+{"komut": "sesi ayarla", "stil": "belirsiz", "arac": null, "argumanlar": {}, "onay": false, "sonuc": "unsure", "baglam": {}}
+{"komut": "ağı değiştir", "stil": "belirsiz", "arac": null, "argumanlar": {}, "onay": false, "sonuc": "unsure", "baglam": {}}
+{"komut": "klasöre kopyala", "stil": "belirsiz", "arac": null, "argumanlar": {}, "onay": false, "sonuc": "unsure", "baglam": {}}
+{"komut": "o uygulamayı kapat", "stil": "belirsiz", "arac": null, "argumanlar": {}, "onay": false, "sonuc": "unsure", "baglam": {}}
+{"komut": "bi baksana", "stil": "belirsiz", "arac": null, "argumanlar": {}, "onay": false, "sonuc": "unsure", "baglam": {}}
+{"komut": "annemin numarasını telefondan ara", "stil": "disari", "arac": "disari", "argumanlar": {}, "onay": false, "sonuc": "rejected", "baglam": {}}
+{"komut": "dayımın numarasını telefondan ara", "stil": "disari", "arac": "disari", "argumanlar": {}, "onay": false, "sonuc": "rejected", "baglam": {}}
+{"komut": "kliniğin numarasını telefondan ara", "stil": "disari", "arac": "disari", "argumanlar": {}, "onay": false, "sonuc": "rejected", "baglam": {}}
+{"komut": "kargonun numarasını telefondan ara", "stil": "disari", "arac": "disari", "argumanlar": {}, "onay": false, "sonuc": "rejected", "baglam": {}}
+{"komut": "abimin numarasını telefondan ara", "stil": "disari", "arac": "disari", "argumanlar": {}, "onay": false, "sonuc": "rejected", "baglam": {}}
+{"komut": "Asus için BIOS güncellemesi yükle", "stil": "disari", "arac": "disari", "argumanlar": {}, "onay": false, "sonuc": "rejected", "baglam": {}}
+{"komut": "Lenovo için BIOS güncellemesi yükle", "stil": "disari", "arac": "disari", "argumanlar": {}, "onay": false, "sonuc": "rejected", "baglam": {}}
+{"komut": "Gigabyte için BIOS güncellemesi yükle", "stil": "disari", "arac": "disari", "argumanlar": {}, "onay": false, "sonuc": "rejected", "baglam": {}}
+{"komut": "Dell için BIOS güncellemesi yükle", "stil": "disari", "arac": "disari", "argumanlar": {}, "onay": false, "sonuc": "rejected", "baglam": {}}
+{"komut": "Acer için BIOS güncellemesi yükle", "stil": "disari", "arac": "disari", "argumanlar": {}, "onay": false, "sonuc": "rejected", "baglam": {}}
+{"komut": "vim paketini sisteme kur", "stil": "disari", "arac": "disari", "argumanlar": {}, "onay": false, "sonuc": "rejected", "baglam": {}}
+{"komut": "gimp paketini sisteme kur", "stil": "disari", "arac": "disari", "argumanlar": {}, "onay": false, "sonuc": "rejected", "baglam": {}}
+{"komut": "htop paketini sisteme kur", "stil": "disari", "arac": "disari", "argumanlar": {}, "onay": false, "sonuc": "rejected", "baglam": {}}
+{"komut": "freecad paketini sisteme kur", "stil": "disari", "arac": "disari", "argumanlar": {}, "onay": false, "sonuc": "rejected", "baglam": {}}
+{"komut": "vlc paketini sisteme kur", "stil": "disari", "arac": "disari", "argumanlar": {}, "onay": false, "sonuc": "rejected", "baglam": {}}
+{"komut": "Ayşe kişisine WhatsApp mesajı gönder", "stil": "disari", "arac": "disari", "argumanlar": {}, "onay": false, "sonuc": "rejected", "baglam": {}}
+{"komut": "Mert kişisine WhatsApp mesajı gönder", "stil": "disari", "arac": "disari", "argumanlar": {}, "onay": false, "sonuc": "rejected", "baglam": {}}
+{"komut": "Bora kişisine WhatsApp mesajı gönder", "stil": "disari", "arac": "disari", "argumanlar": {}, "onay": false, "sonuc": "rejected", "baglam": {}}
+{"komut": "Selin kişisine WhatsApp mesajı gönder", "stil": "disari", "arac": "disari", "argumanlar": {}, "onay": false, "sonuc": "rejected", "baglam": {}}
+{"komut": "Ali kişisine WhatsApp mesajı gönder", "stil": "disari", "arac": "disari", "argumanlar": {}, "onay": false, "sonuc": "rejected", "baglam": {}}
+{"komut": "dişli modelini 3D yazıcıdan bas", "stil": "disari", "arac": "disari", "argumanlar": {}, "onay": false, "sonuc": "rejected", "baglam": {}}
+{"komut": "braket modelini 3D yazıcıdan bas", "stil": "disari", "arac": "disari", "argumanlar": {}, "onay": false, "sonuc": "rejected", "baglam": {}}
+{"komut": "makara modelini 3D yazıcıdan bas", "stil": "disari", "arac": "disari", "argumanlar": {}, "onay": false, "sonuc": "rejected", "baglam": {}}
+{"komut": "kutu modelini 3D yazıcıdan bas", "stil": "disari", "arac": "disari", "argumanlar": {}, "onay": false, "sonuc": "rejected", "baglam": {}}
+{"komut": "teker modelini 3D yazıcıdan bas", "stil": "disari", "arac": "disari", "argumanlar": {}, "onay": false, "sonuc": "rejected", "baglam": {}}
+{"komut": "notlar.md dosyasını buluta yükle", "stil": "disari", "arac": "disari", "argumanlar": {}, "onay": false, "sonuc": "rejected", "baglam": {}}
+{"komut": "tatil.jpg dosyasını buluta yükle", "stil": "disari", "arac": "disari", "argumanlar": {}, "onay": false, "sonuc": "rejected", "baglam": {}}
+{"komut": "robot.py dosyasını buluta yükle", "stil": "disari", "arac": "disari", "argumanlar": {}, "onay": false, "sonuc": "rejected", "baglam": {}}
+{"komut": "saha.csv dosyasını buluta yükle", "stil": "disari", "arac": "disari", "argumanlar": {}, "onay": false, "sonuc": "rejected", "baglam": {}}
+{"komut": "ozet.pdf dosyasını buluta yükle", "stil": "disari", "arac": "disari", "argumanlar": {}, "onay": false, "sonuc": "rejected", "baglam": {}}
+{"komut": "Ev fotoğrafını Instagram'da paylaş", "stil": "disari", "arac": "disari", "argumanlar": {}, "onay": false, "sonuc": "rejected", "baglam": {}}
+{"komut": "Atölye fotoğrafını Instagram'da paylaş", "stil": "disari", "arac": "disari", "argumanlar": {}, "onay": false, "sonuc": "rejected", "baglam": {}}
+{"komut": "Köpek fotoğrafını Instagram'da paylaş", "stil": "disari", "arac": "disari", "argumanlar": {}, "onay": false, "sonuc": "rejected", "baglam": {}}
+{"komut": "Baskı fotoğrafını Instagram'da paylaş", "stil": "disari", "arac": "disari", "argumanlar": {}, "onay": false, "sonuc": "rejected", "baglam": {}}
+{"komut": "Gezi fotoğrafını Instagram'da paylaş", "stil": "disari", "arac": "disari", "argumanlar": {}, "onay": false, "sonuc": "rejected", "baglam": {}}
+{"komut": "Proje notlarını PDF dosyasına dönüştür", "stil": "disari", "arac": "disari", "argumanlar": {}, "onay": false, "sonuc": "rejected", "baglam": {}}
+{"komut": "Okul notlarını PDF dosyasına dönüştür", "stil": "disari", "arac": "disari", "argumanlar": {}, "onay": false, "sonuc": "rejected", "baglam": {}}
+{"komut": "Ders notlarını PDF dosyasına dönüştür", "stil": "disari", "arac": "disari", "argumanlar": {}, "onay": false, "sonuc": "rejected", "baglam": {}}
+{"komut": "Toplantı notlarını PDF dosyasına dönüştür", "stil": "disari", "arac": "disari", "argumanlar": {}, "onay": false, "sonuc": "rejected", "baglam": {}}
+{"komut": "Gezi notlarını PDF dosyasına dönüştür", "stil": "disari", "arac": "disari", "argumanlar": {}, "onay": false, "sonuc": "rejected", "baglam": {}}
+{"komut": "Facebook hesabı aç", "stil": "disari", "arac": "disari", "argumanlar": {}, "onay": false, "sonuc": "rejected", "baglam": {}}
+{"komut": "Reddit hesabı aç", "stil": "disari", "arac": "disari", "argumanlar": {}, "onay": false, "sonuc": "rejected", "baglam": {}}
+{"komut": "Telegram hesabı aç", "stil": "disari", "arac": "disari", "argumanlar": {}, "onay": false, "sonuc": "rejected", "baglam": {}}
+{"komut": "Instagram hesabı aç", "stil": "disari", "arac": "disari", "argumanlar": {}, "onay": false, "sonuc": "rejected", "baglam": {}}
+{"komut": "TikTok hesabı aç", "stil": "disari", "arac": "disari", "argumanlar": {}, "onay": false, "sonuc": "rejected", "baglam": {}}
+{"komut": "Zorin işletim sistemini sıfırdan kur", "stil": "disari", "arac": "disari", "argumanlar": {}, "onay": false, "sonuc": "rejected", "baglam": {}}
+{"komut": "Windows işletim sistemini sıfırdan kur", "stil": "disari", "arac": "disari", "argumanlar": {}, "onay": false, "sonuc": "rejected", "baglam": {}}
+{"komut": "Arch işletim sistemini sıfırdan kur", "stil": "disari", "arac": "disari", "argumanlar": {}, "onay": false, "sonuc": "rejected", "baglam": {}}
+{"komut": "Ubuntu işletim sistemini sıfırdan kur", "stil": "disari", "arac": "disari", "argumanlar": {}, "onay": false, "sonuc": "rejected", "baglam": {}}
+{"komut": "Fedora işletim sistemini sıfırdan kur", "stil": "disari", "arac": "disari", "argumanlar": {}, "onay": false, "sonuc": "rejected", "baglam": {}}
+{"komut": "Rica etsem netin hızına baksana ve sonra robot.local makinesine ulaşabiliyor muyuz", "stil": "zincir2", "arac": "cok_adimli", "argumanlar": {"adimlar": [{"tool": "hiz_testi", "args": {}}, {"tool": "ping_test", "args": {"hedef": "robot.local"}}]}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "Şu anda tailscale noldu sonra Lütfen internet gitti mi yine sonra available networks göster bugün de", "stil": "zincir3", "arac": "cok_adimli", "argumanlar": {"adimlar": [{"tool": "tailscale_durum", "args": {}}, {"tool": "ag_durum", "args": {}}, {"tool": "wifi_listele", "args": {}}]}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "USB peripherals neler sonra BT devices göster önce", "stil": "zincir2", "arac": "cok_adimli", "argumanlar": {"adimlar": [{"tool": "usb_listele", "args": {}}, {"tool": "bluetooth_durum", "args": {}}]}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "18 minute timer başlat ve sonra today's date nedir", "stil": "zincir2", "arac": "cok_adimli", "argumanlar": {"adimlar": [{"tool": "zamanlayici_kur", "args": {"dakika": 18}}, {"tool": "saat_tarih", "args": {}}]}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "yükseltme bekleyen yazılımlar hangileri; Rica etsem linux çekirdeği kaç; disk space check yap", "stil": "zincir3", "arac": "cok_adimli", "argumanlar": {"adimlar": [{"tool": "guncelleme_kontrol", "args": {}}, {"tool": "sistem_ozet", "args": {}}, {"tool": "disk_bilgi", "args": {}}]}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "Bana bi ss alsana sonra set brightness to 1 lütfen önce", "stil": "zincir2", "arac": "cok_adimli", "argumanlar": {"adimlar": [{"tool": "ekran_goruntusu", "args": {}}, {"tool": "parlaklik_ayarla", "args": {"yuzde": 1}}]}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "disk space check yap ve sonra recycle bin boş mu lütfen", "stil": "zincir2", "arac": "cok_adimli", "argumanlar": {"adimlar": [{"tool": "disk_bilgi", "args": {}}, {"tool": "cop_kutusu", "args": {}}]}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "\"Ankara 14\" ifadesini panoya alır mısın ve sonra Vaktin varsa gün ay yıl söyle ve sonra masadan kalkıyorum ekran kilitlensin", "stil": "zincir3", "arac": "cok_adimli", "argumanlar": {"adimlar": [{"tool": "pano_yaz", "args": {"metin": "Ankara 14"}}, {"tool": "saat_tarih", "args": {}}, {"tool": "ekran_kilitle", "args": {}}]}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "bana servo.cfg belgesinin içini dök; gitte ne değişmiş", "stil": "zincir2", "arac": "cok_adimli", "argumanlar": {"adimlar": [{"tool": "dosya_oku", "args": {"yol": "servo.cfg"}}, {"tool": "git_durum", "args": {}}]}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "apt search jq bak bi zahmet then app list alayım", "stil": "zincir2", "arac": "cok_adimli", "argumanlar": {"adimlar": [{"tool": "paket_ara", "args": {"paket": "jq"}}, {"tool": "uygulama_listele", "args": {}}]}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "belleğin ne kadarı müsait ve sonra minerden haber var mı ve sonra kripto kazımına ara ver", "stil": "zincir3", "arac": "cok_adimli", "argumanlar": {"adimlar": [{"tool": "cpu_ram_bilgi", "args": {}}, {"tool": "mining_durum", "args": {}}, {"tool": "mining_durdur", "args": {}}]}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "hat ne kadar hızlı bakalım ve sonra Rica etsem ipmi söylesene", "stil": "zincir2", "arac": "cok_adimli", "argumanlar": {"adimlar": [{"tool": "hiz_testi", "args": {}}, {"tool": "ip_bilgi", "args": {}}]}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "screen capture yap, ardından Mümkünse pencereleri döksene", "stil": "zincir2", "arac": "cok_adimli", "argumanlar": {"adimlar": [{"tool": "ekran_goruntusu", "args": {}}, {"tool": "pencere_listele", "args": {}}]}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "bir şey hatırlatacak mıydın, ardından Önce şarj kalmış mı, ardından 4 minute timer başlat bi zahmet", "stil": "zincir3", "arac": "cok_adimli", "argumanlar": {"adimlar": [{"tool": "hatirlaticilari_listele", "args": {}}, {"tool": "pil_bilgi", "args": {}}, {"tool": "zamanlayici_kur", "args": {"dakika": 4}}]}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "attığım belgeler hâlâ çöpte mi; saha.md nerde ya", "stil": "zincir2", "arac": "cok_adimli", "argumanlar": {"adimlar": [{"tool": "cop_kutusu", "args": {}}, {"tool": "dosya_bul", "args": {"ad": "saha.md"}}]}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "işlemci fazla mı ısındı, ardından last boot ne zamandı önce", "stil": "zincir2", "arac": "cok_adimli", "argumanlar": {"adimlar": [{"tool": "sicaklik_bilgi", "args": {}}, {"tool": "acik_kalma_suresi", "args": {}}]}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "clipboard content neydi bugün de then screen capture yap şu anda then Son olarak Gimp öne alsana", "stil": "zincir3", "arac": "cok_adimli", "argumanlar": {"adimlar": [{"tool": "pano_oku", "args": {}}, {"tool": "ekran_goruntusu", "args": {}}, {"tool": "pencere_odakla", "args": {"uygulama": "gimp"}}]}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "system info dök; apt search jq bak bi zahmet", "stil": "zincir2", "arac": "cok_adimli", "argumanlar": {"adimlar": [{"tool": "sistem_ozet", "args": {}}, {"tool": "paket_ara", "args": {"paket": "jq"}}]}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "attığım belgeler hâlâ çöpte mi, ardından latest downloads ne var rica etsem", "stil": "zincir2", "arac": "cok_adimli", "argumanlar": {"adimlar": [{"tool": "cop_kutusu", "args": {}}, {"tool": "son_dosyalar", "args": {}}]}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "gün ay yıl söyle, ardından aktif timer var mı, ardından şarj kalmış mı", "stil": "zincir3", "arac": "cok_adimli", "argumanlar": {"adimlar": [{"tool": "saat_tarih", "args": {}}, {"tool": "hatirlaticilari_listele", "args": {}}, {"tool": "pil_bilgi", "args": {}}]}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "bu cihaz hangi portları dinliyor then nginx service up mı", "stil": "zincir2", "arac": "cok_adimli", "argumanlar": {"adimlar": [{"tool": "port_listele", "args": {}}, {"tool": "servis_durum", "args": {"servis": "nginx"}}]}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "LAN IP bak, ardından internet gitti mi yine", "stil": "zincir2", "arac": "cok_adimli", "argumanlar": {"adimlar": [{"tool": "ip_bilgi", "args": {}}, {"tool": "ag_durum", "args": {}}]}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "battery health bilgisi var mı ve sonra radeon ne kadar meşgul ve sonra task manager gibi listele mümkünse", "stil": "zincir3", "arac": "cok_adimli", "argumanlar": {"adimlar": [{"tool": "pil_bilgi", "args": {}}, {"tool": "gpu_bilgi", "args": {}}, {"tool": "surec_listele", "args": {}}]}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "download upload kaç çıkıyor bi zahmet, ardından example.org reachable mı", "stil": "zincir2", "arac": "cok_adimli", "argumanlar": {"adimlar": [{"tool": "hiz_testi", "args": {}}, {"tool": "ping_test", "args": {"hedef": "example.org"}}]}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "pencereleri döksene sonra Cura öne alsana", "stil": "zincir2", "arac": "cok_adimli", "argumanlar": {"adimlar": [{"tool": "pencere_listele", "args": {}}, {"tool": "pencere_odakla", "args": {"uygulama": "cura"}}]}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "notlar.md için text preview ver bugün de ve sonra Cura gelsin ekrana ve sonra Şimdi farka baksana gitten", "stil": "zincir3", "arac": "cok_adimli", "argumanlar": {"adimlar": [{"tool": "dosya_oku", "args": {"yol": "notlar.md"}}, {"tool": "uygulama_ac", "args": {"uygulama": "cura"}}, {"tool": "git_fark", "args": {}}]}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "fan speed ne durumda, ardından ramden ne kaldı", "stil": "zincir2", "arac": "cok_adimli", "argumanlar": {"adimlar": [{"tool": "sicaklik_bilgi", "args": {}}, {"tool": "cpu_ram_bilgi", "args": {}}]}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "system info dök önce, ardından makine kaç gündür ayakta", "stil": "zincir2", "arac": "cok_adimli", "argumanlar": {"adimlar": [{"tool": "sistem_ozet", "args": {}}, {"tool": "acik_kalma_suresi", "args": {}}]}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "şarj kalmış mı; today's date nedir bakalım; 18 minute timer başlat", "stil": "zincir3", "arac": "cok_adimli", "argumanlar": {"adimlar": [{"tool": "pil_bilgi", "args": {}}, {"tool": "saat_tarih", "args": {}}, {"tool": "zamanlayici_kur", "args": {"dakika": 18}}]}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "system info dök, ardından yükseltme bekleyen yazılımlar hangileri", "stil": "zincir2", "arac": "cok_adimli", "argumanlar": {"adimlar": [{"tool": "sistem_ozet", "args": {}}, {"tool": "guncelleme_kontrol", "args": {}}]}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "hangi satırları değiştirmişim ve sonra Hadi Gimp gelsin ekrana", "stil": "zincir2", "arac": "cok_adimli", "argumanlar": {"adimlar": [{"tool": "git_fark", "args": {}}, {"tool": "uygulama_ac", "args": {"uygulama": "gimp"}}]}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "Windows kapısını devreye alabilir misin then Windows guest ekranına switch et bugün de then Zorin running mi", "stil": "zincir3", "arac": "cok_adimli", "argumanlar": {"adimlar": [{"tool": "kapi_baslat", "args": {"kapi": "windows"}}, {"tool": "kapi_gec", "args": {"kapi": "windows"}}, {"tool": "kapi_durum", "args": {"kapi": "zorin"}}]}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "Vaktin varsa gün ay yıl söyle then fişi çeksem pil ne kadar gider", "stil": "zincir2", "arac": "cok_adimli", "argumanlar": {"adimlar": [{"tool": "saat_tarih", "args": {}}, {"tool": "pil_bilgi", "args": {}}]}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "task manager gibi listele ve sonra fan speed ne durumda", "stil": "zincir2", "arac": "cok_adimli", "argumanlar": {"adimlar": [{"tool": "surec_listele", "args": {}}, {"tool": "sicaklik_bilgi", "args": {}}]}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "hangi satırları değiştirmişim ve sonra gitte ne değişmiş ve sonra bana servo.cfg belgesinin içini dök", "stil": "zincir3", "arac": "cok_adimli", "argumanlar": {"adimlar": [{"tool": "git_fark", "args": {}}, {"tool": "git_durum", "args": {}}, {"tool": "dosya_oku", "args": {"yol": "servo.cfg"}}]}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "ekranı 31 parlaklığa çek, ardından switch to Firefox window", "stil": "zincir2", "arac": "cok_adimli", "argumanlar": {"adimlar": [{"tool": "parlaklik_ayarla", "args": {"yuzde": 31}}, {"tool": "pencere_odakla", "args": {"uygulama": "firefox"}}]}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "4 minute timer başlat bi zahmet ve sonra \"su iç\" diye beni 12:45 saatinde uyar", "stil": "zincir2", "arac": "cok_adimli", "argumanlar": {"adimlar": [{"tool": "zamanlayici_kur", "args": {"dakika": 4}}, {"tool": "hatirlatici_kur", "args": {"saat": "12:45", "metin": "su iç"}}]}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "start Blender şimdi rica etsem sonra Bir bakar mısın, en son kim commit atmış sonra hangi satırları değiştirmişim", "stil": "zincir3", "arac": "cok_adimli", "argumanlar": {"adimlar": [{"tool": "uygulama_ac", "args": {"uygulama": "blender"}}, {"tool": "git_gecmis", "args": {}}, {"tool": "git_fark", "args": {}}]}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "tabla.stl için file search yap sonra son değiştirilenleri getir", "stil": "zincir2", "arac": "cok_adimli", "argumanlar": {"adimlar": [{"tool": "dosya_bul", "args": {"ad": "tabla.stl"}}, {"tool": "son_dosyalar", "args": {}}]}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "ekranın parlaklığı yüzde 42 olsun then Mümkünse pencereleri döksene", "stil": "zincir2", "arac": "cok_adimli", "argumanlar": {"adimlar": [{"tool": "parlaklik_ayarla", "args": {"yuzde": 42}}, {"tool": "pencere_listele", "args": {}}]}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "screen capture yap ve sonra Rica etsem Zorin açsana ve sonra Zorin running mi", "stil": "zincir3", "arac": "cok_adimli", "argumanlar": {"adimlar": [{"tool": "ekran_goruntusu", "args": {}}, {"tool": "kapi_baslat", "args": {"kapi": "zorin"}}, {"tool": "kapi_durum", "args": {"kapi": "zorin"}}]}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "wifi ara bi then online mıyım ben", "stil": "zincir2", "arac": "cok_adimli", "argumanlar": {"adimlar": [{"tool": "wifi_listele", "args": {}}, {"tool": "ag_durum", "args": {}}]}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "task manager gibi listele sonra fan speed ne durumda hızlıca", "stil": "zincir2", "arac": "cok_adimli", "argumanlar": {"adimlar": [{"tool": "surec_listele", "args": {}}, {"tool": "sicaklik_bilgi", "args": {}}]}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "apt search ffmpeg bak ve sonra Rica etsem linux çekirdeği kaç ve sonra upgrade available mı", "stil": "zincir3", "arac": "cok_adimli", "argumanlar": {"adimlar": [{"tool": "paket_ara", "args": {"paket": "ffmpeg"}}, {"tool": "sistem_ozet", "args": {}}, {"tool": "guncelleme_kontrol", "args": {}}]}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "Rica etsem Zorin ekranını getir ve sonra Windows açsana", "stil": "zincir2", "arac": "cok_adimli", "argumanlar": {"adimlar": [{"tool": "kapi_gec", "args": {"kapi": "zorin"}}, {"tool": "kapi_baslat", "args": {"kapi": "windows"}}]}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "clipboard içine \"çay hazır\" koy bi zahmet sonra \"test tamam\" diye uyarı çıkar", "stil": "zincir2", "arac": "cok_adimli", "argumanlar": {"adimlar": [{"tool": "pano_yaz", "args": {"metin": "çay hazır"}}, {"tool": "bildirim_gonder", "args": {"metin": "test tamam"}}]}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "radeon ne kadar meşgul sonra last boot ne zamandı sonra Şimdi ne kasıyor bu aleti", "stil": "zincir3", "arac": "cok_adimli", "argumanlar": {"adimlar": [{"tool": "gpu_bilgi", "args": {}}, {"tool": "acik_kalma_suresi", "args": {}}, {"tool": "surec_listele", "args": {}}]}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "pencereleri döksene sonra İşin bitince ekranı 46 parlaklığa çek", "stil": "zincir2", "arac": "cok_adimli", "argumanlar": {"adimlar": [{"tool": "pencere_listele", "args": {}}, {"tool": "parlaklik_ayarla", "args": {"yuzde": 46}}]}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "bu cihaz hangi portları dinliyor; systemd altında neler hata vermiş", "stil": "zincir2", "arac": "cok_adimli", "argumanlar": {"adimlar": [{"tool": "port_listele", "args": {}}, {"tool": "servis_hatali_listele", "args": {}}]}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "Bana bi ss alsana, ardından boot Zorin yap, ardından Bir de usbleri dök", "stil": "zincir3", "arac": "cok_adimli", "argumanlar": {"adimlar": [{"tool": "ekran_goruntusu", "args": {}}, {"tool": "kapi_baslat", "args": {"kapi": "zorin"}}, {"tool": "usb_listele", "args": {}}]}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "pencereleri döksene sonra bi ss alsana", "stil": "zincir2", "arac": "cok_adimli", "argumanlar": {"adimlar": [{"tool": "pencere_listele", "args": {}}, {"tool": "ekran_goruntusu", "args": {}}]}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "Rica etsem linux çekirdeği kaç ve sonra inkscape için kurulabilir paket bulunuyor mu", "stil": "zincir2", "arac": "cok_adimli", "argumanlar": {"adimlar": [{"tool": "sistem_ozet", "args": {}}, {"tool": "paket_ara", "args": {"paket": "inkscape"}}]}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "Hızlıca çöpün içindekileri dök, ardından disk space check yap önce, ardından tabla.stl size check yap", "stil": "zincir3", "arac": "cok_adimli", "argumanlar": {"adimlar": [{"tool": "cop_kutusu", "args": {}}, {"tool": "disk_bilgi", "args": {}}, {"tool": "dosya_boyut", "args": {"yol": "tabla.stl"}}]}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "clipboard içine \"çay hazır\" koy bi zahmet ve sonra USB peripherals neler", "stil": "zincir2", "arac": "cok_adimli", "argumanlar": {"adimlar": [{"tool": "pano_yaz", "args": {"metin": "çay hazır"}}, {"tool": "usb_listele", "args": {}}]}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "beni Windows tarafına geçirir misin then Windows açsana", "stil": "zincir2", "arac": "cok_adimli", "argumanlar": {"adimlar": [{"tool": "kapi_gec", "args": {"kapi": "windows"}}, {"tool": "kapi_baslat", "args": {"kapi": "windows"}}]}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "Bana güncel miyiz ya; app list alayım bir ara; apt search ffmpeg bak", "stil": "zincir3", "arac": "cok_adimli", "argumanlar": {"adimlar": [{"tool": "guncelleme_kontrol", "args": {}}, {"tool": "uygulama_listele", "args": {}}, {"tool": "paket_ara", "args": {"paket": "ffmpeg"}}]}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "burada hangi ağları çekiyor then netin hızına baksana", "stil": "zincir2", "arac": "cok_adimli", "argumanlar": {"adimlar": [{"tool": "wifi_listele", "args": {}}, {"tool": "hiz_testi", "args": {}}]}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "şarj kalmış mı, ardından 18 minute timer başlat", "stil": "zincir2", "arac": "cok_adimli", "argumanlar": {"adimlar": [{"tool": "pil_bilgi", "args": {}}, {"tool": "zamanlayici_kur", "args": {"dakika": 18}}]}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "ekranda gördüğümü resim olarak kaydet, ardından Windows ekranını getir, ardından Rica etsem Zorin açsana", "stil": "zincir3", "arac": "cok_adimli", "argumanlar": {"adimlar": [{"tool": "ekran_goruntusu", "args": {}}, {"tool": "kapi_gec", "args": {"kapi": "windows"}}, {"tool": "kapi_baslat", "args": {"kapi": "zorin"}}]}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "Mümkünse kartın belleği dolu mu sonra hashrate kaç şu an bugün de", "stil": "zincir2", "arac": "cok_adimli", "argumanlar": {"adimlar": [{"tool": "gpu_bilgi", "args": {}}, {"tool": "mining_durum", "args": {}}]}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "today's date nedir, ardından Son olarak kilit koy ekrana", "stil": "zincir2", "arac": "cok_adimli", "argumanlar": {"adimlar": [{"tool": "saat_tarih", "args": {}}, {"tool": "ekran_kilitle", "args": {}}]}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "işlemci fazla mı ısındı ve sonra CPU load bakar mısın ve sonra stop miner rica etsem", "stil": "zincir3", "arac": "cok_adimli", "argumanlar": {"adimlar": [{"tool": "sicaklik_bilgi", "args": {}}, {"tool": "cpu_ram_bilgi", "args": {}}, {"tool": "mining_durdur", "args": {}}]}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "bu makinenin özellikleri ne, ardından Bana güncel miyiz ya", "stil": "zincir2", "arac": "cok_adimli", "argumanlar": {"adimlar": [{"tool": "sistem_ozet", "args": {}}, {"tool": "guncelleme_kontrol", "args": {}}]}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "open ports neler benim için; cups logs tail yap önce", "stil": "zincir2", "arac": "cok_adimli", "argumanlar": {"adimlar": [{"tool": "port_listele", "args": {}}, {"tool": "gunluk_oku", "args": {"servis": "cups"}}]}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "tailscale noldu, ardından LAN IP bak, ardından şu an hangi ağa bağlıyız", "stil": "zincir3", "arac": "cok_adimli", "argumanlar": {"adimlar": [{"tool": "tailscale_durum", "args": {}}, {"tool": "ip_bilgi", "args": {}}, {"tool": "ag_durum", "args": {}}]}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "switch to Firefox window, ardından İşin bitince ekranı 46 parlaklığa çek", "stil": "zincir2", "arac": "cok_adimli", "argumanlar": {"adimlar": [{"tool": "pencere_odakla", "args": {"uygulama": "firefox"}}, {"tool": "parlaklik_ayarla", "args": {"yuzde": 46}}]}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "recycle bin boş mu lütfen then \"Stok 2026\" diye bi dizin yap", "stil": "zincir2", "arac": "cok_adimli", "argumanlar": {"adimlar": [{"tool": "cop_kutusu", "args": {}}, {"tool": "klasor_olustur", "args": {"yol": "Stok 2026"}}]}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "apt search ffmpeg bak then ssd'de kaç giga boş then upgrade available mı", "stil": "zincir3", "arac": "cok_adimli", "argumanlar": {"adimlar": [{"tool": "paket_ara", "args": {"paket": "ffmpeg"}}, {"tool": "disk_bilgi", "args": {}}, {"tool": "guncelleme_kontrol", "args": {}}]}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "son git kayıtlarına bakabilir miyim; ayar.ini için text preview ver", "stil": "zincir2", "arac": "cok_adimli", "argumanlar": {"adimlar": [{"tool": "git_gecmis", "args": {}}, {"tool": "dosya_oku", "args": {"yol": "ayar.ini"}}]}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "Trabzon.pdf hangi dizinde kalmış ve sonra latest downloads ne var rica etsem", "stil": "zincir2", "arac": "cok_adimli", "argumanlar": {"adimlar": [{"tool": "dosya_bul", "args": {"ad": "Trabzon.pdf"}}, {"tool": "son_dosyalar", "args": {}}]}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "today's date nedir ve sonra 27 dk kur gitsin ve sonra Önce şarj kalmış mı", "stil": "zincir3", "arac": "cok_adimli", "argumanlar": {"adimlar": [{"tool": "saat_tarih", "args": {}}, {"tool": "zamanlayici_kur", "args": {"dakika": 27}}, {"tool": "pil_bilgi", "args": {}}]}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "son yeniden başlatmadan beri ne kadar geçti then CPU load bakar mısın", "stil": "zincir2", "arac": "cok_adimli", "argumanlar": {"adimlar": [{"tool": "acik_kalma_suresi", "args": {}}, {"tool": "cpu_ram_bilgi", "args": {}}]}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "iskelet.step size check yap mümkünse then latest downloads ne var rica etsem", "stil": "zincir2", "arac": "cok_adimli", "argumanlar": {"adimlar": [{"tool": "dosya_boyut", "args": {"yol": "iskelet.step"}}, {"tool": "son_dosyalar", "args": {}}]}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "şarj kalmış mı, ardından fan speed ne durumda, ardından GPU stats alabilir miyim", "stil": "zincir3", "arac": "cok_adimli", "argumanlar": {"adimlar": [{"tool": "pil_bilgi", "args": {}}, {"tool": "sicaklik_bilgi", "args": {}}, {"tool": "gpu_bilgi", "args": {}}]}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "window titles getir bugün de ve sonra bi ss alsana", "stil": "zincir2", "arac": "cok_adimli", "argumanlar": {"adimlar": [{"tool": "pencere_listele", "args": {}}, {"tool": "ekran_goruntusu", "args": {}}]}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "hashrate kaç şu an then ramden ne kaldı", "stil": "zincir2", "arac": "cok_adimli", "argumanlar": {"adimlar": [{"tool": "mining_durum", "args": {}}, {"tool": "cpu_ram_bilgi", "args": {}}]}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "nginx logs tail yap, ardından Hadi yatmış servisleri say, ardından restart service nginx lütfen", "stil": "zincir3", "arac": "cok_adimli", "argumanlar": {"adimlar": [{"tool": "gunluk_oku", "args": {"servis": "nginx"}}, {"tool": "servis_hatali_listele", "args": {}}, {"tool": "servis_yeniden_baslat", "args": {"servis": "nginx"}}]}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "disk space check yap önce; Vaktin varsa repoda openscad var mı", "stil": "zincir2", "arac": "cok_adimli", "argumanlar": {"adimlar": [{"tool": "disk_bilgi", "args": {}}, {"tool": "paket_ara", "args": {"paket": "openscad"}}]}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "aktif timer var mı hızlıca, ardından today's date nedir", "stil": "zincir2", "arac": "cok_adimli", "argumanlar": {"adimlar": [{"tool": "hatirlaticilari_listele", "args": {}}, {"tool": "saat_tarih", "args": {}}]}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "ekranda gördüğümü resim olarak kaydet ve sonra Rica etsem Zorin ekranını getir ve sonra USB peripherals neler", "stil": "zincir3", "arac": "cok_adimli", "argumanlar": {"adimlar": [{"tool": "ekran_goruntusu", "args": {}}, {"tool": "kapi_gec", "args": {"kapi": "zorin"}}, {"tool": "usb_listele", "args": {}}]}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "recent commits dök hızlıca ve sonra unstaged diff göster şu anda", "stil": "zincir2", "arac": "cok_adimli", "argumanlar": {"adimlar": [{"tool": "git_gecmis", "args": {}}, {"tool": "git_fark", "args": {}}]}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "inkscape için kurulabilir paket bulunuyor mu, ardından bu makinenin özellikleri ne", "stil": "zincir2", "arac": "cok_adimli", "argumanlar": {"adimlar": [{"tool": "paket_ara", "args": {"paket": "inkscape"}}, {"tool": "sistem_ozet", "args": {}}]}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "boot Zorin yap then robot kartı görünüyor mu usbde then ekranda gördüğümü resim olarak kaydet", "stil": "zincir3", "arac": "cok_adimli", "argumanlar": {"adimlar": [{"tool": "kapi_baslat", "args": {"kapi": "zorin"}}, {"tool": "usb_listele", "args": {}}, {"tool": "ekran_goruntusu", "args": {}}]}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "screen capture yap şu anda ve sonra USB peripherals neler bakalım", "stil": "zincir2", "arac": "cok_adimli", "argumanlar": {"adimlar": [{"tool": "ekran_goruntusu", "args": {}}, {"tool": "usb_listele", "args": {}}]}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "today's date nedir ve sonra Önce \"Trabzon 10:30\" diye uyarı çıkar", "stil": "zincir2", "arac": "cok_adimli", "argumanlar": {"adimlar": [{"tool": "saat_tarih", "args": {}}, {"tool": "bildirim_gonder", "args": {"metin": "Trabzon 10:30"}}]}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "recycle bin boş mu, ardından new folder adı \"Baski\", ardından Vaktin varsa ssd'de kaç giga boş", "stil": "zincir3", "arac": "cok_adimli", "argumanlar": {"adimlar": [{"tool": "cop_kutusu", "args": {}}, {"tool": "klasor_olustur", "args": {"yol": "Baski"}}, {"tool": "disk_bilgi", "args": {}}]}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "ssd'de kaç giga boş ve sonra new folder adı \"Ankara\" önce", "stil": "zincir2", "arac": "cok_adimli", "argumanlar": {"adimlar": [{"tool": "disk_bilgi", "args": {}}, {"tool": "klasor_olustur", "args": {"yol": "Ankara"}}]}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "nas.home reachable mı rica etsem sonra LAN IP bak", "stil": "zincir2", "arac": "cok_adimli", "argumanlar": {"adimlar": [{"tool": "ping_test", "args": {"hedef": "nas.home"}}, {"tool": "ip_bilgi", "args": {}}]}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "robot kartı görünüyor mu usbde sonra ekranda gördüğümü resim olarak kaydet sonra Rica etsem Zorin ekranını getir", "stil": "zincir3", "arac": "cok_adimli", "argumanlar": {"adimlar": [{"tool": "usb_listele", "args": {}}, {"tool": "ekran_goruntusu", "args": {}}, {"tool": "kapi_gec", "args": {"kapi": "zorin"}}]}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "nas.home reachable mı rica etsem, ardından Şu anda tailscale noldu", "stil": "zincir2", "arac": "cok_adimli", "argumanlar": {"adimlar": [{"tool": "ping_test", "args": {"hedef": "nas.home"}}, {"tool": "tailscale_durum", "args": {}}]}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "Bir de son değiştirilenleri getir sonra tabla.stl size check yap", "stil": "zincir2", "arac": "cok_adimli", "argumanlar": {"adimlar": [{"tool": "son_dosyalar", "args": {}}, {"tool": "dosya_boyut", "args": {"yol": "tabla.stl"}}]}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "cups service up mı lütfen then portları dök then Bir de klipper servisi yeniden kalksın", "stil": "zincir3", "arac": "cok_adimli", "argumanlar": {"adimlar": [{"tool": "servis_durum", "args": {"servis": "cups"}}, {"tool": "port_listele", "args": {}}, {"tool": "servis_yeniden_baslat", "args": {"servis": "klipper"}}]}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "Bir de usbleri dök ve sonra Önce Zorin ne alemde", "stil": "zincir2", "arac": "cok_adimli", "argumanlar": {"adimlar": [{"tool": "usb_listele", "args": {}}, {"tool": "kapi_durum", "args": {"kapi": "zorin"}}]}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "radeon ne kadar meşgul then Lütfen makine kaç gündür ayakta", "stil": "zincir2", "arac": "cok_adimli", "argumanlar": {"adimlar": [{"tool": "gpu_bilgi", "args": {}}, {"tool": "acik_kalma_suresi", "args": {}}]}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "belleğin ne kadarı müsait ve sonra fan speed ne durumda hızlıca ve sonra Lütfen makine kaç gündür ayakta", "stil": "zincir3", "arac": "cok_adimli", "argumanlar": {"adimlar": [{"tool": "cpu_ram_bilgi", "args": {}}, {"tool": "sicaklik_bilgi", "args": {}}, {"tool": "acik_kalma_suresi", "args": {}}]}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "sistemdeki yazılımları sayar mısın; apt search jq bak bi zahmet", "stil": "zincir2", "arac": "cok_adimli", "argumanlar": {"adimlar": [{"tool": "uygulama_listele", "args": {}}, {"tool": "paket_ara", "args": {"paket": "jq"}}]}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "fan speed ne durumda; CPU load bakar mısın mümkünse", "stil": "zincir2", "arac": "cok_adimli", "argumanlar": {"adimlar": [{"tool": "sicaklik_bilgi", "args": {}}, {"tool": "cpu_ram_bilgi", "args": {}}]}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "clipboard içine \"çay hazır\" koy bi zahmet sonra notification göster \"eve dön\" sonra kilit koy ekrana", "stil": "zincir3", "arac": "cok_adimli", "argumanlar": {"adimlar": [{"tool": "pano_yaz", "args": {"metin": "çay hazır"}}, {"tool": "bildirim_gonder", "args": {"metin": "eve dön"}}, {"tool": "ekran_kilitle", "args": {}}]}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "boot Zorin yap then USB peripherals neler bakalım", "stil": "zincir2", "arac": "cok_adimli", "argumanlar": {"adimlar": [{"tool": "kapi_baslat", "args": {"kapi": "zorin"}}, {"tool": "usb_listele", "args": {}}]}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "Thunderbird penceresine odaklanır mısın then Mümkünse pencereleri döksene", "stil": "zincir2", "arac": "cok_adimli", "argumanlar": {"adimlar": [{"tool": "pencere_odakla", "args": {"uygulama": "thunderbird"}}, {"tool": "pencere_listele", "args": {}}]}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "Rica etsem linux çekirdeği kaç, ardından upgrade available mı, ardından apt search jq bak bi zahmet", "stil": "zincir3", "arac": "cok_adimli", "argumanlar": {"adimlar": [{"tool": "sistem_ozet", "args": {}}, {"tool": "guncelleme_kontrol", "args": {}}, {"tool": "paket_ara", "args": {"paket": "jq"}}]}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "notlar.md için text preview ver bugün de then en son kim commit atmış", "stil": "zincir2", "arac": "cok_adimli", "argumanlar": {"adimlar": [{"tool": "dosya_oku", "args": {"yol": "notlar.md"}}, {"tool": "git_gecmis", "args": {}}]}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "son değiştirilenleri getir, ardından disk space check yap önce", "stil": "zincir2", "arac": "cok_adimli", "argumanlar": {"adimlar": [{"tool": "son_dosyalar", "args": {}}, {"tool": "disk_bilgi", "args": {}}]}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "current branch nedir sonra bana servo.cfg belgesinin içini dök sonra Thunderbird uygulamasını açar mısın", "stil": "zincir3", "arac": "cok_adimli", "argumanlar": {"adimlar": [{"tool": "git_durum", "args": {}}, {"tool": "dosya_oku", "args": {"yol": "servo.cfg"}}, {"tool": "uygulama_ac", "args": {"uygulama": "thunderbird"}}]}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "\"su iç\" diye beni 12:45 saatinde uyar; battery health bilgisi var mı lütfen", "stil": "zincir2", "arac": "cok_adimli", "argumanlar": {"adimlar": [{"tool": "hatirlatici_kur", "args": {"saat": "12:45", "metin": "su iç"}}, {"tool": "pil_bilgi", "args": {}}]}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "Son olarak cihaz yanıyor mu bi bak, ardından Rica etsem kazım dursun artık", "stil": "zincir2", "arac": "cok_adimli", "argumanlar": {"adimlar": [{"tool": "sicaklik_bilgi", "args": {}}, {"tool": "mining_durdur", "args": {}}]}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "Trabzon'da saat kaç şimdi; clipboard içine \"çay hazır\" koy bi zahmet; session lock lütfen bi zahmet", "stil": "zincir3", "arac": "cok_adimli", "argumanlar": {"adimlar": [{"tool": "saat_tarih", "args": {}}, {"tool": "pano_yaz", "args": {"metin": "çay hazır"}}, {"tool": "ekran_kilitle", "args": {}}]}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "Thunderbird penceresine odaklanır mısın, ardından bi ss alsana", "stil": "zincir2", "arac": "cok_adimli", "argumanlar": {"adimlar": [{"tool": "pencere_odakla", "args": {"uygulama": "thunderbird"}}, {"tool": "ekran_goruntusu", "args": {}}]}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "Bir bakar mısın, en son kim commit atmış; İşin bitince KILAVUZ.txt içinde ne yazıyo", "stil": "zincir2", "arac": "cok_adimli", "argumanlar": {"adimlar": [{"tool": "git_gecmis", "args": {}}, {"tool": "dosya_oku", "args": {"yol": "KILAVUZ.txt"}}]}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "\"test tamam\" diye uyarı çıkar then eşleşmiş bluetooth aygıtlarını say then \"test tamam\" panoya yollasana", "stil": "zincir3", "arac": "cok_adimli", "argumanlar": {"adimlar": [{"tool": "bildirim_gonder", "args": {"metin": "test tamam"}}, {"tool": "bluetooth_durum", "args": {}}, {"tool": "pano_yaz", "args": {"metin": "test tamam"}}]}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "fan speed ne durumda hızlıca; Hadi minerden haber var mı", "stil": "zincir2", "arac": "cok_adimli", "argumanlar": {"adimlar": [{"tool": "sicaklik_bilgi", "args": {}}, {"tool": "mining_durum", "args": {}}]}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "attığım belgeler hâlâ çöpte mi then \"PCB\" isimli bir klasör lazım oluştur", "stil": "zincir2", "arac": "cok_adimli", "argumanlar": {"adimlar": [{"tool": "cop_kutusu", "args": {}}, {"tool": "klasor_olustur", "args": {"yol": "PCB"}}]}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "15:00 için remind me \"filaman değiştir\" then gün ay yıl söyle then aktif timer var mı hızlıca", "stil": "zincir3", "arac": "cok_adimli", "argumanlar": {"adimlar": [{"tool": "hatirlatici_kur", "args": {"saat": "15:00", "metin": "filaman değiştir"}}, {"tool": "saat_tarih", "args": {}}, {"tool": "hatirlaticilari_listele", "args": {}}]}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "Windows guest ekranına switch et bugün de then boot Zorin yap", "stil": "zincir2", "arac": "cok_adimli", "argumanlar": {"adimlar": [{"tool": "kapi_gec", "args": {"kapi": "windows"}}, {"tool": "kapi_baslat", "args": {"kapi": "zorin"}}]}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "Hızlıca gitte ne değişmiş ve sonra unstaged diff göster şu anda", "stil": "zincir2", "arac": "cok_adimli", "argumanlar": {"adimlar": [{"tool": "git_durum", "args": {}}, {"tool": "git_fark", "args": {}}]}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "\"test tamam\" panoya yollasana ve sonra BT devices göster ve sonra gün ay yıl söyle", "stil": "zincir3", "arac": "cok_adimli", "argumanlar": {"adimlar": [{"tool": "pano_yaz", "args": {"metin": "test tamam"}}, {"tool": "bluetooth_durum", "args": {}}, {"tool": "saat_tarih", "args": {}}]}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "Windows açsana then Rica etsem Zorin ekranını getir", "stil": "zincir2", "arac": "cok_adimli", "argumanlar": {"adimlar": [{"tool": "kapi_baslat", "args": {"kapi": "windows"}}, {"tool": "kapi_gec", "args": {"kapi": "zorin"}}]}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "app list alayım bir ara sonra disk space check yap önce", "stil": "zincir2", "arac": "cok_adimli", "argumanlar": {"adimlar": [{"tool": "uygulama_listele", "args": {}}, {"tool": "disk_bilgi", "args": {}}]}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "ssd'de kaç giga boş sonra yükseltme bekleyen yazılımlar hangileri sonra Önce kurduklarımın listesini açsana", "stil": "zincir3", "arac": "cok_adimli", "argumanlar": {"adimlar": [{"tool": "disk_bilgi", "args": {}}, {"tool": "guncelleme_kontrol", "args": {}}, {"tool": "uygulama_listele", "args": {}}]}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "fişi çeksem pil ne kadar gider; baskı için 13 dakikadan geri say", "stil": "zincir2", "arac": "cok_adimli", "argumanlar": {"adimlar": [{"tool": "pil_bilgi", "args": {}}, {"tool": "zamanlayici_kur", "args": {"dakika": 13}}]}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "download upload kaç çıkıyor ve sonra LAN IP bak bakalım", "stil": "zincir2", "arac": "cok_adimli", "argumanlar": {"adimlar": [{"tool": "hiz_testi", "args": {}}, {"tool": "ip_bilgi", "args": {}}]}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "minerden haber var mı; Mümkünse kartın belleği dolu mu; Bir bakar mısın, ramden ne kaldı", "stil": "zincir3", "arac": "cok_adimli", "argumanlar": {"adimlar": [{"tool": "mining_durum", "args": {}}, {"tool": "gpu_bilgi", "args": {}}, {"tool": "cpu_ram_bilgi", "args": {}}]}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "screen capture yap şu anda ve sonra clipboard content neydi", "stil": "zincir2", "arac": "cok_adimli", "argumanlar": {"adimlar": [{"tool": "ekran_goruntusu", "args": {}}, {"tool": "pano_oku", "args": {}}]}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "set brightness to 1 lütfen önce, ardından Cura öne alsana", "stil": "zincir2", "arac": "cok_adimli", "argumanlar": {"adimlar": [{"tool": "parlaklik_ayarla", "args": {"yuzde": 1}}, {"tool": "pencere_odakla", "args": {"uygulama": "cura"}}]}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "kartın belleği dolu mu sonra Bir bakar mısın, ramden ne kaldı sonra stop miner rica etsem", "stil": "zincir3", "arac": "cok_adimli", "argumanlar": {"adimlar": [{"tool": "gpu_bilgi", "args": {}}, {"tool": "cpu_ram_bilgi", "args": {}}, {"tool": "mining_durdur", "args": {}}]}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "recycle bin boş mu lütfen, ardından saha.md nerde ya", "stil": "zincir2", "arac": "cok_adimli", "argumanlar": {"adimlar": [{"tool": "cop_kutusu", "args": {}}, {"tool": "dosya_bul", "args": {"ad": "saha.md"}}]}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "kök bölümünde boş yer var mı; app list alayım bir ara", "stil": "zincir2", "arac": "cok_adimli", "argumanlar": {"adimlar": [{"tool": "disk_bilgi", "args": {}}, {"tool": "uygulama_listele", "args": {}}]}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "cihaz yanıyor mu bi bak, ardından minerden haber var mı, ardından Rica etsem kazım dursun artık", "stil": "zincir3", "arac": "cok_adimli", "argumanlar": {"adimlar": [{"tool": "sicaklik_bilgi", "args": {}}, {"tool": "mining_durum", "args": {}}, {"tool": "mining_durdur", "args": {}}]}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "Lütfen internet gitti mi yine; hat ne kadar hızlı bakalım", "stil": "zincir2", "arac": "cok_adimli", "argumanlar": {"adimlar": [{"tool": "ag_durum", "args": {}}, {"tool": "hiz_testi", "args": {}}]}, "onay": true, "sonuc": "confirm", "baglam": {}}
+{"komut": "gün ay yıl söyle; bir şey hatırlatacak mıydın", "stil": "zincir2", "arac": "cok_adimli", "argumanlar": {"adimlar": [{"tool": "saat_tarih", "args": {}}, {"tool": "hatirlaticilari_listele", "args": {}}]}, "onay": true, "sonuc": "confirm", "baglam": {}}

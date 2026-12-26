@@ -1,0 +1,10 @@
+[Unit]
+Description=Corridor SSH guard: port 22 only via Tailscale/loopback (nft, reapplied each boot)
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/bin/sudo -n /usr/sbin/nft -f %h/.local/share/corridor-local/guard/ssh-guard.nft
+
+[Install]
+WantedBy=default.target

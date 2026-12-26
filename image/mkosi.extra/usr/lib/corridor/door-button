@@ -1,0 +1,155 @@
+#!/bin/bash
+# Host bar door controls. Actions use the same commands as the Sway door hotkeys.
+set -u
+action=${1:-} door=${2:-}
+case $door in zorin) name=Zorin ;; windows) name=Windows ;; both) name=Both ;; *) exit 2 ;; esac
+status_file=/run/corridor-display/status.json
+eco_session=/run/corridor-eco-session
+repair_flag=/run/corridor-display/zorin-journal-needed
+if [[ -f $repair_flag ]]; then
+    case $door:$action in
+    zorin:status)
+        failure=$(jq -er '
+            select(.ok and (.timestamp | type == "number"))
+            | select((now - .timestamp) >= 0 and (now - .timestamp) < 5)
+            | .doors.zorin.last_error // ""
+        ' "$status_file" 2>/dev/null) || failure=
+        jq -cn --arg failure "$failure" '
+            {text:"Zorin · Repair disk", class:"repair",
+             tooltip: ((if $failure == "" then "" else ($failure | @html) + "\n" end)
+                       + "Zorin was not shut down cleanly. Its disk needs a quick repair. Click for recovery options.")}'
+        exit ;;
+    zorin:open) exec /usr/lib/corridor/home-popover zorin-recovery ;;
+    both:status)
+        printf '%s\n' '{"text":"Both","class":"unavailable","tooltip":"Repair the Zorin disk to start both doors."}'
+        exit ;;
+    both:open) exec /usr/lib/corridor/home-popover zorin-recovery ;;
+    esac
+fi
+door_state() {
+    jq -er --arg door "$door" '
+        select(.ok == true and (.timestamp | type == "number"))
+        | (now - .timestamp) as $age
+        | select($age >= 0 and $age < 5)
+        | .doors[$door].state
+        | select(. == "running" or . == "stopped" or . == "starting" or . == "stopping" or . == "failed")
+    ' "$status_file" 2>/dev/null
+}
+
+# Both doors share a segment. Keep it in place while they change state.
+both_mode() {
+    jq -er '
+        select(.ok == true and (.timestamp | type == "number"))
+        | select((now - .timestamp) >= 0 and (now - .timestamp) < 5)
+        | [.doors.zorin.state, .doors.windows.state] as $s
+        | if ($s | all(. == "stopped" or . == "failed")) then "open"
+          elif ($s | any(. == "starting")) or ([.doors.zorin, .doors.windows] |
+                  any(.state == "running" and .booted == false)) then "starting"
+          elif ($s | all(. == "running")) then "shutdown"
+          else "mixed" end
+    ' "$status_file" 2>/dev/null
+}
+
+if [[ $door == both ]]; then
+    case $action in
+    status)
+        case $(both_mode) in
+        open) printf '%s\n' '{"text":"Start both","class":"available","tooltip":"Start Zorin and Windows together; they share CPU and RAM and load in the background."}' ;;
+        shutdown) printf '%s\n' '{"text":"Stop both","class":"ready","tooltip":"Shut down Zorin and Windows."}' ;;
+        starting) printf '%s\n' '{"text":"Both","class":"starting","tooltip":"A door is loading in the background."}' ;;
+        mixed) printf '%s\n' '{"text":"Both","class":"unavailable","tooltip":"Both doors must be off to start together, or running to shut down together."}' ;;
+        *) printf '%s\n' '{"text":"Both","class":"unavailable","tooltip":"Door supervisor unavailable."}' ;;
+        esac ;;
+    open)
+        [[ -d $eco_session ]] && { notify-send -a Corridor "Turn Ultra power mode off before opening a door."; exit 1; }
+        case $(both_mode) in
+        open) swaymsg -q -t send_tick "nop corridor-start both" ;;
+        shutdown) swaymsg -q -t send_tick "nop corridor-close zorin" && swaymsg -q -t send_tick "nop corridor-close windows" ;;
+        starting|mixed) exit 0 ;;
+        *) notify-send -a Corridor "Door supervisor unavailable"; exit 1 ;;
+        esac ;;
+    *) exit 2 ;;
+    esac
+    exit
+fi
+
+case $action in
+status)
+    eco=false
+    [[ -d $eco_session ]] && eco=true
+    jq -ce --arg door "$door" --arg name "$name" --argjson eco "$eco" '
+        select(.ok == true and (.timestamp | type == "number"))
+        | select((now - .timestamp) >= 0 and (now - .timestamp) < 5)
+        | . as $status | .doors[$door] as $entry
+        | (
+            if $status.ok != true or ($entry.state | type) != "string" then empty
+            elif $entry.state == "running" and ($entry.booted == false) then
+                ["booting", $name, "Loading in the background. Click once the door is ready."]
+            elif $entry.state == "running" and $status.foreground == $door then
+                ["active", $name, "Current door. Hover for door actions."]
+            elif $entry.state == "running" and $status.pending_foreground == $door then
+                if $entry.input_ready then
+                    ["switching", $name + " · Switching…", "Switching to the door."]
+                else
+                    ["switching", $name + " · Connecting…", "Waiting for the door viewer."]
+                end
+            elif $entry.state == "running" then
+                ["on", $name, "Running. Click to switch. Hover for door actions."]
+            elif $entry.state == "stopped" then
+                ["off", $name, "Off. Click to open."]
+            elif $entry.state == "starting" then
+                ["booting", $name, "Loading in the background."]
+            elif $entry.state == "stopping" then
+                ["stopping", $name + " · Closing…", "Shutting down."]
+            elif $entry.state == "failed" then
+                ["failed", $name + " · Failed", "Failed. Click to retry."]
+            else empty end
+        ) as [$class, $text, $hint]
+        | (($status.last_error | select(.door == $door and ((.step // "request") == "request") and (.timestamp | type) == "number")
+          | select((now - .timestamp) >= 0 and (now - .timestamp) < 5)) // null) as $rejection
+        | ($entry.last_error // (if $door == "windows" then $status.ultra_windows_error else null end)) as $error
+        | (if $rejection != null then
+            {class: "failed", text: ($name + " · Request rejected"),
+             tooltip: ("Could not " + $rejection.action + " " + $name + ": " + $rejection.reason | @html)}
+          elif ($error | type) == "string" and $error != "" then
+            {class: "failed",
+                text: (if $class == "failed" then $text
+                  elif ($error | startswith("Switch ·")) then $name + " · Switch failed"
+                  elif ($error | startswith("stop ·")) then $name + " · Stop failed"
+                  else $name + " · Check status" end),
+                tooltip: $hint + "\n" + ($error | @html)}
+          else {$class, $text, tooltip: (if $eco then "Turn Ultra power mode off before opening a door." else $hint end)} end)
+    ' "$status_file" 2>/dev/null ||
+        jq -cn --arg text "$name" '{$text, class: "unavailable", tooltip: "Door supervisor unavailable."}' ;;
+open|close)
+    if ! state=$(door_state); then
+        notify-send -a Corridor "Door supervisor unavailable" "Try again once Corridor is ready."
+        exit 1
+    fi
+    if [[ $action == open ]]; then
+        if [[ -d $eco_session ]]; then
+            notify-send -a Corridor "Turn Ultra power mode off before opening a door."
+            exit 1
+        fi
+        case $state in starting|stopping) exit 0 ;; esac
+        if [[ $state == running ]] && jq -e --arg door "$door" '.doors[$door].booted == false' "$status_file" >/dev/null 2>&1; then
+            notify-send -a Corridor "$name is still loading" "It opens once the door is ready."
+            exit 0
+        fi
+    fi
+    if [[ $action == open && $state == running ]]; then
+        wipe=left
+        [[ $door == zorin ]] && wipe=right
+        command=(/usr/lib/corridor/workspace-switch "$wipe" "$door")
+    elif [[ $action == open ]]; then
+        # Boot in the background; Ultra stays on screen while the pill pulses.
+        command=(swaymsg -q -t send_tick "nop corridor-start $door")
+    else
+        command=(swaymsg -q -t send_tick "nop corridor-$action $door")
+    fi
+    if ! "${command[@]}"; then
+        notify-send -a Corridor "Could not reach the door controls" "Try again from Home."
+        exit 1
+    fi ;;
+*) exit 2 ;;
+esac

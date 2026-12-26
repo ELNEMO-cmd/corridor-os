@@ -1,0 +1,80 @@
+#!/bin/bash
+# Runs just before mkosi assembles the UKI:
+#  1. a busybox initrd (initrd/init + the modules needed to reach the root image), handed to mkosi
+#     through $ARTIFACTDIR/io.mkosi.initrd, so the UKI holds only kernel + this initrd + microcode;
+#  2. the root fs as a compressed erofs image, mkosi.output/root.erofs.
+set -euo pipefail
+root=$BUILDROOT
+kvers=("$root"/usr/lib/modules/*)
+[ ${#kvers[@]} = 1 ] || { echo "expected one kernel, got: ${kvers[*]}" >&2; exit 1; }
+mods=${kvers[0]}
+kver=${mods##*/}
+
+ird=$(mktemp -d)
+mkdir -p "$ird"/{bin,dev,proc,sys,run,sysroot,lib/modules}
+install -m755 "$SRCDIR/image/initrd/init" "$ird/init"
+install -m644 "$SRCDIR/image/initrd/state-names.sh" "$ird/lib/state-names.sh"
+install -m644 "$SRCDIR/image/mkosi.extra/usr/lib/corridor/wifi-state" "$ird/lib/wifi-state"
+cp "$root/usr/sbin/busybox" "$ird/bin/busybox"   # Fedora's busybox is static
+mknod -m 600 "$ird/dev/console" c 5 1
+
+# Copy the util-linux blkid for GPT probing and veritysetup, with their image libraries.
+blkid=$(mkosi-chroot /bin/sh -c 'command -v blkid')
+mkdir -p "$ird/usr/sbin"
+for bin in "$blkid" /usr/sbin/veritysetup; do
+    libs=$(mkosi-chroot /lib64/ld-linux-x86-64.so.2 --list "$bin")
+    for lib in $(echo "$libs" | sed -nE 's/.*=> (\/[^ ]+).*/\1/p; s/^[[:space:]]*(\/[^ ]+) .*/\1/p'); do
+        mkdir -p "$ird$(dirname "$lib")"
+        cp -L "$root$lib" "$ird$lib"
+    done
+    install -m 0755 "$root$bin" "$ird/usr/sbin/${bin##*/}"
+done
+mkdir -p "$ird/lib64" && [ -e "$ird/lib64/ld-linux-x86-64.so.2" ] || ln -s ../usr/lib64/ld-linux-x86-64.so.2 "$ird/lib64/"
+
+# nvme (laptop), loop/erofs/overlay/dm-verity; virtio_blk, ext4 and dm-mod are built into Fedora's kernel.
+# Modules are stored decompressed (busybox insmod cannot read .ko.xz), in load order.
+order=()
+add() {
+    local m=$1 d
+    [[ " ${order[*]} " == *" $m "* ]] && return
+    for d in $(grep "^$m:" "$mods/modules.dep" | cut -d: -f2 | tr ' ' '\n' | tac); do add "$d"; done
+    order+=("$m")
+}
+for name in nvme loop erofs overlay dm-verity; do
+    m=$(grep -oE "^[^:]*/$name\.ko(\.xz)?:" "$mods/modules.dep" | tr -d :) || true
+    if [ -n "$m" ]; then add "$m"
+    elif ! grep -qE "/$name\.ko$" "$mods/modules.builtin"; then echo "initrd: module $name not found" >&2; exit 1
+    fi
+done
+for m in "${order[@]}"; do
+    f=$(basename "${m%.xz}")
+    xz -dc "$mods/$m" > "$ird/lib/modules/$f" 2>/dev/null || cp "$mods/$m" "$ird/lib/modules/$f"
+    echo "$f" >> "$ird/lib/modules/load.order"
+done
+
+mkdir -p "$ARTIFACTDIR/io.mkosi.initrd"
+(cd "$ird" && find . | sort | cpio -o -H newc -R 0:0 --quiet) | zstd -19 -q > "$ARTIFACTDIR/io.mkosi.initrd/corridor.cpio.zst"
+rm -rf "$ird"
+
+# Files copied in from a private home (umask 077) would be unreadable for the desktop user.
+chmod -R a+rX "$root/usr/lib/corridor" "$root/usr/share/corridor"
+
+# The assistant reads web pages through the accessibility tree; Brave exposes it only with this flag.
+for f in brave-browser com.brave.Browser; do
+    [ ! -f "$root/usr/share/applications/$f.desktop" ] ||
+        sed -i -E 's#^(Exec=/usr/bin/brave-browser[a-z-]*)#\1 --force-renderer-accessibility#' "$root/usr/share/applications/$f.desktop"
+done
+
+# The kernel is in the UKI; everything else goes into the erofs image (lz4hc: cheapest to decompress).
+mkfs.erofs -zlz4hc,12 --exclude-path="usr/lib/modules/$kver/vmlinuz" "$OUTPUTDIR/root.erofs" "$root" > /dev/null
+
+# dm-verity hash tree as a separate file next to it (root.erofs stays a plain erofs image). The root hash goes
+# into the UKI's cmdline (mkosi prepends /etc/kernel/cmdline), so the UKI signature covers it. Written after
+# mkfs.erofs, so it is not part of the image it protects.
+roothash=$(veritysetup format "$OUTPUTDIR/root.erofs" "$OUTPUTDIR/root.erofs.verity" | sed -n 's/^Root hash:[[:space:]]*//p')
+chmod 644 "$OUTPUTDIR/root.erofs.verity"
+[[ $roothash =~ ^[0-9a-f]{64}$ ]] || { echo "veritysetup format gave no root hash" >&2; exit 1; }
+# Each version boots its own file, so an update is written next to the running image and never over it.
+version=$(sed -n 's/^corridor-os //p' "$root/usr/lib/corridor/VERSION")
+[[ $version =~ ^[A-Za-z0-9.-]+$ ]] || { echo "bad VERSION: $version" >&2; exit 1; }
+echo "corridor.roothash=$roothash corridor.image=root-$version.erofs" > "$root/etc/kernel/cmdline"

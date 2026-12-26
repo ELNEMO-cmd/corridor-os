@@ -1,0 +1,8 @@
+[Unit]
+Description=Compressed RAM swap (the image has none; Zorin + browsers fill the memory)
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/bin/bash -c 'grep -q zram0 /proc/swaps && exit 0; sudo -n modprobe zram num_devices=1 && echo zstd | sudo -n tee /sys/block/zram0/comp_algorithm >/dev/null && echo 6G | sudo -n tee /sys/block/zram0/disksize >/dev/null && sudo -n mkswap /dev/zram0 && sudo -n swapon -p 100 /dev/zram0 && sudo -n sysctl -q vm.swappiness=150 vm.page-cluster=0'
+[Install]
+WantedBy=default.target

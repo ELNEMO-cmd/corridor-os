@@ -1,0 +1,19 @@
+# Packaged defaults. /etc/corridor-ascii.toml supplies administrator overrides.
+# Corridord stores Home's choices on the writable data partition.
+# An administrator's effect-only override continues to select the corresponding scene.
+# Run corridor-ascii --list for the individual animated scenes.
+background = "photo"
+photo = "atlas-eclipse.jpg"
+accent = "#8ddbd6"
+solid = "#131b25"
+effect = "aurora"
+cycle_minutes = 5
+theme = "catppuccin-mocha"
+fps = 15
+cell_size = 16
+brightness = 36
+pause_on_battery = false
+
+# Home's motion style also controls workspace switches. Administrators may set
+# transition and transition_ms in /etc/corridor-ascii.toml for a legacy overlay until
+# a shell motion style is selected in Settings.

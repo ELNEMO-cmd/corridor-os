@@ -1,0 +1,16 @@
+#!/bin/sh
+# Image-managed Electron; state stays in the kiosk home, execution on /usr or /tmp.
+set -eu
+export XDG_CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
+export XDG_CACHE_HOME="${XDG_CACHE_HOME:-$HOME/.cache}"
+export DISABLE_AUTOUPDATER=1
+export DISABLE_UPDATES=1
+export ELECTRON_OZONE_PLATFORM_HINT=wayland
+export XDG_CURRENT_DESKTOP="${XDG_CURRENT_DESKTOP:-sway}"
+# D-Bus/systemd-activated portals need the compositor environment as well.
+if [ -n "${WAYLAND_DISPLAY:-}" ]; then
+    dbus-update-activation-environment --systemd XDG_CURRENT_DESKTOP WAYLAND_DISPLAY 2>/dev/null || :
+fi
+export TMPDIR=/tmp
+cd /tmp
+exec /usr/lib/chatgpt/corridor-executable --ozone-platform=wayland --enable-features=UseOzonePlatform --disable-updates "$@"

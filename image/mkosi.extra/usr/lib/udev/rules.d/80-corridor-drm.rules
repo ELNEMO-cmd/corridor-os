@@ -1,0 +1,2 @@
+# Coldplug and hotplug start the kiosk when the Radeon primary node is available.
+ACTION!="remove", SUBSYSTEM=="drm", KERNEL=="card[0-9]*", ENV{DEVTYPE}=="drm_minor", DRIVERS=="amdgpu", SYMLINK+="dri/corridor-amdgpu", TAG+="systemd", ENV{SYSTEMD_ALIAS}+="/dev/dri/corridor-amdgpu", ENV{SYSTEMD_WANTS}+="corridor-sway.service"

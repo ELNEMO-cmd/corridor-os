@@ -1,0 +1,7 @@
+[{"tool":"list_desktops"},
+ {"tool":"screenshot"},
+ {"tool":"key","args":{"keys":"Escape"},"fresh":true},
+ {"tool":"type","args":{"text":"7+5"},"fresh":true},
+ {"tool":"key","args":{"keys":"Return"},"fresh":true},
+ {"tool":"find","args":{"label":"12"}},
+ {"tool":"screenshot","save":"OUT/zorin-calc.png"}]

@@ -1,0 +1,11 @@
+[package]
+name = "corridord"
+version = "0.1.0"
+edition = "2024"
+description = "Corridor OS supervisor"
+
+[dependencies]
+base64 = "0.22"
+corridor = { path = "../compiler-rs" }
+serde_json = "1"
+libc = "0.2"

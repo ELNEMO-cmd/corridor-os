@@ -1,0 +1,10 @@
+[Unit]
+Description=Recheck host CPU affinity for newly created kernel threads
+
+[Timer]
+OnBootSec=15s
+OnUnitInactiveSec=1min
+AccuracySec=10s
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,6 @@
+// The Ctrl+Super+W Wi-Fi picker runs as the kiosk user in the only local session.
+polkit.addRule(function (action, subject) {
+    if (action.id.indexOf("org.freedesktop.NetworkManager.") == 0 && subject.local && subject.active) {
+        return polkit.Result.YES;
+    }
+});

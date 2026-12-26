@@ -1,0 +1,19 @@
+[Unit]
+Description=Corridor host UI Automation bridge for the Windows door (/run/corridor-uia/uia.sock)
+# The worker's Windows route (guest_input, UIA grounding and verification) needs this
+# socket; without it every Windows action from Home fails closed (found in live tests).
+After=corridord.service
+Wants=corridord.service
+
+[Service]
+ExecStart=/usr/bin/python3 -I -B /usr/lib/corridor/uia_host.py
+Restart=on-failure
+RestartSec=3
+RuntimeDirectory=corridor-uia
+RuntimeDirectoryMode=0750
+NoNewPrivileges=yes
+ProtectHome=yes
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target

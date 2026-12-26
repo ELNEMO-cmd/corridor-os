@@ -1,0 +1,152 @@
+{
+ "kategori_soru": "Kullanıcının bilgisayara verdiği komut hangi konuyla ilgili?",
+ "arac_soru": "Bu komutu yerine getirmek için hangi araç kullanılmalı?",
+ "kategoriler": {
+  "dosya": {
+   "aciklama": "dosya ve klasör işlemleri: bulma, okuma, açma, silme, taşıma, kopyalama, arşivleme, geri alma",
+   "araclar": {
+    "dosya_bul": "adına, türüne veya konumuna göre dosya ya da klasör arar ve listeler",
+    "dosya_icerik_ara": "dosyaların İÇİNDE geçen bir kelimeyi veya metni arar",
+    "dosya_oku": "bir metin dosyasının içeriğini gösterir",
+    "dosya_ac": "bir dosyayı varsayılan programıyla açar (pdf, resim, video, belge)",
+    "dosya_sil": "dosya veya klasörü çöp kutusuna atar",
+    "dosya_tasi": "dosya veya klasörü başka bir klasöre taşır",
+    "dosya_ad_degistir": "dosya veya klasörün adını değiştirir",
+    "dosya_kopyala": "dosya veya klasörün bir kopyasını oluşturur",
+    "klasor_olustur": "yeni boş bir klasör oluşturur",
+    "dosya_boyut": "bir dosyanın veya klasörün ne kadar yer kapladığını gösterir",
+    "son_dosyalar": "en son değiştirilen veya indirilen dosyaları listeler",
+    "arsiv_olustur": "dosyaları zip veya tar arşivine sıkıştırır",
+    "arsiv_ac": "zip, rar veya tar arşivini dışarı çıkarır",
+    "cop_kutusu": "çöp kutusunda ne olduğunu gösterir",
+    "geri_al": "asistanın son yaptığı işlemi geri alır, çöpe atılanı geri getirir"
+   }
+  },
+  "sistem": {
+   "aciklama": "bilgisayarın donanım ve kaynak durumu: işlemci, RAM, disk, sıcaklık, pil, ekran kartı, sistem sürümü",
+   "araclar": {
+    "cpu_ram_bilgi": "işlemci ve RAM kullanımını gösterir",
+    "disk_bilgi": "disklerin doluluğunu ve boş alanı gösterir",
+    "sicaklik_bilgi": "işlemci ve cihaz sıcaklıklarını, fan durumunu gösterir",
+    "pil_bilgi": "pil yüzdesini, şarj durumunu ve kalan süreyi gösterir",
+    "gpu_bilgi": "ekran kartlarının (Radeon, RTX) durumunu ve kullanımını gösterir",
+    "sistem_ozet": "işletim sistemi sürümü, çekirdek ve donanım özetini gösterir"
+   }
+  },
+  "zaman": {
+   "aciklama": "saat, tarih, bilgisayarın açık kalma süresi, zamanlayıcı ve hatırlatıcı",
+   "araclar": {
+    "saat_tarih": "şu anki saati, tarihi ve günü söyler",
+    "acik_kalma_suresi": "bilgisayarın ne kadar süredir açık olduğunu söyler",
+    "zamanlayici_kur": "belirli süre sonra bitecek bir geri sayım kurar",
+    "hatirlatici_kur": "belirli bir saatte bir şeyi hatırlatmak için not kurar",
+    "hatirlaticilari_listele": "kurulu zamanlayıcı ve hatırlatıcıları gösterir"
+   }
+  },
+  "uygulama": {
+   "aciklama": "programlar ve süreçler: açma, kapatma, çalışanları ve kaynak kullananları listeleme, kurulu uygulamalar",
+   "araclar": {
+    "uygulama_ac": "bir uygulamayı veya programı başlatır",
+    "surec_kapat": "çalışan veya donmuş bir programı kapatır",
+    "surec_listele": "çalışan programları ve ne kadar işlemci/RAM kullandıklarını listeler",
+    "uygulama_listele": "bilgisayarda kurulu uygulamaları listeler veya bir uygulamanın kurulu olup olmadığına bakar",
+    "paket_ara": "bir programın paket deposunda olup olmadığını arar (kurmaz)",
+    "guncelleme_kontrol": "sistem ve paket güncellemesi olup olmadığına bakar (kurmaz)"
+   }
+  },
+  "pencere": {
+   "aciklama": "ekrandaki pencereler ve çalışma alanları: geçiş, kapatma, tam ekran, ekran görüntüsü",
+   "araclar": {
+    "pencere_listele": "açık pencereleri listeler",
+    "pencere_odakla": "açık bir pencereye geçer, öne getirir",
+    "pencere_kapat": "bir pencereyi kapatır (programı zorla öldürmeden)",
+    "pencere_tam_ekran": "pencereyi tam ekran yapar veya tam ekrandan çıkarır",
+    "calisma_alani_gec": "başka bir çalışma alanına (workspace) geçer",
+    "ekran_goruntusu": "ekranın görüntüsünü alır ve kaydeder"
+   }
+  },
+  "kapi": {
+   "aciklama": "Zorin ve Windows sanal makine kapıları ve madencilik (mining)",
+   "araclar": {
+    "kapi_durum": "Zorin ve Windows kapılarının açık mı kapalı mı olduğunu gösterir",
+    "kapi_baslat": "Zorin veya Windows kapısını başlatır",
+    "kapi_durdur": "Zorin veya Windows kapısını kapatır",
+    "kapi_yeniden_baslat": "Zorin veya Windows kapısını yeniden başlatır",
+    "kapi_gec": "ekranı açık olan Zorin, Windows veya ana ekrana geçirir",
+    "mining_baslat": "madenciliği başlatır",
+    "mining_durdur": "madenciliği durdurur",
+    "mining_durum": "madenciliğin çalışıp çalışmadığını ve hash hızını gösterir"
+   }
+  },
+  "ag": {
+   "aciklama": "ağ ve internet: bağlantı, wifi, IP, hız, portlar, tailscale",
+   "araclar": {
+    "ag_durum": "internete ve wifi'ye bağlı olup olmadığını gösterir",
+    "ip_bilgi": "yerel ve dış IP adresini gösterir",
+    "wifi_listele": "çevredeki wifi ağlarını listeler",
+    "wifi_baglan": "bir wifi ağına bağlanır",
+    "ping_test": "bir siteye veya cihaza erişilip erişilemediğini ping ile dener",
+    "hiz_testi": "internet indirme ve yükleme hızını ölçer",
+    "port_listele": "açık ve dinleyen portları gösterir",
+    "tailscale_durum": "Tailscale bağlantısını ve cihazlarını gösterir"
+   }
+  },
+  "servis": {
+   "aciklama": "sistem servisleri ve günlükler (systemd, journal)",
+   "araclar": {
+    "servis_durum": "bir servisin çalışıp çalışmadığını gösterir",
+    "servis_yeniden_baslat": "bir servisi yeniden başlatır",
+    "servis_hatali_listele": "hata vermiş veya çökmüş servisleri listeler",
+    "gunluk_oku": "sistem veya servis günlüklerini (log, journal) gösterir"
+   }
+  },
+  "donanim": {
+   "aciklama": "ekran parlaklığı, ses seviyesi, pano, bildirim, bluetooth ve USB cihazları",
+   "araclar": {
+    "parlaklik_ayarla": "ekran parlaklığını artırır, azaltır veya ayarlar",
+    "ses_seviyesi_ayarla": "ses seviyesini artırır, azaltır veya ayarlar",
+    "ses_kapat_ac": "sesi tamamen kapatır (mute) veya geri açar",
+    "pano_oku": "panoya kopyalanmış metni gösterir",
+    "pano_yaz": "bir metni panoya kopyalar",
+    "bildirim_gonder": "ekranda bir bildirim gösterir",
+    "bluetooth_durum": "bluetooth'un açık olup olmadığını ve bağlı cihazları gösterir",
+    "usb_listele": "takılı USB cihazlarını listeler"
+   }
+  },
+  "guc": {
+   "aciklama": "ekranı kilitleme, uyku, yeniden başlatma ve bilgisayarı kapatma",
+   "araclar": {
+    "ekran_kilitle": "ekranı kilitler",
+    "uyku_modu": "bilgisayarı uyku moduna alır",
+    "bilgisayar_yeniden_baslat": "bilgisayarın kendisini yeniden başlatır",
+    "bilgisayar_kapat": "bilgisayarın kendisini kapatır"
+   }
+  },
+  "gelistirici": {
+   "aciklama": "git depoları ve yazılım geliştirme",
+   "araclar": {
+    "git_durum": "bir git deposundaki değişiklikleri ve dalı gösterir",
+    "git_gecmis": "son commit geçmişini gösterir",
+    "git_fark": "commit edilmemiş değişikliklerin farkını (diff) gösterir"
+   }
+  },
+  "web": {
+   "aciklama": "internette arama yapma ve web sitesi açma",
+   "araclar": {
+    "web_ara": "internette bir konuyu arar ve sonuçları getirir",
+    "site_ac": "bir web sitesini tarayıcıda açar"
+   }
+  },
+  "genel": {
+   "aciklama": "bilgisayar işlemi gerektirmeyen sohbet, ya da birden çok farklı işlem gerektiren karmaşık görev",
+   "araclar": {
+    "sohbet": "bilgisayarda işlem gerektirmeyen soru, selam veya sohbet",
+    "cok_adimli": "birden fazla farklı işlem ya da planlama gerektiren karmaşık görev"
+   }
+  },
+  "disari": {
+   "aciklama": "bu araçlarla yapılamayan istek: bilgisayarın dışındaki işler (arama yapmak, sipariş vermek, ödeme, mesaj/e-posta göndermek) ya da listede olmayan işlemler (fotoğraf/video düzenleme, program yazma, sürücü/BIOS/işletim sistemi kurma, hesap şifresi değiştirme)",
+   "araclar": {}
+  }
+ }
+}

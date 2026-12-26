@@ -1,0 +1,40 @@
+#!/bin/bash
+set -euo pipefail
+
+# The boot plan uses irqaffinity= for the host CPU list. The kernel can add
+# housekeeping CPUs to the effective default mask, so explicitly reapply it.
+read -ra cmdline < /proc/cmdline
+cpus=
+for arg in "${cmdline[@]}"; do
+    case "$arg" in
+        irqaffinity=*) cpus=${arg#irqaffinity=} ;;
+    esac
+done
+[[ $cpus =~ ^[0-9]+(-[0-9]+)?(,[0-9]+(-[0-9]+)?)*$ ]] || exit 0
+
+# procfs represents masks as comma-separated 32-bit words, highest first.
+words=()
+IFS=, read -ra ranges <<< "$cpus"
+for range in "${ranges[@]}"; do
+    first=$((10#${range%-*}))
+    last=$((10#${range##*-}))
+    for ((cpu = first; cpu <= last; cpu++)); do
+        word=$((cpu / 32))
+        words[word]=$((${words[word]:-0} | (1 << (cpu % 32))))
+    done
+done
+((${#words[@]})) || exit 0
+for word in "${!words[@]}"; do highest=$word; done
+printf -v mask '%08x' "${words[highest]}"
+for ((word = highest - 1; word >= 0; word--)); do
+    printf -v mask '%s,%08x' "$mask" "${words[word]:-0}"
+done
+
+status=0
+printf '%s\n' "$mask" > /proc/irq/default_smp_affinity || status=$?
+shopt -s nullglob
+for affinity in /proc/irq/[0-9]*/smp_affinity_list; do
+    # Managed IRQs reject userspace changes. IRQs can also disappear on unplug.
+    { printf '%s\n' "$cpus" > "$affinity"; } 2>/dev/null || true
+done
+exit "$status"

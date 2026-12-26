@@ -1,0 +1,516 @@
+--- a/asistan/ses.py
++++ b/asistan/ses.py
+@@ -142,11 +142,60 @@
+         self.proc.stdout.close()
+ 
+ 
++class UyanisGunlugu:
++    """Bounded energy VAD for speech for which KWS never fired; CPU ASR only."""
++    def __init__(self):
++        self.frames = deque(maxlen=200)  # eight seconds, including pre-roll
++        self.noise = deque([50.] * 50, maxlen=50)
++        self.speech = self.silence = 0
++
++    def clear(self):
++        self.frames.clear()
++        self.speech = self.silence = 0
++
++    def al(self, pcm, rms):
++        threshold = max(250, min(1600, sorted(self.noise)[10] * 3))
++        self.noise.append(rms)
++        self.frames.append(pcm)
++        if rms >= threshold:
++            self.speech += 1
++            self.silence = 0
++        else:
++            self.silence += 1
++        if self.speech < 3:
++            while len(self.frames) > 5:
++                self.frames.popleft()
++        if self.speech >= 3 and (self.silence >= 15 or len(self.frames) == 200):
++            value = b"".join(self.frames)
++            self.clear()
++            return value
++        if self.silence >= 15:
++            self.speech = 0
++
++
++def uyanis_incele(yaz, pcm):
++    from .izler import kaydet
++    start = time.monotonic()
++    try:
++        text = yaz(pcm)
++        missed = bool(re.search(r"(?i)\b(?:jarvis|carvis|harry\s+jarvis)\b", text))
++        kaydet(text, None, [], dict(status="unsure", reason="kaçan uyanış" if missed else "uyanış yok",
++               speech_energy=True, wake_detected=False), time.monotonic() - start,
++               phase="missed_wake" if missed else "background", pcm=pcm)
++    except (OSError, RuntimeError, subprocess.SubprocessError, ValueError):
++        kaydet("", None, [], dict(status="error", reason="asr_error"), time.monotonic() - start,
++               phase="background", pcm=pcm)
++
++
+ class Dinle:
+     """Akışlı enerji VAD. Uyanıştan önceki ses komuta girmez."""
+ 
+-    def __init__(self, algila, bekle=True):
++    def __init__(self, algila, bekle=True, incele=None):
+         self.algila, self.bekle = algila, bekle
++        self.incele = incele
++        self.audit = UyanisGunlugu()
++        self.pre = deque(maxlen=50)
++        self.wake_pcm = b""
+         self.taban = deque(maxlen=50)
+         self.tampon = deque(maxlen=3000)
+         self.sifirla()
+@@ -154,6 +203,9 @@
+     def sifirla(self):
+         self.uyandir = self.algila()
+         self.tampon.clear()
++        self.audit.clear()
++        self.pre.clear()
++        self.wake_pcm = b""
+         self.dinliyor = not self.bekle
+         self.esik = None
+         if not self.bekle:
+@@ -167,12 +219,20 @@
+         x = memoryview(pcm).cast("h")
+         rms = math.sqrt(sum(v * v for v in x) / len(x))
+         if not self.dinliyor:
++            self.pre.append(pcm)
+             self.taban.append(rms)
+             if self.uyandir(pcm):
+                 self.dinliyor = True
++                self.wake_pcm = b"".join(self.pre)
++                self.pre.clear()
++                self.audit.clear()
+                 self.uyandir = None
+                 self.esik = max(180, min(1600, sorted(self.taban)[len(self.taban) // 5] * 2.8))
+                 gonder(event="wake", status="listening", level=0)
++            elif self.incele:
++                fragment = self.audit.al(pcm, rms)
++                if fragment:
++                    self.incele(fragment)
+             return
+         if self.sure == 0 and not self.bekle:
+             gonder(event="wake", status="listening", level=0)
+@@ -201,6 +261,9 @@
+             gonder(event="thinking", status="thinking")
+             return veri
+         if self.sure >= 3000 or (self.konusma < 3 and self.sure >= 125):
++            from .izler import kaydet
++            kaydet("", None, [], dict(status="unsure", reason="wake_timeout", wake_detected=self.bekle),
++                   self.sure * .04, phase="conversation", pcm=self.wake_pcm + b"".join(self.tampon))
+             self.sifirla()
+             gonder(event="idle", status="idle", reason="timeout")
+ 
+@@ -254,7 +317,29 @@
+         def gonder(**olay):
+             hat.gonder(dict(olay, dry_run=True))
+ 
+-        d = Dinle(self.algila, bekle)
++        pending = deque(maxlen=2)
++
++        def queue_audio(fragment):
++            if len(pending) == pending.maxlen:
++                from .izler import kaydet
++                kaydet("", None, [], dict(status="unsure", reason="audit_queue_full"), 0, phase="gap")
++            pending.append(fragment)
++
++        d = Dinle(self.algila, bekle, queue_audio if os.environ.get("LAYA_WAKE_AUDIT", "1") == "1" else None)
++        audit = None
++        busy_audit = UyanisGunlugu()
++        audio = None
++        started = None
++
++        def planla(ask):
++            from .izler import baglam
++            with baglam(audio, started, goose_available=hat.server.goose):
++                return oturum.istemci_plani(ask)
++
++        def log_empty(text, reason):
++            from .izler import kaydet
++            kaydet(text, None, [], dict(status="error" if reason == "asr_error" else "unsure", reason=reason),
++                   time.monotonic() - started, phase="conversation", pcm=audio)
+         gonder(event="ready", status="idle", v=1, frame_bytes=BOY)
+         islem = None
+         say = 0
+@@ -270,6 +355,15 @@
+                 say += 1
+                 if say % 25 == 0:
+                     gonder(event="ack", frames=say)
++                if islem is not None and os.environ.get("LAYA_WAKE_AUDIT", "1") == "1":
++                    import math
++                    samples = memoryview(pcm).cast("h")
++                    fragment = busy_audit.al(pcm, math.sqrt(sum(v*v for v in samples) / len(samples)))
++                    if fragment:
++                        queue_audio(fragment)
++                if audit is not None and audit.done():
++                    audit.result()
++                    audit = None
+                 if islem is None:
+                     veri = d.al(pcm, gonder)
+                     if not d.dinliyor or veri:
+@@ -290,7 +384,10 @@
+                             and d.sessiz < 3 and len(d.tampon) >= 40 and d.sure - son_ara >= 40):
+                         son_ara = d.sure
+                         ara = havuz.submit(self.yaz, b"".join(d.tampon))
++                    if not d.dinliyor and not veri and pending and audit is None:
++                        audit = havuz.submit(uyanis_incele, self.yaz, pending.popleft())
+                     if veri:
++                        audio, started = (d.wake_pcm + veri)[-16000 * 2 * 120:], time.monotonic()
+                         islem = havuz.submit(self.yaz, veri)
+                         del veri
+                         asr = True
+@@ -300,19 +397,25 @@
+                 try:
+                     sonuc = islem.result()
+                 except (OSError, RuntimeError, subprocess.SubprocessError, ValueError):
++                    if audio is not None:
++                        log_empty("", "asr_error")
+                     gonder(event="idle", status="idle", reason="error")
+                 else:
+                     if asr:
+                         if not sonuc or len(sonuc) > 4000 or not sonuc.isprintable():
++                            log_empty(sonuc, "empty")
+                             gonder(event="idle", status="idle", reason="empty")
+                         elif re.fullmatch(r"dur[.!?,…]*", sonuc, re.IGNORECASE):
++                            from .izler import kaydet
++                            kaydet(sonuc, "T0", [], dict(status="cancelled"), time.monotonic() - started,
++                                   phase="conversation", pcm=audio)
+                             gonder(event="idle", status="idle", reason="cancelled")
+                         else:
+                             from .goose_loop import route
+                             secim = route({"text": sonuc, "source": "heard"}, details=True)
+                             gonder(event="text", status="thinking", text=sonuc, routing=secim)
+                             ask = {"op": "ask", "source": "heard", "text": sonuc}
+-                            islem = havuz.submit(oturum.istemci_plani, ask)
++                            islem = havuz.submit(planla, ask)
+                             asr = False
+                             continue
+                     else:
+@@ -325,5 +428,7 @@
+                         from .goose_loop import route
+                         gonder(event="decision", card=sonuc, routing=route(ask, sonuc, details=True))
+                 islem = None
++                audio = None
++                busy_audit.clear()
+                 d.sifirla()
+                 son_ara = 0
+--- a/asistan/izler.py
++++ b/asistan/izler.py
+@@ -1,4 +1,9 @@
+ """Bounded, local-only training traces. No raw tool output or credential fields."""
++from collections import Counter
++from contextlib import contextmanager
++from contextvars import ContextVar
++import uuid
++import wave
+ import json
+ import os
+ from pathlib import Path
+@@ -8,6 +13,69 @@
+ import time
+ 
+ _LOCK = threading.Lock()
++_CONTEXT = ContextVar("laya_trace_audio", default=None)
++MAX_BYTES = 1_000_000_000
++MAX_AGE = 30 * 86400
++
++
++@contextmanager
++def baglam(pcm, started=None, goose_available=None):
++    """Audio stays inside this local worker context, never in the wire request."""
++    token = _CONTEXT.set((uuid.uuid4().hex, pcm, started, goose_available))
++    try:
++        yield
++    finally:
++        _CONTEXT.reset(token)
++
++
++def _dizin(path):
++    path.mkdir(mode=0o700, parents=True, exist_ok=True)
++    info = path.lstat()
++    if not stat.S_ISDIR(info.st_mode) or info.st_uid != os.getuid():
++        raise OSError("unsafe trace directory")
++    path.chmod(0o700)
++    return path
++
++
++def _budama(root, now=None):
++    now = time.time() if now is None else now
++    files = []
++    candidates = list(root.glob("*.jsonl"))
++    audio = root / "ses"
++    if audio.is_dir() and not audio.is_symlink():
++        for day in audio.iterdir():
++            if day.is_dir() and not day.is_symlink():
++                candidates.extend(day.glob("*.wav"))
++    for path in candidates:
++        info = path.lstat()
++        if stat.S_ISREG(info.st_mode) and info.st_uid == os.getuid():
++            files.append((info.st_mtime, info.st_size, path))
++    total = sum(size for _, size, _ in files)
++    for stamp, size, path in sorted(files):
++        if now - stamp > MAX_AGE or total > MAX_BYTES:
++            path.unlink(missing_ok=True)
++            total -= size
++    for path in (audio.iterdir() if audio.is_dir() and not audio.is_symlink() else []):
++        if path.is_dir() and not path.is_symlink():
++            try:
++                path.rmdir()
++            except OSError:
++                pass
++
++
++def durum(metin, plan, sonuc):
++    if not isinstance(metin, str) or not metin.strip():
++        return "anlaşılmadı", "boş"
++    result = sonuc if isinstance(sonuc, dict) else {}
++    status = result.get("status", "")
++    error = str(result.get("error") or "").lower()
++    if ("goose" in error or result.get("goose") is True) and any(w in error for w in ("missing", "unavailable", "yok", "offline")):
++        return "anlaşılmadı", "Goose YOK"
++    if status in ("unsure", "offline", "error", "rejected") or result.get("reason") in ("empty", "asr_error"):
++        return "anlaşılmadı", "belirsiz"
++    if not plan and status not in ("done", "confirm", "cancelled"):
++        return "anlaşılmadı", "belirsiz"
++    return "anlaşıldı", None
+ _SECRET = re.compile(r"(?i)\b(?:parola\w*|şifre\w*|sifre\w*|password|token|secret|api[_ -]?key|authorization|cookie)\b\s*(?:[:=]|\s)\s*(?:bearer\s+)?(?:\"[^\"]*\"|'[^']*'|\S+)")
+ _EMAIL = re.compile(r"[\w.+-]+@[\w.-]+\.[a-zA-Z]{2,}")
+ 
+@@ -27,19 +95,39 @@
+     return value if value is None or type(value) in (bool, int, float) else type(value).__name__
+ 
+ 
+-def kaydet(metin, kademe, plan, sonuc, sure, *, phase="command"):
+-    """Best effort; a read-only/full disk cannot break a command. Files never leave disk."""
++def kaydet(metin, kademe, plan, sonuc, sure, *, phase="command", pcm=None, kimlik=None):
++    """Best effort local trace; raw audio is explicitly requested and may contain secrets."""
+     try:
+-        root = Path(os.environ.get("LAYA_TRACE_DIR", str(Path.home() / ".local/share/laya/izler")))
+-        root.mkdir(parents=True, mode=0o700, exist_ok=True)
+-        info = root.lstat()
+-        if not stat.S_ISDIR(info.st_mode) or info.st_uid != os.getuid():
+-            return False
+-        root.chmod(0o700)
+-        row = dict(ts=time.time(), metin=metin, kademe=kademe, plan=plan,
+-                   sonuc=sonuc, sure=round(sure, 4), phase=phase)
+-        raw = (json.dumps(temiz(row), ensure_ascii=False, allow_nan=False) + "\n").encode()
++        root = _dizin(Path(os.environ.get("LAYA_TRACE_DIR", str(Path.home() / ".local/share/laya/izler"))))
++        context = _CONTEXT.get()
++        if context:
++            cid, audio, started, goose_available = context
++            kimlik = kimlik or cid
++            pcm = audio if pcm is None else pcm
++            if started is not None:
++                sure = time.monotonic() - started
++        kimlik = kimlik or uuid.uuid4().hex
++        if context and goose_available is False and isinstance(sonuc, dict) and sonuc.get("suggested_tier") in ("T1", "T2", "T3"):
++            sonuc = dict(sonuc, error="goose_unavailable")
++        state, reason = durum(metin, plan, sonuc)
++        row = dict(ts=time.time(), id=kimlik, metin=metin, kademe=kademe, plan=plan,
++                   sonuc=sonuc, sure=round(sure, 4), phase=phase, durum=state, neden=reason)
+         with _LOCK:
++            _budama(root)
++            if pcm is not None and os.environ.get("LAYA_TRACE_AUDIO", "1") == "1":
++                if not isinstance(pcm, bytes) or len(pcm) % 2 or len(pcm) > 16000 * 2 * 120:
++                    raise ValueError("invalid trace PCM")
++                folder = _dizin(root / "ses")
++                folder = _dizin(folder / time.strftime("%Y-%m-%d"))
++                path = folder / (uuid.uuid4().hex + ".wav")
++                fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
++                with os.fdopen(fd, "wb") as f:
++                    with wave.open(f, "wb") as w:
++                        w.setparams((1, 2, 16000, 0, "NONE", ""))
++                        w.writeframes(pcm)
++                row["ses"] = str(path.relative_to(root))
++                row["ses_sure"] = round(len(pcm) / 32000, 3)
++            raw = (json.dumps(temiz(row), ensure_ascii=False, allow_nan=False) + "\n").encode()
+             fd = os.open(root / (time.strftime("%Y-%m-%d") + ".jsonl"),
+                          os.O_WRONLY | os.O_CREAT | os.O_APPEND | os.O_NOFOLLOW | os.O_NONBLOCK, 0o600)
+             with os.fdopen(fd, "ab") as f:
+@@ -48,6 +136,50 @@
+                     return False
+                 os.fchmod(f.fileno(), 0o600)
+                 f.write(raw)
++            _budama(root)
+         return True
+     except (OSError, ValueError, TypeError):
+         return False
++
++
++def ozet(root=None):
++    root = Path(root or os.environ.get("LAYA_TRACE_DIR", str(Path.home() / ".local/share/laya/izler")))
++    rows, feedback, gaps = [], {}, []
++    for path in sorted(root.glob("*.jsonl")):
++        if path.is_symlink():
++            continue
++        for line in path.read_text().splitlines():
++            try:
++                row = json.loads(line)
++            except ValueError:
++                continue
++            if row.get("phase") == "gap":
++                gaps.append(row)
++            elif row.get("phase") == "feedback":
++                feedback[row.get("id")] = row.get("sonuc", {}).get("deger")
++            elif row.get("phase") in ("command", "plan", "execution", "conversation", "missed_wake", "background"):
++                rows.append(row)
++    return dict(toplam=len(rows), kayiplar=gaps,
++        anlasilmayanlar=[r for r in rows if r.get("durum") == "anlaşılmadı"],
++        yanlis_anlasilanlar=[r for r in rows if feedback.get(r.get("id")) == "yanlis"],
++        kacan_uyanislar=[r for r in rows if r.get("phase") == "missed_wake"],
++        kademe_dagilimi=dict(Counter(r.get("kademe") or "yok" for r in rows)))
++
++
++def main():
++    import argparse
++    parser = argparse.ArgumentParser(description="Yerel konuşma günlüğü; yanlış anlama yalnız kullanıcı değerlendirmesidir.")
++    parser.add_argument("islem", choices=("ozet", "degerlendir"))
++    parser.add_argument("id", nargs="?")
++    parser.add_argument("deger", nargs="?", choices=("dogru", "yanlis"))
++    args = parser.parse_args()
++    if args.islem == "ozet":
++        print(json.dumps(ozet(), ensure_ascii=False, indent=2))
++    elif args.id and args.deger:
++        kaydet("", None, [], dict(deger=args.deger), 0, phase="feedback", kimlik=args.id)
++    else:
++        parser.error("degerlendir ID dogru|yanlis")
++
++
++if __name__ == "__main__":
++    main()
+--- a/asistan/oturum.py
++++ b/asistan/oturum.py
+@@ -97,7 +97,7 @@
+             if trace:
+                 from .izler import kaydet
+                 text, tier, plan, started = trace
+-                kaydet(text, tier, plan, {"steps": rows, "dry_run": False},
++                kaydet(text, tier, plan, {"steps": rows, "dry_run": False, "istek_id": uid},
+                        time.monotonic() - started, phase="receipt")
+             return dict(status="idle", id=uid, ok=True, dry_run=True)
+ 
+@@ -110,7 +110,7 @@
+             choice = route(req, result, details=True)
+             selected = None if choice["route"] == "deny" else "T0"
+             kaydet(req.get("text", ""), selected, result.get("plan", []),
+-                   dict(status=result.get("status"), dry_run=not self.gercek, suggested_tier=choice["tier"]),
++                   dict(status=result.get("status"), dry_run=not self.gercek, suggested_tier=choice["tier"], istek_id=result.get("id")),
+                    time.monotonic() - started, phase="execution" if self.gercek else "plan")
+             if istemci and result.get("status") in ("done", "confirm"):
+                 from .izler import temiz
+--- a/asistan/goose_loop.py
++++ b/asistan/goose_loop.py
+@@ -97,7 +97,7 @@
+     def finish(result, job=None):
+         kaydet(req.get("text", ""), decision["tier"],
+                job.sent if job else card.get("plan", []),
+-               dict(status=result.get("status"), error=result.get("error"), dry_run=True,
++               dict(status=result.get("status"), error=result.get("error"), goose=mode == "goose", dry_run=True,
+                     last_tier=job.tier if job else decision["tier"]),
+                time.monotonic() - started)
+         return result
+--- a/asistan/ses_egit.py
++++ b/asistan/ses_egit.py
+@@ -110,4 +110,10 @@
+ 
+ 
+ if __name__ == "__main__":
+-    egit()
++    import sys
++    if "--user" in sys.argv:
++        sys.argv.remove("--user")
++        from .wakeadapt import main
++        main()
++    else:
++        egit()
+--- /dev/null
++++ b/asistan/wakeadapt.py
+@@ -0,0 +1,86 @@
++"""Offline CPU adaptation. Audio/Whisper manifests are local inputs, never uploaded.
++
++Run with the laya venv (torch+onnx). Input JSON: [{start,end}] in seconds,
++reviewed/refined by energy VAD. Recordings must be 16 kHz s16le mono.
++"""
++import argparse
++import json
++import os
++from pathlib import Path
++os.environ['CUDA_VISIBLE_DEVICES'] = ''
++
++
++def fine_tune(model, raw, intervals, output, epochs=16, negatives=()):
++    import numpy as np
++    import onnx
++    from onnx import numpy_helper
++    import torch
++    from torch import nn
++    from .uyandir import LogMel
++    torch.set_num_threads(3)
++    torch.manual_seed(197)
++    rng = np.random.default_rng(197)
++    source = onnx.load(str(model))
++    weights = {v.name: numpy_helper.to_array(v).copy() for v in source.graph.initializer}
++    # The exported checkpoint has BatchNorm folded into the four convolutions.
++    net = nn.Sequential(nn.Conv2d(1,12,5,2,2),nn.ReLU(),nn.Conv2d(12,24,3,2,1),nn.ReLU(),
++        nn.Conv2d(24,32,3,2,1),nn.ReLU(),nn.Conv2d(32,32,3,1,1),nn.ReLU(),nn.Flatten(),nn.Linear(1024,2))
++    nodes = [n for n in source.graph.node if n.op_type in ('Conv','Gemm')]
++    with torch.no_grad():
++        for layer, node in zip([net[i] for i in (0,2,4,6,9)], nodes):
++            layer.weight.copy_(torch.from_numpy(weights[node.input[1]]))
++            layer.bias.copy_(torch.from_numpy(weights[node.input[2]]))
++    x = np.fromfile(raw,dtype='<i2').astype('float32')/32768
++    mel = LogMel()
++    features, labels = [], []
++    def add(end, positive, augment=False):
++        stop = int(end*16000)
++        z = np.zeros(15616,dtype='float32')
++        a,b = max(0,stop-len(z)), min(stop,len(x))
++        if b <= a:return
++        z[-(b-a):] = x[a:b]
++        if augment:
++            z = z*rng.uniform(.65,1.3)+rng.normal(0,rng.uniform(0,.002),len(z)).astype('float32')
++        features.append(mel(z));labels.append(int(positive))
++    for interval in intervals:
++        for _ in range(45):
++            add(interval['end']+rng.uniform(.02,.24),True,True)
++    # Include normal speech, fan, silence and hard non-keyword utterances.
++    for end in np.arange(.98,len(x)/16000,.16):
++        if not any(end > r['start']-.4 and end-1.0 < r['end']+.5 for r in intervals):
++            add(end,False)
++    for sample in negatives:
++        previous = x
++        x = np.fromfile(sample['raw'], dtype='<i2').astype('float32') / 32768
++        for _ in range(160):
++            add(rng.uniform(sample['start'] + .15, sample['end'] + .24), False, True)
++        x = previous
++    X = torch.from_numpy(np.stack(features))[:,None]
++    Y = torch.tensor(labels)
++    opt=torch.optim.AdamW(net.parameters(),lr=.00015,weight_decay=.01)
++    counts=np.bincount(labels,minlength=2)
++    balance=torch.tensor(len(labels)/(2*counts),dtype=torch.float32)
++    for epoch in range(epochs):
++        net.train()
++        for ids in torch.randperm(len(Y)).split(64):
++            opt.zero_grad();loss=nn.functional.cross_entropy(net(X[ids]),Y[ids],weight=balance)
++            loss.backward();opt.step()
++    net.eval()
++    torch.onnx.export(net,X[:1],str(output),dynamo=False,opset_version=17,input_names=['mel'])
++    return dict(seed=197,epochs=epochs,positive_clips=len(intervals),training_windows=counts.tolist(),
++                device='cpu',source=str(model),candidate=str(output))
++
++
++def main():
++    p=argparse.ArgumentParser(description=__doc__)
++    p.add_argument('--model',type=Path,required=True)
++    p.add_argument('--raw',type=Path,required=True)
++    p.add_argument('--labels',type=Path,required=True)
++    p.add_argument('--output',type=Path,required=True)
++    p.add_argument('--epochs',type=int,default=16)
++    p.add_argument('--negatives',type=Path,help='Optional local hard-negative manifest: raw,start,end')
++    a=p.parse_args()
++    print(json.dumps(fine_tune(a.model,a.raw,json.loads(a.labels.read_text()),a.output,a.epochs,json.loads(a.negatives.read_text()) if a.negatives else ()),indent=2))
++
++
++if __name__=='__main__':main()

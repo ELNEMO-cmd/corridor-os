@@ -1,0 +1,31 @@
+#!/bin/bash
+# Four fingers cycle Zorin → Windows → Home, skipping doors that are still booting or shut down.
+# 3 fingers (inner-left|inner-right): inside Zorin, switch Zorin's own workspaces (its cube) with Ctrl+Alt+Left/Right.
+set -u
+dir=${1:-next}
+logger -t corridor-switch -- "touchpad swipe $dir" 2>/dev/null
+wtype=${CORRIDOR_WTYPE:-/usr/bin/wtype}
+cur=$(swaymsg -t get_workspaces | python3 -c 'import json,sys; print(next((w["name"] for w in json.load(sys.stdin) if w["focused"]),""))')
+case $dir in
+    inner-left|inner-right)
+        [[ $cur == zorin ]] || exit 0
+        key=Left; [[ $dir == inner-right ]] && key=Right
+        exec "$wtype" -M ctrl -M alt -k "$key" -m alt -m ctrl ;;
+esac
+order=(zorin windows ultra)
+running=$(jq -er '
+    select(.ok and (.timestamp | type == "number"))
+    | select((now - .timestamp) >= 0 and (now - .timestamp) < 5)
+    | .doors | to_entries
+    | map(select(.value.state == "running" and .value.booted).key) | join(" ")
+' /run/corridor-display/status.json 2>/dev/null)
+i=2; for n in 0 1 2; do [[ ${order[n]} == "$cur" ]] && i=$n; done
+for _ in 1 2 3; do
+    if [[ $dir == next ]]; then i=$(( (i + 1) % 3 )); else i=$(( (i + 2) % 3 )); fi
+    t=${order[i]}
+    [[ $t == ultra || " $running " == *" $t "* ]] && break
+done
+[[ $t != "$cur" ]] || exit 0
+wipe=right
+[[ $dir == next ]] && wipe=left
+exec /usr/lib/corridor/workspace-switch "$wipe" "$t"

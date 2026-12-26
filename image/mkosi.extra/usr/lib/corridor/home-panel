@@ -1,0 +1,1394 @@
+#!/usr/bin/python3
+"""The Corridor OS home workspace."""
+
+import json
+from home_agent_context import agent_context
+import os
+import socket
+import struct
+import sys
+import time
+from datetime import datetime
+from pathlib import Path
+
+
+sys.dont_write_bytecode = True
+from home_preferences import APPEARANCE, effective_preferences, preferences_path, readable_accent, renderer_accent, sync_waybar
+
+
+SWAY_HEADER = struct.Struct("<6sII")
+CORRIDOR = "/usr/lib/corridor/"
+
+
+def host_app_command(executable):
+    return ["/usr/bin/setsid", "--wait", "--", executable]
+
+
+class ActionRunner:
+    """Give each click its own command and route feedback to the latest action."""
+
+    def __init__(self, spawn, process_error, clear_error, show_error):
+        self.spawn = spawn
+        self.process_error = process_error
+        self.clear_error = clear_error
+        self.show_error = show_error
+        self.latest = None
+
+    def begin(self):
+        token = object()
+        self.latest = token
+        self.clear_error()
+        return token
+
+    def run(self, argv, failure, completed=None):
+        token = self.begin()
+
+        def report_failure():
+            if completed:
+                completed(failure)
+            elif token is self.latest:
+                self.show_error(failure)
+
+        try:
+            process = self.spawn(argv)
+        except self.process_error:
+            report_failure()
+            return False
+
+        def check_exit(child, result):
+            try:
+                child.wait_check_finish(result)
+            except self.process_error:
+                report_failure()
+            else:
+                if completed:
+                    completed(None)
+
+        process.wait_check_async(None, check_exit)
+        return True
+
+
+def workspace_visible(workspaces):
+    in_door = any(item.get("focused") and item.get("name") in ("zorin", "windows") for item in workspaces)
+    return not in_door and any(item.get("name") == "ultra" and item.get("visible") for item in workspaces)
+
+
+def workspace_fullscreen(tree, workspace):
+    def blocked(node, current=None):
+        if node.get("type") == "workspace":
+            current = node.get("name")
+        mode = node.get("fullscreen_mode", 0)
+        if mode == 2 or (mode == 1 and current == workspace and node.get("type") != "workspace"):
+            return True
+        return any(blocked(child, current) for group in ("nodes", "floating_nodes") for child in node.get(group, ()))
+
+    return blocked(tree)
+
+
+def read_text(path):
+    try:
+        return path.read_text().strip()
+    except OSError:
+        return ""
+
+
+def parse_cpu(line):
+    fields = line.split()
+    if not fields or fields[0] != "cpu" or len(fields) < 5:
+        return None
+    try:
+        counts = [int(field) for field in fields[1:9]]
+    except ValueError:
+        return None
+    if any(count < 0 for count in counts):
+        return None
+    # guest and guest_nice duplicate time accounted for by user and nice.
+    idle = sum(counts[3:5])
+    return sum(counts), idle
+
+
+def cpu_percent(previous, current):
+    if previous is None or current is None:
+        return None
+    total, idle = (new - old for old, new in zip(previous, current))
+    if total <= 0 or idle < 0 or idle > total:
+        return None
+    return round(100 * (total - idle) / total)
+
+
+def parse_memory(text):
+    totals = {}
+    for line in text.splitlines():
+        key, _, value = line.partition(":")
+        if key in ("MemTotal", "MemAvailable"):
+            fields = value.split()
+            if len(fields) != 2 or not (fields[0].isascii() and fields[0].isdecimal()) or fields[1] != "kB":
+                return None
+            totals[key] = int(fields[0])
+    total = totals.get("MemTotal", 0)
+    available = totals.get("MemAvailable")
+    if available is None or not 0 <= available <= total or total == 0:
+        return None
+    return total - available, total
+
+
+def parse_temperature(text):
+    try:
+        value = int(text)
+    except ValueError:
+        return None
+    return round(value / 1000) if -40_000 <= value <= 150_000 else None
+
+
+def parse_battery(capacity, status):
+    if capacity.isascii() and capacity.isdecimal() and 0 <= int(capacity) <= 100:
+        return f"{int(capacity)}% · {status}" if status in (
+            "Charging", "Discharging", "Full", "Not charging",
+        ) else f"{int(capacity)}%"
+    return "Unavailable"
+
+
+def parse_profile(text):
+    return {
+        "low-power": "Power saver", "power": "Power saver", "powersave": "Power saver",
+        "quiet": "Quiet", "cool": "Cool", "balanced": "Balanced",
+        "balance_power": "Balanced (power saver)", "balance_performance": "Balanced (performance)",
+        "balanced-performance": "Balanced (performance)", "performance": "Performance",
+    }.get(text, "Unavailable")
+
+
+def temperature_paths():
+    for hwmon in Path("/sys/class/hwmon").glob("hwmon*"):
+        if read_text(hwmon / "name") in ("k10temp", "coretemp"):
+            yield hwmon / "temp1_input"
+    for zone in Path("/sys/class/thermal").glob("thermal_zone*"):
+        if read_text(zone / "type") in ("x86_pkg_temp", "cpu-thermal", "cpu_thermal"):
+            yield zone / "temp"
+
+
+CSS_PATH = Path(__file__).with_name("home-panel.css")
+
+
+def run_panel():
+    # The layer-shell Wayland shim needs to load before GTK. Keep it local to
+    # Home so its app launches and system helpers inherit the normal environment.
+    preload = os.environ.get("LD_PRELOAD", "").split()
+    layer_enabled = "libgtk4-layer-shell.so.0" in preload
+    if layer_enabled:
+        preload.remove("libgtk4-layer-shell.so.0")
+        if preload:
+            os.environ["LD_PRELOAD"] = " ".join(preload)
+        else:
+            os.environ.pop("LD_PRELOAD")
+    # Keep software-only sessions lightweight. On the kiosk's Radeon, GTK can
+    # composite the short panel transforms and crossfades through OpenGL.
+    if "GSK_RENDERER" not in os.environ:
+        os.environ["GSK_RENDERER"] = "gl" if any(Path("/dev/dri").glob("renderD*")) else "cairo"
+
+    import ctypes
+    import gi
+    import threading
+
+    gi.require_version("Gtk", "4.0")
+    gi.require_foreign("cairo")
+    gi.require_version("Gdk", "4.0")
+    gi.require_version("Graphene", "1.0")
+    gi.require_version("Gsk", "4.0")
+    from gi.repository import Gdk, Gio, GLib, Gsk, Gtk
+    from home_doors import DoorBar, DoorMenus, DoorTrigger, DOORS
+    if layer_enabled:
+        gi.require_version("Gtk4LayerShell", "1.0")
+        from gi.repository import Gtk4LayerShell
+
+    from home_agent import AgentCard, HomeSurface
+    from home_apps import AppCatalog, Library, app_icon
+    from home_controls import Controls, button as panel_button, control_row, flyout
+    from home_levels import Levels, query
+    from home_settings import fetch_settings
+    from home_glass import Backdrop, GlassBox, glass_popover
+    from home_layout import HomeLayout
+    from home_motion import MotionBin, PressGlow, origin_in_native
+    from home_osd import LevelOSD
+    from home_widgets import action, clear, column, ellipsize, icon, label, lazy_popover, surface
+
+    def activate(app):
+        if app.get_windows():
+            return
+
+        gtk = Gtk.Settings.get_default()
+        gtk.set_property("gtk-error-bell", False)
+        gtk.set_property("gtk-enable-event-sounds", False)
+        gtk.set_property("gtk-enable-input-feedback-sounds", False)
+        if gtk.find_property("gtk-interface-color-scheme") is not None:
+            gtk.set_property("gtk-interface-color-scheme", Gtk.InterfaceColorScheme.DARK)
+        else:
+            gtk.set_property("gtk-application-prefer-dark-theme", True)
+        window = Gtk.ApplicationWindow(application=app, title="Corridor OS", decorated=False)
+        window.add_css_class("home-window")
+        desktop_layer = layer_enabled and Gtk4LayerShell.is_supported()
+        if desktop_layer:
+            Gtk4LayerShell.init_for_window(window)
+            Gtk4LayerShell.set_namespace(window, "corridor-home")
+            Gtk4LayerShell.set_layer(window, Gtk4LayerShell.Layer.BOTTOM)
+            for edge in (Gtk4LayerShell.Edge.TOP, Gtk4LayerShell.Edge.BOTTOM,
+                         Gtk4LayerShell.Edge.LEFT, Gtk4LayerShell.Edge.RIGHT):
+                Gtk4LayerShell.set_anchor(window, edge, True)
+            Gtk4LayerShell.set_keyboard_mode(window, Gtk4LayerShell.KeyboardMode.ON_DEMAND)
+        else:
+            window.maximize()
+        provider = Gtk.CssProvider()
+        Gtk.StyleContext.add_provider_for_display(
+            window.get_display(), provider, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION,
+        )
+        preferences = window.corridor_preferences = effective_preferences()
+        backdrop = window.corridor_glass = Backdrop(window, preferences)
+        default_accent = preferences["accent"] or renderer_accent()
+        css = CSS_PATH.read_text(encoding="utf-8")
+        active = True
+        host_doors_available = not os.environ.get("SWAYSOCK")
+        door_menus = DoorMenus()
+        door_menus.watch_window(window)
+        door_bar = None
+        layout = agent = None
+
+        home_keyboard = False
+        keyboard_available = False
+
+        def sync_keyboard():
+            nonlocal home_keyboard
+            if not desktop_layer:
+                return
+            wanted = (active and keyboard_available and not (door_bar and door_bar.keyboard)
+                      and not (agent and agent.overlay_window and agent.overlay_window.get_visible()))
+            if wanted == home_keyboard:
+                return
+            home_keyboard = wanted
+            # Sway grants exclusive keyboard focus only on the top layers.
+            # Promote the launcher only when Home has no host window to cover.
+            Gtk4LayerShell.set_layer(window, Gtk4LayerShell.Layer.TOP if wanted else Gtk4LayerShell.Layer.BOTTOM)
+            Gtk4LayerShell.set_keyboard_mode(
+                window, Gtk4LayerShell.KeyboardMode.EXCLUSIVE if wanted else Gtk4LayerShell.KeyboardMode.ON_DEMAND)
+
+        trim = getattr(ctypes.CDLL(None), "malloc_trim", None)
+        if trim is not None:
+            trim.argtypes = [ctypes.c_size_t]
+        trim_source = None
+
+        def compact_after_panels():
+            nonlocal trim_source
+            if trim is None:
+                return
+            if trim_source is not None:
+                GLib.source_remove(trim_source)
+
+            def compact():
+                nonlocal trim_source
+                trim_source = None
+                trim(0)
+                return GLib.SOURCE_REMOVE
+
+            # Give GTK time to release the last render buffer. This is a
+            # one-shot after a full panel or workspace closes.
+            trim_source = GLib.timeout_add(800, compact, priority=GLib.PRIORITY_LOW)
+
+        def stop_compaction(*_):
+            if trim_source is not None:
+                GLib.source_remove(trim_source)
+
+        app.connect("shutdown", stop_compaction)
+
+        def sync_motion():
+            reduced = preferences["reduce_motion"] or not active
+            gtk.set_property("gtk-enable-animations", not preferences["reduce_motion"])
+            window.corridor_motion_suspended = not active
+            if agent is not None:
+                agent.sync_motion()
+            if reduced:
+                window.add_css_class("reduced-motion")
+            else:
+                window.remove_css_class("reduced-motion")
+            if door_bar:
+                door_bar.window.set_css_classes(
+                    ["door-bar", "reduced-motion"] if preferences["reduce_motion"] else ["door-bar"])
+
+        def apply_style():
+            accent = preferences["accent"] or default_accent
+            alpha = 0.81 + (preferences["widget_opacity"] - 20) * 0.0016
+            provider.load_from_string(css + f"""
+@define-color accent {readable_accent(accent)};
+@define-color glass rgba(11, 17, 26, {alpha});
+@define-color glass_bottom rgba(7, 11, 18, {min(0.98, alpha + 0.12)});
+@define-color settings_glass rgba(12, 17, 26, {max(0.84, alpha)});
+""")
+
+        def apply_preferences(changes):
+            preferences.update(changes)
+            if "accent" in changes or "widget_opacity" in changes:
+                apply_style()
+                backdrop.invalidate()
+            if "reduce_motion" in changes:
+                sync_motion()
+            if "home_layout" in changes and layout is not None:
+                close_popovers()
+                layout.change(preferences["home_layout"])
+                for widget in (day, time_row, date):
+                    widget.set_halign(Gtk.Align.CENTER if preferences["home_layout"] == "minimal" else Gtk.Align.START)
+                backdrop.invalidate()
+                if pages.get_visible_child_name() == "home" and active:
+                    layout.play()
+            if agent is not None and "agent_visible" in changes:
+                agent.set_visible(preferences["agent_visible"])
+            backdrop.update()
+            if "accent" in changes or "reduce_motion" in changes:
+                try:
+                    sync_waybar(preferences["accent"], preferences["reduce_motion"])
+                except OSError:
+                    return "Saved. The bar will update when the session restarts."
+            return ""
+
+        preference_monitors = []
+
+        def preferences_changed(_watch, _file, _other, event):
+            if event not in (Gio.FileMonitorEvent.CHANGES_DONE_HINT, Gio.FileMonitorEvent.RENAMED,
+                             Gio.FileMonitorEvent.MOVED_IN, Gio.FileMonitorEvent.DELETED):
+                return
+            refreshed = effective_preferences()
+            changes = {key: value for key, value in refreshed.items() if preferences[key] != value}
+            if changes:
+                apply_preferences(changes)
+                if settings_page is not None:
+                    settings_page.sync_appearance()
+                    if "agent_visible" in changes:
+                        settings_page.sync_agent()
+
+        for path in (APPEARANCE, preferences_path()):
+            try:
+                monitor = Gio.File.new_for_path(str(path)).monitor_file(Gio.FileMonitorFlags.WATCH_MOVES, None)
+                monitor.connect("changed", preferences_changed)
+                preference_monitors.append(monitor)
+            except GLib.Error:
+                pass
+
+        app.connect("shutdown", lambda *_: [monitor.cancel() for monitor in preference_monitors])
+        apply_style()
+        sync_motion()
+        pages = Gtk.Stack(hhomogeneous=False, vhomogeneous=False)
+        home_surface = HomeSurface()
+        pages.set_hexpand(True)
+        home_surface.append(pages)
+        layers = Gtk.Overlay(child=home_surface)
+        PressGlow(layers)
+        window.set_child(layers)
+        osd = LevelOSD(layers)
+        backdrop.track(osd.panel)
+        landing = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        pages.add_named(landing, "home")
+        settings_page = library = library_motion = None
+        catalog = AppCatalog()
+        levels = Levels(app, lambda title, level: osd.show(title, min(level.percent, 100), level.muted)
+                        if active else None, fetch_settings)
+        controls = Controls(app, levels)
+
+        def cancel_close():
+            if isinstance(panel := pages.get_visible_child(), MotionBin):
+                panel.stop()
+
+        def return_home():
+            panel = pages.get_visible_child()
+            if not isinstance(panel, MotionBin) or panel.on_finish is not None:
+                return
+            focus = apps_button if panel is library_motion else settings_button
+
+            def finish():
+                pages.set_visible_child_name("home")
+                focus.grab_focus()
+                compact_after_panels()
+                if active:
+                    refresh_stats()
+
+            panel.play(leaving=True, done=finish)
+
+        def show_settings(name, trigger=None):
+            nonlocal settings_page
+            origin = origin_in_native(trigger or settings_button)
+            close_popovers()
+            cancel_close()
+            if settings_page is None:
+                from home_settings import Settings
+                settings_page = Settings(preferences, apply_preferences, return_home, levels.brightness,
+                                         agent.clear_history, agent.change_mode, agent.apply_style, agent.change_wake)
+                pages.add_named(MotionBin(settings_page), "settings")
+                backdrop.track(settings_page)
+            entering = pages.get_visible_child_name() != "settings"
+            settings_page.open(name)
+            pages.set_visible_child_name("settings")
+            if entering:
+                pages.get_visible_child().anchor = origin
+                pages.get_visible_child().play()
+            settings_page.nav[name].grab_focus()
+            GLib.idle_add(settings_page.refresh_once)
+
+        def show_library():
+            nonlocal library, library_motion
+            origin = origin_in_native(apps_button)
+            close_popovers()
+            cancel_close()
+            if library is None:
+                library = Library(catalog, launch_app, return_home)
+                library_motion = MotionBin(library)
+                pages.add_named(library_motion, "apps")
+                backdrop.track(library)
+            else:
+                library.refresh()
+            if pages.get_visible_child_name() != "apps":
+                pages.set_visible_child_name("apps")
+                library_motion.anchor = origin
+                library_motion.play()
+            library.focus_search()
+
+        hero = GlassBox(orientation=Gtk.Orientation.VERTICAL, glass_radius=30)
+        hero.add_css_class("hero")
+        backdrop.track(hero)
+        day = label("", "hero-day")
+        hero.append(day)
+        day.set_halign(Gtk.Align.START)
+        time_row = Gtk.Box(spacing=16, halign=Gtk.Align.START)
+        hero.append(time_row)
+        clock = label("", "hero-clock")
+        time_row.append(clock)
+        date = Gtk.MenuButton(halign=Gtk.Align.START, tooltip_text="Open calendar")
+        date.add_css_class("date-button")
+        date_detail = Gtk.Box(spacing=11)
+        date_text = label("", "hero-date")
+        date_detail.append(date_text)
+        date_detail.append(icon("x-office-calendar-symbolic", 16))
+        date.set_child(date_detail)
+        hero.append(date)
+
+        def create_calendar():
+            calendar = Gtk.Calendar()
+            popover = glass_popover(calendar, x=30)
+            popover.connect("map", lambda _: calendar.select_day(GLib.DateTime.new_now_local()))
+            return popover
+
+        lazy_popover(date, create_calendar)
+        system = surface("system-card", 17)
+        system_head = Gtk.Box(spacing=9)
+        system_head.append(icon("computer-symbolic", 19))
+        system_head.append(label("System", "widget-title", hexpand=True))
+        profile = ellipsize(label("", "profile"), 23)
+        system_head.append(profile)
+        system.append(system_head)
+
+        def meter(name):
+            group = column(8)
+            row = Gtk.Box(spacing=10)
+            row.append(label(name, "metric-name", hexpand=True))
+            reading = label("—", "metric-value")
+            row.append(reading)
+            group.append(row)
+            track = Gtk.ProgressBar()
+            group.append(track)
+            system.append(group)
+            return reading, track
+
+        cpu_value, cpu_meter = meter("Processor")
+        memory_value, memory_meter = meter("Memory")
+        sub_stats = Gtk.Box(spacing=14, homogeneous=True)
+        sub_stats.add_css_class("sub-stats")
+        system.append(sub_stats)
+        temperature, charge = label("—", "metric-reading"), label("—", "metric-reading")
+        for value, name in ((temperature, "CPU temp"), (charge, "Battery")):
+            stat = column(5)
+            stat.append(value)
+            stat.append(label(name, "metric-name"))
+            sub_stats.append(stat)
+
+        quick = surface("quick-card", 12)
+        quick_header = Gtk.Box(spacing=8)
+        quick_header.append(label("Quick controls", "widget-title", hexpand=True))
+        quick.append(quick_header)
+        tiles = Gtk.Box(spacing=8, homogeneous=True)
+        quick.append(tiles)
+        error = ellipsize(label(style="notice-error", halign=Gtk.Align.CENTER, visible=False), 72)
+        error_timeout = None
+
+        def clear_error():
+            nonlocal error_timeout
+            if error_timeout is not None:
+                GLib.source_remove(error_timeout)
+            error_timeout = None
+            error.set_visible(False)
+
+        def show_error(message):
+            nonlocal error_timeout
+            clear_error()
+            error.set_label(message)
+            error.set_visible(True)
+
+            def expire():
+                nonlocal error_timeout
+                error_timeout = None
+                error.set_visible(False)
+                return GLib.SOURCE_REMOVE
+
+            error_timeout = GLib.timeout_add_seconds(5, expire)
+
+        actions = ActionRunner(lambda argv: Gio.Subprocess.new(argv, Gio.SubprocessFlags.NONE),
+                               GLib.Error, clear_error, show_error)
+
+        def tile_content(symbol, title, caption):
+            item = column(6, halign=Gtk.Align.START)
+            image = icon(symbol, 21)
+            image.set_halign(Gtk.Align.START)
+            item.append(image)
+            item.append(label(title, "quick-name"))
+            value = ellipsize(label(caption, "quick-value"), 13)
+            item.append(value)
+            return item, image, value
+
+        def settings_request(payload, done):
+            def send():
+                response = fetch_settings(payload)
+                GLib.idle_add(done, response)
+            threading.Thread(target=send, daemon=True).start()
+
+        def power_panel():
+            return controls.power(settings_request, lambda: show_settings("power"), battery)
+
+        wifi_body, _, wifi_status = tile_content("network-wireless-symbolic", "Wi-Fi", "Networks")
+        wifi = Gtk.MenuButton(child=wifi_body, tooltip_text="Choose a Wi-Fi network")
+        lazy_popover(wifi, controls.wifi)
+        sound_body, sound_icon, sound_status = tile_content("audio-volume-high-symbolic", "Audio", "—")
+        sound = Gtk.MenuButton(child=sound_body, tooltip_text="Audio output, volume and mute")
+        lazy_popover(sound, controls.audio)
+        display_body, _, _ = tile_content("display-brightness-symbolic", "Controls", "Display + more")
+        display = Gtk.MenuButton(child=display_body, tooltip_text="Brightness, Bluetooth and night light")
+        lazy_popover(display, lambda: controls.quick_settings(lambda: show_popover(wifi), power_panel))
+        for button in (wifi, sound, display):
+            button.add_css_class("quick-tile")
+            tiles.append(button)
+        notifications = Gtk.MenuButton(halign=Gtk.Align.END, tooltip_text="Open notifications")
+        notifications.set_child(icon("preferences-system-notifications-symbolic", 18))
+        notifications.add_css_class("text-button")
+        lazy_popover(notifications, controls.notifications)
+        quick_header.append(notifications)
+
+        def close_popovers(keep=None):
+            door_menus.close()
+            for trigger in (date, wifi, sound, display, notifications, system_more, details_button):
+                if trigger is not keep:
+                    trigger.popdown()
+
+        def show_popover(trigger):
+            cancel_close()
+            pages.set_visible_child_name("home")
+            close_popovers(trigger)
+            current = trigger.get_popover()
+            if current is not None and current.get_mapped():
+                current.dismiss()
+            else:
+                trigger.popup()
+
+        media = surface("media-card", 8, visible=False)
+        media.append(action("Now playing", "audio-x-generic-symbolic", 18))
+        track = ellipsize(label("", "widget-title"), 36)
+        media.append(track)
+        artist = ellipsize(label("", "quiet"), 43)
+        media.append(artist)
+
+        shelf = column(13, halign=Gtk.Align.CENTER, valign=Gtk.Align.END)
+        shelf.add_css_class("shelf")
+        shelf.append(error)
+        dock = GlassBox(spacing=4, halign=Gtk.Align.CENTER, glass_radius=25)
+        dock.add_css_class("dock")
+        shelf.append(dock)
+        for panel in (system, quick, media, dock):
+            backdrop.track(panel)
+        launch_source = None
+        launching_desktop = False
+        launched_desktops = set()
+
+        def launch_app(app_id):
+            nonlocal launch_source, launching_desktop
+            if launch_source is not None or launching_desktop or not active:
+                return
+            entry = catalog.apps[app_id]
+            in_library = pages.get_visible_child_name() == "apps"
+            if in_library:
+                library.opening(app_id)
+
+            title = entry.get_display_name()
+            message = f"Could not open {title}."
+
+            def finish(desktop=None):
+                nonlocal launching_desktop
+                launching_desktop = False
+
+                def failed():
+                    if desktop:
+                        launched_desktops.discard(desktop)
+                        switch_back(desktop)
+                    if in_library:
+                        library.notice.set_label(message)
+                    else:
+                        show_error(message)
+
+                if Path(entry.get_executable()).name == "alacritty":
+                    started = actions.run(host_app_command(CORRIDOR + "terminal"), message,
+                                          lambda error: failed() if error else None)
+                elif app_id == "brave-browser.desktop":
+                    # Brave may already be running on another host desktop.
+                    started = actions.run([entry.get_executable(), "--new-window"], message,
+                                          lambda error: failed() if error else None)
+                else:
+                    actions.begin()
+                    try:
+                        context = window.get_display().get_app_launch_context()
+                        started = entry.launch([], context)
+                    except GLib.Error:
+                        started = False
+                if started:
+                    try:
+                        catalog.used(app_id)
+                    except OSError:
+                        show_error("The app opened. Recent apps could not be saved.")
+                    if in_library and pages.get_visible_child_name() == "apps":
+                        library.notice.set_label("")
+                        return_home()
+                else:
+                    failed()
+
+            def launch():
+                nonlocal launch_source, launching_desktop
+                launch_source = None
+                if not os.environ.get("SWAYSOCK"):
+                    finish()
+                    return GLib.SOURCE_REMOVE
+                launching_desktop = True
+
+                def moved(name):
+                    nonlocal launching_desktop
+                    if name and name.isascii() and name.isdecimal():
+                        launched_desktops.add(name)
+                        finish(name)
+                    else:
+                        launching_desktop = False
+                        if in_library:
+                            library.notice.set_label("Could not open a host desktop.")
+                        else:
+                            show_error("Could not open a host desktop.")
+
+                query([CORRIDOR + "host-desktop", "open-app"], moved)
+                return GLib.SOURCE_REMOVE
+
+            if in_library and gtk.get_property("gtk-enable-animations"):
+                launch_source = GLib.timeout_add(125, launch)
+            else:
+                launch()
+
+        def dock_button(parent, title, glyph, tooltip):
+            body = column(8, halign=Gtk.Align.CENTER)
+            glyph.add_css_class("dock-icon")
+            body.append(glyph)
+            body.append(ellipsize(Gtk.Label(label=title, css_classes=["dock-label"]), 12))
+            item = Gtk.Button(child=body, tooltip_text=tooltip)
+            item.add_css_class("dock-button")
+            parent.append(item)
+            return item
+
+        apps_button = dock_button(dock, "Apps", icon("view-app-grid-symbolic", 24), "Browse host apps (Super+Space)")
+        apps_button.connect("clicked", lambda _: show_library())
+        pinned = Gtk.Box(spacing=4)
+        pin_scroll = Gtk.ScrolledWindow(child=pinned, hscrollbar_policy=Gtk.PolicyType.AUTOMATIC,
+                                       vscrollbar_policy=Gtk.PolicyType.NEVER, propagate_natural_width=True,
+                                       max_content_width=810)
+        dock.append(pin_scroll)
+
+        def sync_pins():
+            clear(pinned)
+            for app_id in catalog.pins:
+                app_entry = catalog.apps[app_id]
+                title = {"Alacritty.desktop": "Terminal", "brave-browser.desktop": "Brave"}.get(
+                    app_id, app_entry.get_display_name())
+                button = dock_button(pinned, title, app_icon(app_entry, 25), f"Open {title}")
+                button.connect("clicked", lambda _, app_id=app_id: launch_app(app_id))
+            pin_scroll.set_visible(bool(catalog.pins))
+
+        catalog.on_pins_changed = sync_pins
+        sync_pins()
+        settings_button = dock_button(dock, "Settings", icon("emblem-system-symbolic", 24),
+                                      "Appearance, display, devices and power")
+        settings_button.connect("clicked", lambda _: show_settings("appearance"))
+        shortcuts = dock_button(dock, "Shortcuts", icon("input-keyboard-symbolic", 24),
+                                "Keyboard and touchpad shortcuts")
+        shortcuts.connect("clicked", lambda item: show_settings("shortcuts", item))
+
+        details = flyout("System", "computer-symbolic")
+        compact_stats = column(8)
+        details.append(compact_stats)
+        details_button = Gtk.MenuButton(tooltip_text="System status", direction=Gtk.ArrowType.UP)
+        details_body = column(8, halign=Gtk.Align.CENTER)
+        details_glyph = icon("computer-symbolic", 24)
+        details_glyph.add_css_class("dock-icon")
+        details_body.append(details_glyph)
+        details_body.append(Gtk.Label(label="System", css_classes=["dock-label"]))
+        details_button.set_child(details_body)
+        details_button.add_css_class("system-dock-button")
+        details_button.set_popover(glass_popover(details, y=-8))
+        details_button.get_popover().set_position(Gtk.PositionType.TOP)
+        details.append(panel_button("Power settings", "battery-symbolic",
+                                    lambda _: details_button.get_popover().dismiss(lambda: show_settings("power"))))
+        dock.append(details_button)
+
+        def system_details():
+            body = flyout("System details", "computer-symbolic")
+            popover = glass_popover(body, x=-16)
+            for title, symbol, reading in (
+                ("Processor", "computer-symbolic", cpu_value),
+                ("Memory", "drive-harddisk-symbolic", memory_value),
+                ("CPU temperature", "temperature-symbolic", temperature),
+                ("Battery", "battery-symbolic", charge),
+                ("Power mode", "power-profile-balanced-symbolic", profile),
+            ):
+                value = label(reading.get_label(), "flyout-value")
+                body.append(control_row(title, symbol, detail=value))
+
+                def watch(*_, reading=reading, value=value):
+                    value.set_label(reading.get_label() or "—")
+
+                def attach(item, reading=reading, watch=watch):
+                    token = reading.connect("notify::label", watch)
+
+                    def detach(popup):
+                        reading.disconnect(token)
+                        popup.disconnect(unmap)
+                    unmap = item.connect("unmap", detach)
+                    watch(reading)
+                popover.connect("map", attach)
+            for title, symbol, page in (("Devices", "input-gaming-symbolic", "devices"),
+                                        ("Power settings", "battery-symbolic", "power")):
+                body.append(panel_button(title, symbol,
+                                         lambda _, page=page: popover.dismiss(lambda: show_settings(page))))
+            return popover
+
+        system_more = Gtk.MenuButton(tooltip_text="System details", icon_name="view-more-symbolic",
+                                     css_classes=["text-button"])
+        lazy_popover(system_more, system_details)
+        system_head.append(system_more)
+
+
+        doors = surface("door-card", 10, halign=Gtk.Align.START)
+        doors.append(label("Doors", "widget-title"))
+        entries = Gtk.Box(spacing=8, homogeneous=True)
+        doors.append(entries)
+        def plain_door_click(door, inline=False):
+            title = DOORS[door][0] if door in DOORS else "both doors"
+            completed = None
+            if inline:
+                generation = door_menus.snapshot.get("doors", {}).get(door, {}).get("generation")
+                door_menus.pending.add(door)
+                door_menus.feedback[door] = (generation, f"Opening {title}…", False)
+                door_menus.refresh()
+
+                def completed(error):
+                    door_menus.pending.discard(door)
+                    door_menus.feedback[door] = (generation, error or "", bool(error))
+                    door_menus.refresh()
+
+            actions.run([CORRIDOR + "door-button", "open", door], f"Could not open {title}.", completed)
+
+        def import_settings():
+            if not active:
+                actions.run([CORRIDOR + "home-popover", "import-zorin"], "Could not open Import from Zorin.")
+            else:
+                show_settings("import")
+
+        home_doors = {}
+        for door in DOORS:
+            home_doors[door] = DoorTrigger(
+                door_menus, door, plain_door_click, import_settings,
+                lambda: host_doors_available and active and pages.get_visible_child_name() == "home")
+            entries.append(home_doors[door])
+        if desktop_layer:
+            door_bar = DoorBar(Gtk4LayerShell, app, preferences, door_menus, plain_door_click, import_settings,
+                               sync_keyboard)
+
+        def refresh_doors():
+            for door, trigger in home_doors.items():
+                entry = door_menus.snapshot.get("doors", {}).get(door, {})
+                state = entry.get("state")
+                busy = state in ("starting", "stopping") or (state == "running" and not entry.get("booted"))
+                if busy:
+                    trigger.button.add_css_class("door-pulsing")
+                    trigger.button.set_tooltip_text("Powering off…" if state == "stopping" else "Powering on…")
+                else:
+                    trigger.button.remove_css_class("door-pulsing")
+                    trigger.button.set_tooltip_text(None)
+            if door_bar:
+                door_bar.update()
+
+        door_menus.changed = refresh_doors
+        refresh_doors()
+        backdrop.track(doors)
+
+        agent = AgentCard()
+        agent.on_desktop = launched_desktops.add
+        agent.on_levels = levels.brightness.refresh
+        app.connect("shutdown", agent.stop_voice)
+        app.connect("shutdown", lambda *_: agent.clear_pending())
+        window.connect("map", agent.ensure_wake)
+        agent.set_visible(preferences["agent_visible"])
+        layers.add_overlay(agent.edge)
+        if desktop_layer:
+            agent.attach_overlay(app, Gtk4LayerShell).connect("notify::visible", lambda *_: sync_keyboard())
+        else:
+            layers.add_overlay(agent.layer)
+        layers.add_overlay(agent.top)
+        agent.ensure_wake()
+        agent.sync_privacy()
+        pages.connect("notify::visible-child", lambda *_: agent.close()
+                      if agent.overlay_window is None and agent.layer.get_visible() else None)
+        backdrop.track(agent)
+        layout = HomeLayout(landing, hero, system, quick, media, doors, shelf, compact_stats,
+                            details_button, agent, backdrop.invalidate)
+        layout.change(preferences["home_layout"])
+        for widget in (day, time_row, date):
+            widget.set_halign(Gtk.Align.CENTER if preferences["home_layout"] == "minimal" else Gtk.Align.START)
+
+        def key_pressed(_controller, key, _keycode, modifiers):
+            if key == Gdk.KEY_F8 and (agent.get_visible() or agent.wake_enabled) and not modifiers & (
+                    Gdk.ModifierType.ALT_MASK | Gdk.ModifierType.CONTROL_MASK | Gdk.ModifierType.SHIFT_MASK):
+                if agent.voice:
+                    agent.toggle_voice()
+                    return True
+            if key == Gdk.KEY_Escape and agent.voice_state:
+                return agent.escape()
+            current = door_menus.current
+            if key == Gdk.KEY_Escape and current is not None:
+                current.block_hover = current.over_button
+                current.close()
+                return True
+            if (key in (Gdk.KEY_k, Gdk.KEY_K) and modifiers & Gdk.ModifierType.CONTROL_MASK
+                    and pages.get_visible_child_name() == "home" and agent.get_visible()):
+                close_popovers()
+                agent.open()
+                return True
+            if agent.layer.get_visible():
+                return agent.key_pressed(key, modifiers)
+            close = key == Gdk.KEY_F4 and modifiers & Gdk.ModifierType.ALT_MASK
+            focused = window.get_focus()
+            in_popup = focused is not None and isinstance(focused.get_native(), Gtk.Popover)
+            if (pages.get_visible_child_name() == "home" and agent.get_visible() and not in_popup
+                    and current is None and not modifiers & (Gdk.ModifierType.CONTROL_MASK
+                        | Gdk.ModifierType.ALT_MASK | Gdk.ModifierType.SUPER_MASK)):
+                # Plain typing on Home opens Laya; text fields and popovers
+                # retain their own input and all modified shortcuts stay intact.
+                text_focus = focused
+                while text_focus is not None and not isinstance(text_focus, Gtk.Editable):
+                    text_focus = text_focus.get_parent()
+                char = Gdk.keyval_to_unicode(key)
+                if text_focus is None and char and chr(char).isprintable() and not chr(char).isspace():
+                    if agent.key_pressed(key, modifiers):
+                        close_popovers()
+                        return True
+            if pages.get_visible_child_name() != "home" and (close or (key == Gdk.KEY_Escape and not in_popup)):
+                return_home()
+                return True
+            return False
+
+        keys = Gtk.EventControllerKey(propagation_phase=Gtk.PropagationPhase.CAPTURE)
+        keys.connect("key-pressed", key_pressed)
+        window.add_controller(keys)
+        window.connect("close-request", lambda *_: True)
+
+        def show_osd(_action, argument):
+            title, percent, muted = argument.unpack()
+            if active and title in ("Brightness", "Volume") and 0 <= percent <= 100:
+                osd.show(title, percent, muted)
+
+        osd_action = Gio.SimpleAction.new("level-osd", GLib.VariantType.new("(sib)"))
+        osd_action.connect("activate", show_osd)
+        app.add_action(osd_action)
+
+        for name, callback in (
+            ("quick-settings", lambda: show_popover(display)),
+            ("wifi", lambda: show_popover(wifi)),
+            ("audio", lambda: show_popover(sound)),
+            ("system-details", lambda: show_popover(system_more)),
+            ("system-popover", lambda: show_popover(details_button)),
+            ("notifications", lambda: show_popover(notifications)),
+            ("calendar", lambda: show_popover(date)),
+            ("brightness-changed", levels.brightness.refresh),
+            ("close-settings", return_home), ("apps", show_library),
+            ("host-terminal", lambda: launch_app("Alacritty.desktop") if "Alacritty.desktop" in catalog.apps else
+             actions.run([CORRIDOR + "terminal"], "Could not open Terminal.")),
+            ("host-browser", lambda: launch_app("brave-browser.desktop") if "brave-browser.desktop" in catalog.apps else
+             actions.run(["/usr/bin/brave-browser", "--force-renderer-accessibility", "--new-window"], "Could not open Brave.")),
+            ("focus-doors", lambda: door_bar.focus() if door_bar else None),
+            ("show-agent", agent.open),
+            *((name, lambda name=page: show_settings(name)) for name, page in (
+                ("settings", "appearance"), ("display", "display"), ("power", "power"), ("devices", "devices"),
+                ("zorin-recovery", "zorin-recovery"), ("import-zorin", "import"), ("shortcuts", "shortcuts"),
+            )),
+        ):
+            command = Gio.SimpleAction.new(name, None)
+            command.connect("activate", lambda *_args, callback=callback: callback())
+            app.add_action(command)
+
+        window_surface = None
+        suspended = getattr(Gdk.ToplevelState, "SUSPENDED", 0)
+        previous_cpu = None
+        clock_source = stats_source = None
+        battery = next((path for path in Path("/sys/class/power_supply").glob("*")
+                        if read_text(path / "type") == "Battery" and read_text(path / "scope") != "Device"), None)
+        sensors = tuple(temperature_paths())
+        profile_path = Path("/sys/firmware/acpi/platform_profile")
+        last_controls = 0
+        mpris_available = False
+        media_started = False
+
+        def set_text(widget, value):
+            if widget.get_label() != value:
+                widget.set_label(value)
+
+        def audio_value(level):
+            muted = level is not None and level.muted
+            sound.set_sensitive(level is not None)
+            sound_icon.set_from_icon_name("audio-volume-muted-symbolic" if muted else "audio-volume-high-symbolic")
+            set_text(sound_status, "Unavailable" if level is None else "Muted" if muted else f"{level.percent}%")
+            if muted:
+                sound.add_css_class("muted")
+            else:
+                sound.remove_css_class("muted")
+
+        levels.audio.listen(audio_value)
+        levels.audio.listen(lambda level: osd.update("Volume", level))
+        levels.brightness.listen(lambda level: osd.update("Brightness", level))
+        mute_click = Gtk.GestureClick(button=3)
+        mute_click.connect("released", lambda *_: levels.audio.set("mute"))
+        sound.add_controller(mute_click)
+
+        def refresh_media():
+            nonlocal media_started
+            if not mpris_available or media_started or not active:
+                return
+            media_started = True
+
+            def display_media(output):
+                nonlocal media_started
+                media_started = False
+                fields = (output or "").split("\t", 2)
+                playing = len(fields) == 3 and fields[0] == "Playing" and bool(fields[1])
+                media.set_visible(playing and mpris_available)
+                if playing:
+                    set_text(track, fields[1])
+                    set_text(artist, fields[2])
+                    artist.set_visible(bool(fields[2]))
+
+            query(["playerctl", "metadata", "--format", "{{status}}\t{{title}}\t{{artist}}"], display_media)
+
+        def media_list(connection, result):
+            nonlocal mpris_available
+            try:
+                names, = connection.call_finish(result).unpack()
+            except GLib.Error:
+                return
+            mpris_available = any(name.startswith("org.mpris.MediaPlayer2.") for name in names)
+            if not mpris_available:
+                media.set_visible(False)
+            refresh_media()
+
+        def list_players(connection, *_):
+            connection.call("org.freedesktop.DBus", "/org/freedesktop/DBus", "org.freedesktop.DBus",
+                            "ListNames", None, GLib.VariantType.new("(as)"),
+                            Gio.DBusCallFlags.NONE, 800, None, media_list)
+
+        if (connection := app.get_dbus_connection()) is not None:
+            def player_changed(bus, *arguments):
+                if arguments[-1].unpack()[0].startswith("org.mpris.MediaPlayer2."):
+                    list_players(bus)
+
+            subscription = connection.signal_subscribe(
+                "org.freedesktop.DBus", "org.freedesktop.DBus", "NameOwnerChanged", "/org/freedesktop/DBus",
+                None, Gio.DBusSignalFlags.NONE, player_changed,
+            )
+            app.connect("shutdown", lambda *_: connection.signal_unsubscribe(subscription))
+            list_players(connection)
+
+        def refresh_stats():
+            nonlocal previous_cpu, last_controls
+            current_page = pages.get_visible_child_name()
+            if current_page != "home":
+                if current_page == "settings" and settings_page is not None:
+                    settings_page.refresh()
+                return GLib.SOURCE_CONTINUE
+            try:
+                with Path("/proc/stat").open() as counters:
+                    current = parse_cpu(counters.readline())
+            except OSError:
+                current = None
+            cpu = cpu_percent(previous_cpu, current)
+            previous_cpu = current
+            set_text(cpu_value, f"{cpu}%" if cpu is not None else "—")
+            fraction = (cpu or 0) / 100
+            if fraction != cpu_meter.get_fraction():
+                cpu_meter.set_fraction(fraction)
+            memory = parse_memory(read_text(Path("/proc/meminfo")))
+            set_text(memory_value, f"{memory[0] / (1 << 20):.1f} / {memory[1] / (1 << 20):.1f} GiB" if memory else "—")
+            fraction = round(memory[0] / memory[1], 2) if memory else 0
+            if fraction != memory_meter.get_fraction():
+                memory_meter.set_fraction(fraction)
+            temp = next((value for path in sensors if (value := parse_temperature(read_text(path))) is not None), None)
+            set_text(temperature, f"{temp}°" if temp is not None else "—")
+            charge_text = parse_battery(read_text(battery / "capacity"), read_text(battery / "status")) if battery else "Unavailable"
+            set_text(charge, charge_text.partition(" ")[0] if charge_text != "Unavailable" else "—")
+            charge.set_tooltip_text(charge_text)
+            mode = parse_profile(read_text(profile_path))
+            set_text(profile, mode)
+            profile.set_visible(mode != "Unavailable")
+            if time.monotonic() - last_controls >= 8:
+                last_controls = time.monotonic()
+                query(["nmcli", "radio", "wifi"], lambda value: set_text(
+                    wifi_status, {"enabled": "Networks", "disabled": "Off"}.get(value, "Unavailable")))
+            refresh_media()
+            return GLib.SOURCE_CONTINUE
+
+        def clock_tick():
+            nonlocal clock_source
+            now = datetime.now()
+            set_text(clock, now.strftime("%H:%M"))
+            set_text(day, now.strftime("%A"))
+            set_text(date_text, f"{now:%B} {now.day}")
+            clock_source = GLib.timeout_add(60_000 - time.time_ns() // 1_000_000 % 60_000, clock_tick)
+            return GLib.SOURCE_REMOVE
+
+        def sync_timers(*_):
+            nonlocal clock_source, stats_source, previous_cpu, last_controls, launch_source
+            visible = window.get_mapped() and active
+            if not desktop_layer and window_surface is not None and window_surface.get_state() & suspended:
+                visible = False
+            if visible and clock_source is None:
+                layout.play()
+                levels.brightness.refresh()
+                clock_tick()
+                refresh_stats()
+                stats_source = GLib.timeout_add_seconds(5, refresh_stats)
+            elif not visible and clock_source is not None:
+                osd.hide()
+                if isinstance(panel := pages.get_visible_child(), MotionBin):
+                    panel.stop(finish=True)
+                close_popovers()
+                if launch_source is not None:
+                    GLib.source_remove(launch_source)
+                    launch_source = None
+                    library.notice.set_label("")
+                GLib.source_remove(clock_source)
+                GLib.source_remove(stats_source)
+                clock_source = stats_source = previous_cpu = None
+                last_controls = 0
+                compact_after_panels()
+
+        request_geometry = lambda *_: None
+        switch_back = lambda *_: None
+
+        def mapped(*_):
+            nonlocal window_surface
+            if window_surface is None:
+                window_surface = window.get_surface()
+                if isinstance(window.get_renderer(), Gsk.CairoRenderer):
+                    window.add_css_class("software-renderer")
+                if not desktop_layer:
+                    window_surface.connect("notify::state", sync_timers)
+                window_surface.connect("notify::width", lambda *_: request_geometry())
+                window_surface.connect("notify::height", lambda *_: request_geometry())
+            sync_timers()
+            request_geometry()
+
+        window.connect("map", mapped)
+        window.connect("unmap", sync_timers)
+
+        # Sway keeps surfaces mapped across workspace changes. Sleep off Home.
+        socket_path = os.environ.get("SWAYSOCK")
+        if socket_path:
+            sway = socket.socket(socket.AF_UNIX)
+            sway.settimeout(0.2)
+            pending = bytearray()
+            focused_workspace = None
+            host_key_mode = False
+            fullscreen = True
+            return_if_empty = False
+
+            def switch_back(name):
+                if focused_workspace == name:
+                    sway_send(0, b"workspace --no-auto-back-and-forth ultra; mode default")
+
+            def set_host_doors(allowed):
+                nonlocal host_doors_available
+                host_doors_available = allowed
+                if not allowed:
+                    door_menus.close()
+                if door_bar:
+                    door_bar.set_allowed(allowed)
+
+            def sync_host_doors():
+                set_host_doors(focused_workspace not in (None, "zorin", "windows") and host_key_mode and not fullscreen)
+
+            def sway_send(kind, payload=b""):
+                sway.sendall(SWAY_HEADER.pack(b"i3-ipc", len(payload), kind) + payload)
+
+            def request_geometry(*_):
+                if agent.overlay_window is not None or door_bar or (active and window.get_mapped()):
+                    try:
+                        sway_send(4)
+                    except OSError:
+                        pass
+
+            def sway_events(_fd, _condition):
+                nonlocal active, focused_workspace, host_key_mode, fullscreen, return_if_empty, keyboard_available
+                try:
+                    data = sway.recv(65536)
+                    if data:
+                        pending.extend(data)
+                        while len(pending) >= SWAY_HEADER.size:
+                            magic, length, kind = SWAY_HEADER.unpack_from(pending)
+                            if magic != b"i3-ipc" or length > 1 << 20:
+                                raise ValueError("Invalid Sway event")
+                            end = SWAY_HEADER.size + length
+                            if len(pending) < end:
+                                break
+                            payload = pending[SWAY_HEADER.size:end]
+                            del pending[:end]
+                            if kind == 1:
+                                previous = active
+                                workspaces = json.loads(payload)
+                                active = workspace_visible(workspaces)
+                                focused_workspace = next((ws["name"] for ws in workspaces if ws.get("focused")), None)
+                                backdrop.set_active(active)
+                                if active != previous:
+                                    sync_motion()
+                                    if not active:
+                                        keyboard_available = False
+                                        sync_keyboard()
+                                    if desktop_layer:
+                                        window.set_visible(active)
+                                sync_timers()
+                                if focused_workspace in ("zorin", "windows"):
+                                    set_host_doors(False)
+                                request_geometry()
+                            elif kind == 4:
+                                tree = json.loads(payload)
+                                fullscreen = workspace_fullscreen(tree, focused_workspace)
+                                agent.set_context(*agent_context(tree, focused_workspace))
+                                sync_host_doors()
+                                if active:
+                                    if desktop_layer:
+                                        backdrop.place_layer(tree, window.get_surface())
+                                    else:
+                                        backdrop.place(tree)
+                                for output in tree.get("nodes", ()):
+                                    for ws in output.get("nodes", ()):
+                                        name = ws.get("name")
+                                        empty = not (ws.get("nodes") or ws.get("floating_nodes"))
+                                        if name == "ultra":
+                                            keyboard_available = empty and focused_workspace == name and host_key_mode
+                                            sync_keyboard()
+                                        if return_if_empty and empty and name in launched_desktops:
+                                            launched_desktops.discard(name)
+                                            switch_back(name)
+                                return_if_empty = False
+                            elif kind == 12 or kind == (1 << 31) | 2:
+                                host_key_mode = json.loads(payload).get("name" if kind == 12 else "change") == "default"
+                                sync_host_doors()
+                                request_geometry()
+                            elif kind == 1 << 31:
+                                event = json.loads(payload)
+                                if event.get("change") == "empty":
+                                    launched_desktops.discard((event.get("current") or {}).get("name"))
+                                set_host_doors(False)
+                                sway_send(1)
+                            elif kind == (1 << 31) | 3:
+                                event = json.loads(payload)
+                                change = event.get("change")
+                                if change in ("close", "move") and launched_desktops:
+                                    return_if_empty = True
+                                if change in ("new", "move", "fullscreen_mode", "close", "floating", "focus"):
+                                    request_geometry()
+                            elif kind == (1 << 31) | 1:
+                                request_geometry()
+                        return GLib.SOURCE_CONTINUE
+                except (OSError, ValueError):
+                    pass
+                sway.close()
+                set_host_doors(False)
+                active = True
+                backdrop.set_active(True)
+                sync_motion()
+                window.set_visible(True)
+                sync_timers()
+                return GLib.SOURCE_REMOVE
+
+            try:
+                sway.connect(socket_path)
+                sway_send(2, b'["workspace","window","output","mode"]')
+                sway_send(1)
+                sway_send(12)
+            except OSError:
+                sway.close()
+            else:
+                active = False
+                backdrop.set_active(False)
+                sync_motion()
+                flags = GLib.IO_IN | GLib.IO_HUP | GLib.IO_ERR
+                GLib.io_add_watch(sway.fileno(), GLib.PRIORITY_DEFAULT, flags, sway_events)
+
+        window.set_visible(active or not desktop_layer)
+
+    application = Gtk.Application(application_id="org.corridor.Home")
+    application.connect("activate", activate)
+    return application.run(sys.argv)
+
+
+def self_test():
+    import unittest
+    from tempfile import TemporaryDirectory
+    from unittest.mock import patch
+
+    class ActivationTest(unittest.TestCase):
+        def test_repeat_and_interleave_commands_through_spawn_and_exit_failures(self):
+            class Child:
+                def wait_check_async(self, _cancellable, callback):
+                    self.complete = callback
+
+                def wait_check_finish(self, success):
+                    self.completed = True
+                    if not success:
+                        raise OSError("exit")
+
+            def spawn(argv):
+                requests.append(argv)
+                if argv == ["missing"]:
+                    raise OSError("spawn")
+                child = Child()
+                children.append(child)
+                return child
+
+            requests, children, messages = [], [], []
+            runner = ActionRunner(spawn, OSError, messages.clear, messages.append)
+            runner.run(["missing"], "Start failed")
+            self.assertEqual(messages, ["Start failed"])
+            runner.run(["same"], "Previous action failed")
+            runner.run(["same"], "Current action failed")
+            children[0].complete(children[0], False)
+            self.assertEqual(messages, [])
+            children[1].complete(children[1], False)
+            self.assertEqual(messages, ["Current action failed"])
+            runner.run(["same"], "Retry failed")
+            runner.run(["another"], "Another action failed")
+            for child in children[2:]:
+                child.complete(child, True)
+            self.assertEqual(requests, [["missing"], ["same"], ["same"], ["same"], ["another"]])
+            self.assertTrue(all(child.completed for child in children))
+            self.assertEqual(messages, [])
+
+        def test_host_app_launches_repeatedly_in_new_sessions(self):
+            import subprocess
+
+            with TemporaryDirectory() as directory:
+                executable = Path(directory) / "test app"
+                executable.write_text('#!/bin/sh\nprintf "%s\\n" "$$"\nexec ps -o sid= -p "$$"\n')
+                executable.chmod(0o700)
+                pids = []
+                for _ in range(2):
+                    output = subprocess.check_output(host_app_command(str(executable)), text=True, timeout=5)
+                    pid, session = map(int, output.split())
+                    self.assertEqual(pid, session)
+                    self.assertNotEqual(session, os.getsid(0))
+                    pids.append(pid)
+                self.assertNotEqual(*pids)
+
+    class SystemParserTest(unittest.TestCase):
+        def test_cpu_ignores_duplicate_guest_fields(self):
+            first = parse_cpu("cpu  100 0 50 850 0 0 0 0 42 17")
+            second = parse_cpu("cpu  110 0 55 905 5 0 0 0 52 17")
+            self.assertEqual(first, (1000, 850))
+            self.assertEqual(cpu_percent(first, second), 20)
+            self.assertIsNone(cpu_percent(first, first))
+            self.assertIsNone(cpu_percent(second, first))
+            self.assertIsNone(parse_cpu("cpu0 100 0 50 850"))
+            self.assertIsNone(parse_cpu("cpu 100 bad 50 850"))
+
+        def test_available_memory(self):
+            self.assertEqual(parse_memory("SwapTotal: 7 kB\nMemTotal: 8192 kB\nMemAvailable: 6000 kB"), (2192, 8192))
+            self.assertIsNone(parse_memory("MemTotal: 10 kB\nMemAvailable: 11 kB"))
+            self.assertIsNone(parse_memory("MemTotal: 10 kB"))
+            self.assertIsNone(parse_memory("MemTotal: ² kB"))
+
+        def test_temperature_charge_and_profile(self):
+            self.assertEqual(parse_temperature("47700"), 48)
+            self.assertIsNone(parse_temperature("477000"))
+            self.assertIsNone(parse_temperature(""))
+            self.assertEqual(parse_battery("81", "Charging"), "81% · Charging")
+            self.assertEqual(parse_battery("80", "Discharging"), "80% · Discharging")
+            self.assertEqual(parse_battery("101", "Unknown"), "Unavailable")
+            self.assertEqual(parse_profile("low-power"), "Power saver")
+            self.assertEqual(parse_profile("performance"), "Performance")
+            self.assertEqual(parse_profile(""), "Unavailable")
+
+        def test_workspaces(self):
+            self.assertTrue(workspace_visible([{"name": "ultra", "visible": True}]))
+            self.assertFalse(workspace_visible([{"name": "zorin", "visible": True}]))
+            self.assertFalse(workspace_visible([{"name": "ultra", "visible": True},
+                                                {"name": "zorin", "visible": True, "focused": True}]))
+
+        def test_fullscreen_is_scoped_to_the_focused_workspace(self):
+            guest = {"fullscreen_mode": 1}
+            desktop = {"type": "workspace", "name": "ultra", "fullscreen_mode": 1}
+            tree = {"nodes": [desktop, {"type": "workspace", "name": "windows", "nodes": [guest]}]}
+            self.assertFalse(workspace_fullscreen(tree, "ultra"))
+            self.assertTrue(workspace_fullscreen(tree, "windows"))
+            guest["fullscreen_mode"] = 2
+            self.assertTrue(workspace_fullscreen(tree, "ultra"))
+
+        def test_managed_preferences_overlay_legacy_values(self):
+            from home_preferences import preferences_path
+
+            with TemporaryDirectory() as directory, patch.dict(os.environ, {"XDG_CONFIG_HOME": directory}):
+                legacy = preferences_path()
+                legacy.parent.mkdir()
+                legacy.write_text('effect = "orbit"\ntransition_ms = 280\n')
+                managed = Path(directory) / "preferences.json"
+                managed.write_text('{"accent":"#8ddbd6","transition_ms":420,"widget_opacity":74}')
+                with patch("home_preferences.APPEARANCE", managed):
+                    self.assertEqual(effective_preferences()["effect"], "orbit")
+                    self.assertEqual(effective_preferences()["transition_ms"], 420)
+                    self.assertEqual(effective_preferences()["widget_opacity"], 74)
+
+        def test_invalid_visual_choices_fall_back_and_reduced_keeps_style(self):
+            from home_preferences import motion_style
+
+            with TemporaryDirectory() as directory, patch.dict(os.environ, {"XDG_CONFIG_HOME": directory}):
+                managed = Path(directory) / "preferences.json"
+                with patch("home_preferences.APPEARANCE", managed):
+                    managed.write_text('{"motion_style":"slide","home_layout":"grid","widget_opacity":10}')
+                    preferences = effective_preferences()
+                    self.assertEqual(preferences["home_layout"], "classic")
+                    self.assertEqual(motion_style(preferences), "calm")
+                    self.assertEqual(preferences["widget_opacity"], 20)
+                    managed.write_text('{"motion_style":"glass","reduce_motion":true,"home_layout":"dashboard"}')
+                    preferences = effective_preferences()
+                    self.assertEqual(preferences["home_layout"], "dashboard")
+                    self.assertEqual(motion_style(preferences), "reduced")
+                    preferences["reduce_motion"] = False
+                    self.assertEqual(motion_style(preferences), "glass")
+
+    suite = unittest.TestSuite(unittest.defaultTestLoader.loadTestsFromTestCase(case)
+                               for case in (ActivationTest, SystemParserTest))
+    sys.exit(not unittest.TextTestRunner().run(suite).wasSuccessful())
+
+
+if __name__ == "__main__":
+    if sys.argv[1:] == ["--self-test"]:
+        self_test()
+    else:
+        sys.exit(run_panel())

@@ -1,0 +1,10 @@
+[Unit]
+Description=Load the signed webcam driver missing from the image
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/bin/bash %h/.local/share/corridor-local/camera/load.sh
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,5 @@
+[Unit]
+Description=Corridor graphical session (lets desktop portals start)
+BindsTo=graphical-session.target
+Wants=graphical-session-pre.target
+After=graphical-session-pre.target

@@ -1,0 +1,22 @@
+[Unit]
+Description=Corridor door supervisor (corridord)
+Requires=corridor-door-taps.service
+After=local-fs.target systemd-tmpfiles-setup.service corridor-door-taps.service
+
+[Service]
+UMask=0007
+StandardError=journal
+# Door QEMUs run in sibling cgroups for resource weights, CPU isolation and Zorin's memory guard.
+Delegate=cpu io cpuset memory
+DelegateSubgroup=supervisor
+ExecStart=/usr/bin/corridord /usr/share/corridor/examples/um5606.toml
+# Cover uncatchable exits while respecting the daemon lock.
+ExecStopPost=-/usr/bin/flock -n /run/corridor/daemon.lock /usr/bin/rm -f /run/corridor-display/status.json /run/corridor-display/door-status.changed
+Restart=on-failure
+# On stop only corridord gets SIGTERM; it powers the guests down itself (QEMU would die on SIGTERM).
+KillMode=mixed
+TimeoutStopSec=120s
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target

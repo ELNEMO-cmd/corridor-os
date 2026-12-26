@@ -1,0 +1,60 @@
+#!/usr/bin/python3
+"""Share one toggleable Wi-Fi chooser across the desktop's entry points."""
+
+import os
+from pathlib import Path
+import signal
+import subprocess
+
+from gi.repository import Gio, GLib
+
+
+class WifiPicker(Gio.Application):
+    def __init__(self):
+        super().__init__(application_id="org.corridor.WifiPicker")
+        self.worker = None
+        self.closing = False
+        self.reopen = False
+
+    def do_startup(self):
+        Gio.Application.do_startup(self)
+        GLib.unix_signal_add(GLib.PRIORITY_DEFAULT, signal.SIGTERM, self.stop)
+
+    def do_activate(self):
+        if self.closing:
+            self.reopen = not self.reopen
+        elif self.worker is None:
+            self.open()
+        else:
+            self.stop()
+
+    def open(self):
+        menu = Path(__file__).with_name("wifi-picker-menu")
+        self.worker = subprocess.Popen([menu], stdin=subprocess.DEVNULL, start_new_session=True)
+        self.hold()
+        GLib.child_watch_add(GLib.PRIORITY_DEFAULT, self.worker.pid, self.finished)
+
+    def stop(self):
+        self.reopen = False
+        if self.worker is not None and not self.closing:
+            self.closing = True
+            try:
+                # The menu may be in a scan, a password prompt, or a connection request.
+                os.killpg(self.worker.pid, signal.SIGTERM)
+            except ProcessLookupError:
+                pass
+        return GLib.SOURCE_CONTINUE
+
+    def finished(self, _pid, status):
+        # GLib reaped this child, so Popen should use the collected status.
+        self.worker.returncode = os.waitstatus_to_exitcode(status)
+        self.worker = None
+        self.closing = False
+        if self.reopen:
+            self.reopen = False
+            self.open()
+        self.release()
+
+
+if __name__ == "__main__":
+    raise SystemExit(WifiPicker().run(None))

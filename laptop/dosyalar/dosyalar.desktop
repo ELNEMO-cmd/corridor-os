@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=Dosyalar
+Name[tr]=Dosyalar
+Comment=Dosyaları ve klasörleri yönetin
+Keywords=files;dosya;klasör;
+Exec=/usr/bin/python3 -B /home/kullanici/.local/share/corridor-local/dosyalar/dosyalar.py %U
+Icon=inode-directory
+Terminal=false
+Categories=System;FileTools;FileManager;
+MimeType=inode/directory;
+StartupWMClass=org.corridor.Dosyalar
+StartupNotify=true

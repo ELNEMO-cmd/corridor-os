@@ -1,0 +1,8 @@
+#!/bin/bash
+set -eu
+case ${1:-} in
+    quick-settings|notifications|calendar|settings|devices|power|shortcuts|zorin-recovery|import-zorin) ;;
+    *) exit 2 ;;
+esac
+swaymsg -q 'workspace --no-auto-back-and-forth ultra; mode default'
+exec gapplication action org.corridor.Home "$1"

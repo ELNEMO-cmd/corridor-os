@@ -1,0 +1,14 @@
+[Unit]
+Description=Corridor small coordinator CPU candidate (experimental, not activated)
+
+[Service]
+Type=simple
+EnvironmentFile=%h/.config/corridor/hibrit-coordinator.env
+ExecStart=%h/.local/opt/corridor-vision/llama-server --model ${COORDINATOR_MODEL} --alias laya-tools --device none --n-gpu-layers 0 --no-op-offload --ctx-size 4096 --parallel 1 --threads 16 --threads-batch 16 --host 127.0.0.1 --port 8021 --jinja --reasoning off --reasoning-budget 0 --offline --cache-ram 256 --no-webui
+Nice=5
+Restart=on-failure
+NoNewPrivileges=yes
+UMask=0077
+
+[Install]
+WantedBy=default.target

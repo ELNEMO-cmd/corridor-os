@@ -1,0 +1,2 @@
+/* Not fully transparent: GTK never maps a surface without content, and the fade-in starts from nothing. */
+window.overview { background: rgba(0,0,0,.01); }

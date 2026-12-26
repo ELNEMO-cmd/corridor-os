@@ -1,0 +1,12 @@
+[Unit]
+Description=Corridor door DHCP
+Requires=corridor-door-taps.service
+After=corridor-door-taps.service systemd-resolved.service
+
+[Service]
+ExecStart=/usr/lib/corridor/door-net dhcp
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Claude Code
+Comment=Open Claude Code in a terminal
+Exec=/usr/lib/corridor/claude-code-terminal
+TryExec=/usr/bin/claude
+Icon=utilities-terminal
+Terminal=false
+Categories=Development;

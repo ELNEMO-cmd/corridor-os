@@ -1,0 +1,149 @@
+{
+  "transition-duration": 150,
+  "exclusive": false,
+  "on-sigusr1": "show",
+  "on-sigusr2": "hide",
+  "layer": "top",
+  "position": "top",
+  "height": 47,
+  "margin-top": 8,
+  "margin-left": 13,
+  "margin-right": 13,
+  "spacing": 6,
+  "modules-left": [
+    "group/host"
+  ],
+  "modules-right": [
+    "group/status"
+  ],
+  "sway/workspaces": {
+    "all-outputs": true,
+    "disable-scroll": true,
+    "disable-auto-back-and-forth": true,
+    "format": "{icon}",
+    "format-icons": {
+      "high-priority-named": [
+        "ultra"
+      ],
+      "ultra": "Home"
+    },
+    "custom-sort": [
+      "ultra"
+    ],
+    "ignore-workspaces": [
+      "^(?!ultra$|[1-9][0-9]*$).+"
+    ],
+    "persistent-workspaces": {
+      "ultra": []
+    }
+  },
+  "clock": {
+    "interval": 60,
+    "format": "{:%H:%M}",
+    "tooltip-format": "{:%A, %d %B %Y}\n<tt>{calendar}</tt>",
+    "on-click": "/usr/lib/corridor/home-popover calendar"
+  },
+  "custom/mode": {
+    "exec": "test -p /run/corridor-eco-session/launch && echo Ultra",
+    "interval": 10,
+    "tooltip": false
+  },
+  "network": {
+    "interval": 30,
+    "format": "Network",
+    "format-linked": "Connecting",
+    "format-disabled": "Wi-Fi off",
+    "format-wifi": "  {essid}",
+    "format-ethernet": "  Wired",
+    "format-disconnected": "Offline",
+    "max-length": 26,
+    "tooltip": false,
+    "on-click": "/usr/lib/corridor/wifi-picker"
+  },
+  "pulseaudio": {
+    "format": "  {volume}%",
+    "format-muted": "Muted",
+    "on-scroll-up": "/usr/lib/corridor/volume up",
+    "on-scroll-down": "/usr/lib/corridor/volume down",
+    "tooltip": false,
+    "on-click": "/usr/lib/corridor/volume mute"
+  },
+  "battery": {
+    "interval": 30,
+    "states": {
+      "warning": 25,
+      "critical": 12
+    },
+    "format": "{icon}  {capacity}%",
+    "format-charging": "  {capacity}%",
+    "format-icons": [
+      "",
+      "",
+      "",
+      "",
+      ""
+    ],
+    "tooltip": true,
+    "on-click": "/usr/lib/corridor/power-menu",
+    "tooltip-format": "{capacity}% · {timeTo}\nClick for power modes"
+  },
+  "custom/menu": {
+    "format": "Corridor",
+    "tooltip-format": "Corridor menu",
+    "on-click": "/usr/lib/corridor/corridor-menu",
+    "interval": "once",
+    "exec-on-event": false
+  },
+  "custom/desktop-add": {
+    "format": "+",
+    "tooltip-format": "New host desktop",
+    "on-click": "/usr/lib/corridor/host-desktop new",
+    "interval": "once",
+    "exec-on-event": false
+  },
+  "custom/controls": {
+    "format": "Settings",
+    "tooltip-format": "Open Home Settings",
+    "interval": "once",
+    "on-click": "/usr/lib/corridor/home-popover settings",
+    "exec-on-event": false
+  },
+  "custom/notifications": {
+    "exec": "/usr/lib/corridor/notification-pill",
+    "return-type": "json",
+    "interval": 5,
+    "on-click": "/usr/lib/corridor/home-popover notifications",
+    "on-click-right": "makoctl mode -t do-not-disturb",
+    "escape": true
+  },
+  "reload_style_on_change": true,
+  "group/host": {
+    "orientation": "horizontal",
+    "modules": [
+      "custom/menu",
+      "sway/workspaces",
+      "custom/desktop-add",
+      "custom/ajan"
+    ]
+  },
+  "group/status": {
+    "orientation": "horizontal",
+    "modules": [
+      "custom/mode",
+      "network",
+      "pulseaudio",
+      "battery",
+      "custom/notifications",
+      "custom/controls",
+      "clock"
+    ]
+  },
+  "custom/ajan": {
+    "format": "●  Ajan",
+    "tooltip-format": "Yaz ya da konuş (Ctrl Super J)\nKonuşma tuşu: Copilot ya da Ctrl Super Boşluk",
+    "interval": "once",
+    "on-click": "gapplication action org.corridor.Home show-agent",
+    "on-click-right": "gapplication action org.corridor.Home talk",
+    "exec-on-event": false
+  }
+}

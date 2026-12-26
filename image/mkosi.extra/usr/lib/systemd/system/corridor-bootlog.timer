@@ -1,0 +1,9 @@
+[Unit]
+Description=Save Corridor boot diagnostics 2 minutes after boot
+
+[Timer]
+OnBootSec=120
+Unit=corridor-bootlog@late.service
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,8 @@
+[corridor-brave]
+name=Brave Browser stable
+baseurl=https://brave-browser-rpm-release.s3.brave.com/$basearch
+enabled=1
+gpgcheck=1
+repo_gpgcheck=1
+gpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-corridor-brave
+includepkgs=brave-browser,brave-keyring

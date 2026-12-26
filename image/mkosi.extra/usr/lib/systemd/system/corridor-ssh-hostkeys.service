@@ -1,0 +1,14 @@
+[Unit]
+Description=Save the sshd host keys to the Corridor state partition
+ConditionPathIsMountPoint=/run/corridor/ssh-host-keys
+After=sshd-keygen.target
+Before=sshd.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+# Copy only the files the state partition lacks, so a saved identity is never replaced.
+ExecStart=/bin/sh -c 'for f in /etc/ssh/ssh_host_*_key /etc/ssh/ssh_host_*_key.pub; do [ -f "$$f" ] && [ ! -L "$$f" ] || continue; [ -e "/run/corridor/ssh-host-keys/$${f##*/}" ] || install -m 0600 -o 0 -g 0 "$$f" "/run/corridor/ssh-host-keys/$${f##*/}"; done'
+
+[Install]
+WantedBy=multi-user.target

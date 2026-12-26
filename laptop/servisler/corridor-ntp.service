@@ -1,0 +1,12 @@
+[Unit]
+Description=Start NTP time sync at boot (image ships systemd-timesyncd disabled; wrong clock after power loss breaks TLS/Tailscale)
+After=network-online.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/bin/sudo -n /usr/bin/systemctl start systemd-timesyncd.service
+ExecStart=/usr/bin/sudo -n /usr/bin/timedatectl set-ntp true
+
+[Install]
+WantedBy=default.target

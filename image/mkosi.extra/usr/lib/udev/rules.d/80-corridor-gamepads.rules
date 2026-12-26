@@ -1,0 +1,5 @@
+# USB mode changes may replace interfaces or bind a different input driver without a fresh plug.
+ACTION=="add|remove|change", SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", RUN+="/usr/bin/touch /run/corridor/usb-gamepads.changed"
+ACTION=="add|bind", SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_interface", RUN+="/usr/bin/touch /run/corridor/usb-gamepads.changed"
+ACTION=="add", SUBSYSTEM=="input", KERNEL=="event*", SUBSYSTEMS=="usb", RUN+="/usr/bin/touch /run/corridor/usb-gamepads.changed"
+ACTION=="add", SUBSYSTEM=="hidraw", SUBSYSTEMS=="usb", RUN+="/usr/bin/touch /run/corridor/usb-gamepads.changed"

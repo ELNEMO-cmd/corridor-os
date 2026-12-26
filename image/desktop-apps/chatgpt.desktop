@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=ChatGPT (Codex)
+Comment=ChatGPT and Codex desktop
+Exec=/usr/bin/chatgpt %U
+TryExec=/usr/bin/chatgpt
+Icon=chatgpt
+Terminal=false
+Categories=Development;Office;

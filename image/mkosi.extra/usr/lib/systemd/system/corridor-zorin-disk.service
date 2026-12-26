@@ -1,0 +1,15 @@
+[Unit]
+Description=Corridor Zorin door composite disk from state/zorin
+ConditionPathIsDirectory=/run/corridor/zorin
+After=systemd-udevd.service systemd-modules-load.service systemd-tmpfiles-setup.service
+Before=corridord.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+UMask=0077
+ExecStartPre=/usr/sbin/modprobe -a loop dm_mod
+ExecStart=/usr/lib/corridor/zorin-disk
+
+[Install]
+WantedBy=multi-user.target

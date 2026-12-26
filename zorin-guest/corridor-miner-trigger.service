@@ -1,0 +1,10 @@
+[Unit]
+Description=Start the configured Corridor guest miner
+ConditionVirtualization=vm
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/corridor-miner event
+
+[Install]
+WantedBy=multi-user.target

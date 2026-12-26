@@ -1,0 +1,116 @@
+#!/bin/bash
+set -eu
+
+theme=/usr/share/corridor/ultra
+export XDG_RUNTIME_DIR="/run/user/$(id -u)"
+socket_record="${RUNTIME_DIRECTORY:?}/sway-ipc"
+
+# This key list is shared by setup and cleanup. Signal the session shell so
+# terminals, the launcher and its children stay in the eco service cgroup.
+bindings=(
+    "Return exec /usr/bin/kill -USR1 $$"
+    # Launcher on the Copilot key (it sends Super+Shift+F23) instead of Super+D.
+    "Shift+F23 exec /usr/bin/kill -USR2 $$"
+    "q exec /usr/lib/corridor/close-host-window"
+    "Left focus left"
+    "Down focus down"
+    "Up focus up"
+    "Right focus right"
+    "f fullscreen toggle"
+)
+for workspace in {1..5}; do
+    bindings+=("$workspace workspace number $workspace"
+               "Shift+$workspace move container to workspace number $workspace")
+done
+
+if [[ ${1:-} == stop ]]; then
+    # ExecStopPost runs after swayidle and the other clients are gone. Use the
+    # original socket so cleanup never changes a replacement compositor.
+    [[ -s "$socket_record" ]] || exit 0
+    export SWAYSOCK
+    read -r SWAYSOCK < "$socket_record"
+    [[ -S "$SWAYSOCK" ]] || exit 0
+
+    commands=(
+        'output * power on'
+        'default_border none'
+        'default_floating_border normal 2'
+        'gaps inner 0'
+        'gaps inner all set 0'
+        'client.focused #4c7899 #285577 #ffffff #2e9ef4 #285577'
+        'client.focused_inactive #333333 #5f676a #ffffff #484e50 #5f676a'
+        'client.unfocused #333333 #222222 #888888 #292d2e #222222'
+        'client.urgent #2f343a #900000 #ffffff #900000 #900000'
+    )
+    for binding in "${bindings[@]}"; do
+        commands+=("unbindsym --no-repeat Mod4+${binding%% *}")
+    done
+    printf -v batch '%s; ' "${commands[@]}"
+    exec /usr/bin/swaymsg -q -- "$batch"
+fi
+
+# The kiosk user has one compositor and one Wayland socket.
+for socket in "$XDG_RUNTIME_DIR"/wayland-*; do
+    if [[ -S "$socket" ]]; then
+        export WAYLAND_DISPLAY="${socket##*/}"
+        break
+    fi
+done
+: "${WAYLAND_DISPLAY:?Corridor sway has no Wayland socket}"
+for socket in "$XDG_RUNTIME_DIR"/sway-ipc."$(id -u)".*.sock; do
+    if [[ -S "$socket" ]] && /usr/bin/swaymsg -q -s "$socket" -t get_version; then
+        export SWAYSOCK="$socket"
+        break
+    fi
+done
+: "${SWAYSOCK:?Corridor sway has no IPC socket}"
+
+commands=(
+    'workspace ultra'
+    'mode default'
+    'default_border pixel 2'
+    'default_floating_border pixel 2'
+    'gaps inner 7'
+    'gaps inner all set 7'
+    'client.focused #cba6f7 #313244 #cdd6f4 #a6e3a1 #cba6f7'
+    'client.focused_inactive #313244 #313244 #cdd6f4 #313244 #313244'
+    'client.unfocused #313244 #11111b #cdd6f4 #313244 #313244'
+    'client.urgent #f38ba8 #313244 #cdd6f4 #f38ba8 #f38ba8'
+)
+for binding in "${bindings[@]}"; do
+    commands+=("bindsym --no-repeat Mod4+$binding")
+done
+
+export PULSE_CLIENTCONFIG="$theme/pulse-client.conf"
+
+# Home submits one short line per click. Keep the FIFO open in both directions
+# so the reader sleeps when there are no requests, without an extra process.
+launch_fifo="${RUNTIME_DIRECTORY}/launch"
+mkfifo -m 0600 "$launch_fifo"
+exec {launch_fd}<>"$launch_fifo"
+
+launch() {
+    case "$1" in
+        terminal) /usr/lib/corridor/terminal {launch_fd}>&- & ;;
+        browser) /usr/bin/brave-browser --new-window {launch_fd}>&- & ;;
+        launcher) /usr/lib/corridor/app-launcher {launch_fd}>&- & ;;
+    esac
+}
+
+# The kiosk compositor already runs the shared bar and background.
+/usr/bin/swayidle -w timeout 300 "/usr/bin/swaymsg 'output * power off'" \
+    resume "/usr/bin/swaymsg 'output * power on'" {launch_fd}>&- &
+
+trap 'launch terminal' USR1
+trap 'launch launcher' USR2
+
+printf '%s\n' "$SWAYSOCK" > "$socket_record"
+printf -v batch '%s; ' "${commands[@]}"
+/usr/bin/swaymsg -q -- "$batch" {launch_fd}>&-
+systemd-notify --ready {launch_fd}>&-
+
+while true; do
+    if IFS= read -r -u "$launch_fd" app; then
+        launch "$app"
+    fi
+done

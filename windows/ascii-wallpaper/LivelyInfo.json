@@ -1,0 +1,8 @@
+{
+  "Title": "Corridor ASCII",
+  "Desc": "Animated ASCII scenes from Corridor OS.",
+  "Type": 1,
+  "FileName": "index.html",
+  "Arguments": "--pause-event true",
+  "IsAbsolutePath": false
+}

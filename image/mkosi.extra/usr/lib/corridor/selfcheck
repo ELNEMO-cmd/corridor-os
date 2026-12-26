@@ -1,0 +1,123 @@
+#!/bin/bash
+# Corridor capability self-check. Prints "corridor-ready ..."
+# only if every check passes; otherwise one "corridor-selfcheck-FAILED: <check>" per failure.
+set -u
+export PATH=/usr/bin:/usr/sbin
+say() {
+    echo "$*"
+    # Type 0 is an 8250 placeholder. Even a real port can disappear before the write.
+    if grep -Eq '^[1-9][0-9]*$' /sys/class/tty/ttyS0/type 2>/dev/null; then
+        printf '%s\n' "$*" 2>/dev/null >/dev/ttyS0 || :
+    fi
+}
+failed=0
+fail() { say "corridor-selfcheck-FAILED: $*"; failed=1; }
+ver_ge() { [ "$(printf '%s\n%s\n' "$1" "$2" | sort -V | head -n1)" = "$2" ]; }  # $1 >= $2
+
+kver=$(uname -r)
+ver_ge "${kver%%-*}" 6.13 || fail "kernel $kver < 6.13"
+
+qemu-system-x86_64 -device virtio-gpu-gl-pci,help 2>&1 | grep -q drm_native_context \
+    || fail "qemu virtio-gpu-gl-pci has no drm_native_context"
+
+if virgl=$(rpm -q --qf '%{VERSION}' virglrenderer); then
+    ver_ge "$virgl" 1.1.0 || fail "virglrenderer $virgl < 1.1.0"
+else
+    fail "virglrenderer not installed"
+fi
+
+# The QEMU property alone proves nothing: virglrenderer must be built with
+# -Ddrm-renderers=amdgpu-experimental, which links libdrm_amdgpu (Fedora's x86_64 build does not).
+grep -qa 'libdrm_amdgpu\.so' /usr/lib64/libvirglrenderer.so.1 \
+    || fail "virglrenderer-amdgpu (libvirglrenderer built without the amdgpu DRM native-context renderer)"
+
+[ -c /dev/kvm ] || fail "/dev/kvm missing"
+
+ex=/usr/share/corridor
+if ! corridor --help > /dev/null 2>&1; then
+    fail "corridor --help"
+elif ! out=$(corridor compile "$ex/examples/um5606.toml" --host "$ex/fixtures/um5606.json"); then
+    fail "corridor compile $ex/examples/um5606.toml"
+else
+    # the exact firmware files the compiler puts into the QEMU argv
+    ovmf=$(grep -o 'readonly=on,file=[^",]*' <<< "$out" | sort -u)
+    [ -n "$ovmf" ] || fail "no OVMF pflash file in corridor compile output"
+    while IFS= read -r f; do
+        [[ -z $f || -f ${f#readonly=on,file=} ]] || fail "OVMF file ${f#readonly=on,file=} missing"
+    done <<< "$ovmf"
+fi
+
+# The root image must be mounted from the dm-verity device opened with the root hash on the (signed) cmdline.
+roothash=$(sed -n 's/.*corridor\.roothash=\([0-9a-f]*\).*/\1/p' /proc/cmdline)
+vdev=
+for d in /sys/block/dm-*; do [ "$(cat "$d/dm/name" 2> /dev/null)" = corridor-root ] && vdev=$(cat "$d/dev"); done
+vst=$(veritysetup status corridor-root 2>&1)
+if [ -z "$roothash" ]; then
+    fail "verity (no corridor.roothash on the kernel command line)"
+elif ! grep -q "status: *verified" <<< "$vst" || ! grep -q "root hash: *$roothash" <<< "$vst"; then
+    fail "verity (corridor-root is not a verified dm-verity device with the cmdline root hash)"
+elif [ -z "$vdev" ] || [ "$(findmnt -n -o MAJ:MIN /run/corridor/lower | tr -d " ")" != "$vdev" ]; then
+    fail "verity (/run/corridor/lower is not mounted from corridor-root)"
+fi
+
+# The main Corridor partition view is read-only. Only designated subdirectory binds are writable.
+dopts=$(findmnt -n -o OPTIONS /run/corridor/data)
+[[ ,$dopts, == *,ro,* ]] || fail "data-ro (/run/corridor/data options: $dopts)"
+
+# An unavailable writable data partition still permits an ephemeral kiosk.
+# When the UKI published persistent state, make sure systemd mounted it at Home.
+if mountpoint -q /run/corridor/kiosk-home; then
+    if read -r kiosk < /run/corridor/username && [[ -n $kiosk ]] &&
+        IFS=: read -r _ _ uid gid _ kiosk_home _ < <(getent passwd "$kiosk"); then
+        home_source=$(findmnt -rn -o SOURCE -M "${kiosk_home:-/dev/null}")
+        home_options=$(findmnt -rn -o OPTIONS -M "${kiosk_home:-/dev/null}")
+        state_source=$(findmnt -rn -o SOURCE -M /run/corridor/kiosk-home)
+        if [[ -n $home_source && $home_source == "$state_source" && ,$home_options, == *,rw,* &&
+              $(stat -c '%u:%g:%a' "$kiosk_home") == "$uid:$gid:700" ]]; then
+            say "corridor-selfcheck-info: persistent kiosk home"
+        else
+            fail "kiosk home is not bound to private writable state"
+        fi
+    else
+        fail "kiosk account unavailable"
+    fi
+fi
+
+# USB4 authorization is diagnostic because the enclosure can be absent or plugged in later.
+thunderbolt=()
+for d in /sys/bus/thunderbolt/devices/*; do
+    [[ -e "$d" ]] || continue
+    authorized=$(cat "$d/authorized" 2>/dev/null) || authorized=n/a
+    uuid=$(cat "$d/unique_id" 2>/dev/null) || uuid=n/a
+    thunderbolt+=("${d##*/} uuid=$uuid authorized=$authorized")
+done
+say "corridor-selfcheck-info: thunderbolt: ${thunderbolt[*]:-none}"
+
+# Report USB4 runtime power policy and check that every present vfio-pci.ids= device
+# is bound to vfio-pci (in the test VM there is none, so only module + config are checked).
+ids=$(sed -n 's/.*vfio-pci\.ids=\([^ ]*\).*/\1/p' /proc/cmdline)
+[ -d /sys/module/vfio_pci ] || fail "vfio (vfio_pci module not loaded)"
+grep -qx 'softdep snd_hda_intel pre: vfio-pci' /usr/lib/modprobe.d/corridor-vfio.conf 2> /dev/null \
+    || fail "vfio (no softdep snd_hda_intel pre: vfio-pci)"
+for p in /sys/bus/pci/devices/*; do
+    if read -r class 2>/dev/null <"$p/class" && [[ $class == 0x0c0340 ]]; then
+        read -r control 2>/dev/null <"$p/power/control" || control=n/a
+        say "corridor-selfcheck-info: USB4 NHI ${p##*/} power/control=$control"
+    fi
+    id=$(sed 's/^0x//' "$p/vendor"):$(sed 's/^0x//' "$p/device")
+    [[ ,$ids, == *,$id,* ]] || continue
+    drv=$(basename "$(readlink "$p/driver" 2> /dev/null)")
+    [ "$drv" = vfio-pci ] || fail "vfio (${p##*/} $id bound to ${drv:-no driver}, not vfio-pci)"
+done
+
+systemctl is-active --quiet sshd.service || fail "sshd not active"
+
+# free's "used" is total - available; "shared" is tmpfs (overlay upper, /run, /dev/shm)
+if ! read -r _ _ used _ shared _ < <(LC_ALL=C free -m | grep '^Mem:') ||
+    [[ ! $used =~ ^[0-9]+$ || ! $shared =~ ^[0-9]+$ ]]; then
+    fail "free -m: missing memory counters"
+    used=n/a shared=n/a
+fi
+ram="ram_used_mib=$used ram_shared_mib=$shared"
+if [ "$failed" != 0 ]; then say "corridor-selfcheck-info: $ram"; exit 1; fi
+say "corridor-ready kernel=$kver virglrenderer=$virgl $ram"

@@ -1,0 +1,5 @@
+0 2048 linear /dev/loop10 0
+2048 532480 linear /dev/nvme0n1p1 0
+534528 205275136 linear /dev/nvme0n1p5 0
+205809664 409600000 linear /dev/nvme0n1p6 0
+615409664 2048 linear /dev/loop11 0

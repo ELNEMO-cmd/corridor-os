@@ -1,0 +1,7 @@
+[Unit]
+Description=Place movable unbound kernel threads on Corridor host CPUs
+ConditionKernelCommandLine=irqaffinity
+
+[Service]
+Type=oneshot
+ExecStart=/usr/lib/corridor/host-affinity --pin-kthreads

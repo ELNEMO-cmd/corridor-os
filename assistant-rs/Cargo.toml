@@ -1,0 +1,43 @@
+[package]
+name = "corridor-assistant"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+libc = "0.2"
+base64 = "0.22"
+toml = "0.8"
+libloading = "0.9"
+image = { version = "0.25.10", default-features = false, features = ["jpeg", "png"] }
+wayland-client = "0.31.15"
+wayland-protocols-wlr = { version = "0.3.12", features = ["client"] }
+wayland-protocols-misc = { version = "0.3.12", features = ["client"] }
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
+
+# Screenshot decode/encode dominates guest observations (2880x1800 PNG on Zorin); size-optimised
+# (`z`) image code cost seconds per MCP call. Only these hot crates are optimised for speed.
+[profile.release.package.image]
+opt-level = 3
+[profile.release.package.png]
+opt-level = 3
+[profile.release.package.fdeflate]
+opt-level = 3
+[profile.release.package.miniz_oxide]
+opt-level = 3
+[profile.release.package.crc32fast]
+opt-level = 3
+[profile.release.package.zune-jpeg]
+opt-level = 3
+[profile.release.package.base64]
+opt-level = 3
+[profile.release.package.serde_json]
+opt-level = 3

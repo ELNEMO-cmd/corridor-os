@@ -1,0 +1,9 @@
+[Unit]
+Description=Save NetworkManager Wi-Fi profiles to the Corridor state store
+ConditionPathIsMountPoint=/run/corridor/nm
+RequiresMountsFor=/run/corridor/nm
+
+[Service]
+Type=oneshot
+UMask=0077
+ExecStart=/bin/sh -c '. /usr/lib/corridor/wifi-state && sync_wifi_profiles /etc/NetworkManager/system-connections /run/corridor/nm'

@@ -1,0 +1,55 @@
+#!/bin/bash
+# Worker for wifi-picker. Runs as the kiosk user.
+set -uo pipefail
+# fuzzel quits on any keyboard focus change, which made the list vanish before a network could be picked.
+menu() { /usr/lib/corridor/fuzzel-session --dmenu --no-exit-on-keyboard-focus-loss --prompt="Wi-Fi  " "$@"; }
+note() { notify-send -a Wi-Fi "$@"; }
+
+declare -A signal secure current
+scan=$(timeout --foreground 8s nmcli -t -e no -f IN-USE,SIGNAL,SECURITY,SSID device wifi list --rescan auto) ||
+    { note 'Could not scan for networks'; exit 1; }
+while IFS= read -r line; do
+    IFS=: read -r inuse sig sec _ <<< "$line"
+    ssid=${line#*:*:*:}   # SSID is last, so colons inside it survive
+    [ -n "$ssid" ] || continue
+    [ "$inuse" = '*' ] && current[$ssid]=●
+    [ "$sig" -gt "${signal[$ssid]:--1}" ] 2>/dev/null || continue
+    signal[$ssid]=$sig
+    secure[$ssid]=
+    [ -n "$sec" ] && [ "$sec" != -- ] && secure[$ssid]=🔒
+done <<< "$scan"
+
+sorted=$(for s in "${!signal[@]}"; do printf '%s\t%s\n' "${signal[$s]}" "$s"; done | sort -rn | cut -f2-) || exit 1
+ssids=()
+if [[ -n $sorted ]]; then mapfile -t ssids <<< "$sorted"; fi
+choice=$(for s in "${ssids[@]}"; do
+    printf '%s %s %3s%%  %s\n' "${current[$s]:- }" "${secure[$s]:- }" "${signal[$s]}" "$s"
+done; echo 'Forget a network…') && choice=$(menu --index <<< "$choice") || exit 0
+
+[ "$choice" -ge 0 ] 2>/dev/null || exit 0
+[ "$choice" -le "${#ssids[@]}" ] || exit 0
+if [ "$choice" -eq "${#ssids[@]}" ]; then
+    profiles=$(timeout 8s nmcli -t -e no -f TYPE,NAME connection show | sed -n 's/^802-11-wireless://p') ||
+        { note 'Could not list saved networks'; exit 1; }
+    [[ -n $profiles ]] || { note 'No saved networks'; exit 0; }
+    mapfile -t saved <<< "$profiles"
+    i=$(printf '%s\n' "${saved[@]}" | menu --index --prompt='Forget: ') || exit 0
+    [ "$i" -ge 0 ] 2>/dev/null && name=${saved[$i]:-} && [ -n "$name" ] || exit 0
+    if nmcli --wait 30 connection delete id "$name" >/dev/null; then note "Forgot $name"; else note "Could not forget $name"; exit 1; fi
+    exit 0
+fi
+
+ssid=${ssids[$choice]}
+connect() {
+    local names
+    names=$(timeout 8s nmcli -t -e no -f NAME connection show) || return 1
+    if grep -qxF -- "$ssid" <<< "$names"; then
+        nmcli --wait 30 connection up id "$ssid"
+    elif [ -n "${secure[$ssid]}" ]; then
+        pw=$(menu --password --prompt-only='Password: ' < /dev/null) || exit 0
+        printf '%s\n' "$pw" | nmcli --wait 30 --ask device wifi connect "$ssid"
+    else
+        nmcli --wait 30 device wifi connect "$ssid"
+    fi >/dev/null
+}
+if connect; then note "Connected to $ssid"; else note "Could not connect to $ssid"; exit 1; fi

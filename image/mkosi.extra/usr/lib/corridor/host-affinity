@@ -1,0 +1,84 @@
+#!/usr/bin/python3
+import os
+from pathlib import Path
+import sys
+
+
+def parse_cpulist(cpulist):
+    cpus = set()
+    for part in cpulist.split(","):
+        first, _, last = part.partition("-")
+        cpus.update(range(int(first), int(last or first) + 1))
+    return cpus
+
+
+def write_dropins(directory, cpus):
+    # These are host services with sustained work. Leave the parent slice
+    # unrestricted so corridord can place its QEMU children on door CPUs.
+    services = (
+        "NetworkManager.service",
+        "iwd.service",
+        "tailscaled.service",
+        "systemd-journald.service",
+        "systemd-udevd.service",
+        "corridor-sway.service",
+        "corridor-eco-session.service",
+        "corridor-host-kthreads.service",
+    )
+    cpulist = ",".join(str(cpu) for cpu in sorted(cpus))
+    for unit in ("user.slice", *services):
+        dropin = directory / f"{unit}.d"
+        dropin.mkdir(parents=True, exist_ok=True)
+        section = "Slice" if unit == "user.slice" else "Service"
+        (dropin / "20-corridor-host-cpus.conf").write_text(
+            f"[{section}]\nAllowedCPUs={cpulist}\n"
+        )
+
+
+def pin_unbound_kthreads(cpus, online):
+    # /proc/PID/stat field 9 is task flags. Skip per-CPU threads and threads
+    # that the kernel already constrained to fewer than all online CPUs.
+    pf_kthread = 0x00200000
+    pf_no_setaffinity = 0x04000000
+    for stat in Path("/proc").glob("[0-9]*/stat"):
+        try:
+            fields = stat.read_text(errors="replace").rsplit(") ", 1)[1].split()
+            flags = int(fields[6])
+            if not flags & pf_kthread or flags & pf_no_setaffinity:
+                continue
+            pid = int(stat.parent.name)
+            if os.sched_getaffinity(pid) == online:
+                os.sched_setaffinity(pid, cpus)
+        except OSError:
+            # Kernel affinity restrictions and threads exiting during the scan
+            # are normal. Try the remaining threads.
+            continue
+
+
+def main():
+    # The compiler emits irqaffinity= from the machine TOML's corridor.cpus.
+    cmdline = Path("/proc/cmdline").read_text()
+    host = next(
+        (arg.partition("=")[2] for arg in reversed(cmdline.split())
+         if arg.startswith("irqaffinity=")),
+        "",
+    )
+    if not host:
+        return
+    online = parse_cpulist(Path("/sys/devices/system/cpu/online").read_text().strip())
+    try:
+        cpus = parse_cpulist(host) & online
+    except ValueError:
+        return
+    if not cpus or cpus == online:
+        return
+    if len(sys.argv) < 2 or not sys.argv[1]:
+        sys.exit("usage: host-affinity DIRECTORY | --pin-kthreads")
+    if sys.argv[1] == "--pin-kthreads":
+        pin_unbound_kthreads(cpus, online)
+    else:
+        write_dropins(Path(sys.argv[1]), cpus)
+
+
+if __name__ == "__main__":
+    main()

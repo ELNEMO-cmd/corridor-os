@@ -1,0 +1,63 @@
+#!/usr/bin/bash
+# Numbered desktops are ordinary Sway workspaces. Empty desktops disappear
+# when left, so the first available number can be reused.
+set -euo pipefail
+
+case "${1:-}" in
+    new|open-app|previous|next|move-previous|move-next) action=$1 ;;
+    *) echo 'Usage: host-desktop {new|previous|next|move-previous|move-next}' >&2; exit 2 ;;
+esac
+
+workspaces=$(swaymsg -r -t get_workspaces)
+selection=$(jq -r --arg action "$action" '
+    (first(.[] | select(.focused) | .name) // "") as $focused
+    | ([.[] | .name | select(test("^[1-9][0-9]*\\z"))
+        | tonumber | select(. <= 2147483647)] | sort) as $numbers
+    | (["ultra"] + ($numbers | map(tostring))) as $desktops
+    | ($desktops | index($focused)) as $current
+    | (if $action == "open-app" and $focused != "ultra" then
+        empty
+      elif $action == "new" or $action == "open-app" then
+        reduce $numbers[] as $number (1; if . == $number then . + 1 else . end)
+        | select(. <= 2147483647) | tostring
+      elif ($action | startswith("move-")) and $current == null then
+        empty
+      elif $action | endswith("previous") then
+        $desktops[($current // 0) - 1]
+      else
+        $desktops[(($current // -1) + 1) % ($desktops | length)]
+      end) as $target
+    | select($target != $focused)
+    | [$target, (if $current == null then "" else $focused end)] | @tsv
+' <<<"$workspaces")
+
+[[ -n $selection ]] || exit 0
+read -r target focused <<<"$selection"
+
+if [[ $action == next || $action == previous ]]; then
+    wipe=right
+    [[ $action == next ]] && wipe=left
+    exec /usr/lib/corridor/workspace-switch "$wipe" "$target"
+fi
+if [[ $action == open-app ]]; then
+    swaymsg -q "workspace --no-auto-back-and-forth $target; mode default"
+    printf '%s\n' "$target"
+    exit 0
+fi
+if [[ $action != move-* ]]; then
+    exec swaymsg -q "workspace --no-auto-back-and-forth $target; mode default"
+fi
+
+# Select only a real focused host window, and bind the move to both its
+# container and source workspace in case focus changes before Sway handles it.
+tree=$(swaymsg -r -t get_tree)
+container=$(jq -r --arg workspace "$focused" '
+    def children: .nodes[]?, .floating_nodes[]?;
+    recurse(children) | select(.type == "workspace" and .name == $workspace)
+    | recurse(children) | select(.focused and (.shell != null or .window != null))
+    | select(.app_id != "org.corridor.Home" and .app_id != "corridor-zorin"
+        and .app_id != "corridor-windows")
+    | .id | numbers
+' <<<"$tree")
+[[ $container =~ ^[0-9]+$ ]] || exit 0
+exec swaymsg -q "[con_id=$container workspace=\"^$focused\$\"] move --no-auto-back-and-forth container to workspace $target"

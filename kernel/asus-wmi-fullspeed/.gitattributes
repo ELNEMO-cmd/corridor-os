@@ -1,0 +1,2 @@
+# Unified diff context lines begin with a space before kernel tabs.
+*.patch whitespace=-space-before-tab

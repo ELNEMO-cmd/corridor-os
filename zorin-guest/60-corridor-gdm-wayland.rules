@@ -1,0 +1,2 @@
+# Corridor: the RTX is a passthrough compute GPU; the desktop is on virtio-gpu. Keep GDM on Wayland.
+SUBSYSTEM=="pci", ATTR{vendor}=="0x10de", ENV{GDM_PREFER_WAYLAND}="1"

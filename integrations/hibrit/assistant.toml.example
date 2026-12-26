@@ -1,0 +1,8 @@
+[freefall]
+enabled = true
+provider = "openai-compatible:hibrit-cpu"
+profile = "hibrit"
+confirm_screen = true
+terminal = true
+# Home's existing execute / agent opt-in and local approval remain required.
+# Rust default loopback URL: http://127.0.0.1:8019/v1

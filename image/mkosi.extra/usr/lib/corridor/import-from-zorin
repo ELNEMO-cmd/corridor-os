@@ -1,0 +1,340 @@
+#!/usr/bin/python3
+"""Import the kiosk owner's terminal and Brave files from an offline Zorin copy."""
+
+import argparse
+import fcntl
+import filecmp
+import json
+import os
+from pathlib import Path
+import re
+import shutil
+import stat
+import subprocess
+import sys
+import tarfile
+import tempfile
+
+BRAVE = Path("BraveSoftware/Brave-Browser")
+PROFILE_DATA = (
+    "Bookmarks", "Preferences", "Secure Preferences", "Sessions",
+    "Current Session", "Current Tabs", "Last Session", "Last Tabs",
+    "Extensions", "Extension Rules", "Extension Scripts", "Extension State",
+    "Local Extension Settings", "Sync Extension Settings", "Favicons",
+)
+TERMINAL_DATA = (
+    (".config/alacritty", "Alacritty"),
+    (".zshrc", "zsh"),
+    (".oh-my-zsh/custom", "Oh My Zsh customizations"),
+)
+FONT_DIRS = ("fonts", ".fonts", ".local/share/fonts")
+COMPLETE = ".corridor-export-complete"
+
+
+class ImportErrorMessage(Exception):
+    pass
+
+
+def copy_item(source, target):
+    """Copy ordinary files and directories only. Never dereference exports' symlinks."""
+    try:
+        mode = source.lstat().st_mode
+    except FileNotFoundError:
+        return
+    if stat.S_ISDIR(mode):
+        target.mkdir(exist_ok=True)
+        for child in source.iterdir():
+            if child.name != ".git":
+                copy_item(child, target / child.name)
+    elif stat.S_ISREG(mode):
+        shutil.copyfile(source, target)
+        target.chmod(0o600)
+
+
+def profile_directory(path):
+    return not path.is_symlink() and path.is_dir() and any(
+        not (path / entry).is_symlink() and (path / entry).is_file()
+        for entry in ("Preferences", "Secure Preferences", "Bookmarks")
+    )
+
+
+def brave_files(source):
+    if source.is_symlink() or not source.is_dir():
+        raise ImportErrorMessage("Choose a Brave profile directory from a closed browser.")
+    if profile_directory(source):
+        profiles = [(source, "Default")]
+    else:
+        profiles = [
+            (child, child.name) for child in source.iterdir()
+            if re.fullmatch(r"Default|Profile [0-9]+", child.name) and profile_directory(child)
+        ]
+    if not profiles:
+        raise ImportErrorMessage("No Brave profile was found in the selected directory.")
+    if profiles[0][0] != source:
+        yield source / "Local State", Path("Local State")
+    for profile, name in profiles:
+        for entry in PROFILE_DATA:
+            yield profile / entry, Path(name) / entry
+
+
+def stage_brave(source, stage):
+    stage.mkdir()
+    for item, relative in brave_files(source):
+        if item.exists() and not item.is_symlink():
+            (stage / relative).parent.mkdir(exist_ok=True)
+            copy_item(item, stage / relative)
+
+
+def active_brave(profile_root):
+    try:
+        pid = int(os.readlink(profile_root / "SingletonLock").rsplit("-", 1)[-1])
+        return (Path("/proc") / str(pid) / "comm").read_text().strip() in {"brave", "brave-browser"}
+    except (OSError, ValueError):
+        return False
+
+
+def home_directory(base, subpath):
+    target = Path(os.path.abspath(base / subpath))
+    if not target.is_relative_to(base) or target == base:
+        raise ImportErrorMessage("The destination must be inside the persistent kiosk home.")
+    if target.parent.resolve() != target.parent:
+        raise ImportErrorMessage("The destination has a linked parent inside the kiosk home.")
+    return target
+
+
+def export_path(source, relative):
+    target = source / relative
+    for parent in target.parent.relative_to(source).parents:
+        if (source / parent).is_symlink():
+            return None
+    return None if target.parent.is_symlink() else target
+
+
+def identical(pending, destination):
+    if destination.is_symlink():
+        return False
+    try:
+        mode = destination.stat().st_mode
+    except FileNotFoundError:
+        return False
+    if stat.S_IMODE(mode) & 0o077:
+        return False
+    if pending.is_dir() and stat.S_ISDIR(mode):
+        names = {child.name for child in pending.iterdir()}
+        return names == {child.name for child in destination.iterdir()} and all(
+            identical(pending / name, destination / name) for name in names
+        )
+    return pending.is_file() and stat.S_ISREG(mode) and filecmp.cmp(pending, destination, shallow=False)
+
+
+def install_staged(entries, previous):
+    installed = []
+    try:
+        for index, (pending, destination) in enumerate(entries):
+            if identical(pending, destination):
+                if pending.is_dir():
+                    shutil.rmtree(pending)
+                else:
+                    pending.unlink()
+                continue
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            saved = previous / str(index) / destination.name
+            saved.parent.mkdir()
+            moved_previous = destination.exists() or destination.is_symlink()
+            if moved_previous:
+                destination.rename(saved)
+            try:
+                pending.rename(destination)
+            except OSError:
+                if moved_previous:
+                    saved.rename(destination)
+                raise
+            installed.append((destination, saved, moved_previous))
+    except OSError:
+        for destination, saved, moved_previous in reversed(installed):
+            if destination.is_dir():
+                shutil.rmtree(destination)
+            else:
+                destination.unlink()
+            if moved_previous:
+                saved.rename(destination)
+        raise
+    return any(moved_previous for _, _, moved_previous in installed)
+
+
+def import_files(source, explicit_profile, home, config, data):
+    if source and (source.is_symlink() or not source.is_dir()):
+        raise ImportErrorMessage("Choose the directory copied from Zorin.")
+    archive = home_directory(home, ".local/state/corridor/imports")
+    if archive.is_symlink():
+        raise ImportErrorMessage("The private import archive cannot be a symbolic link.")
+    archive.mkdir(parents=True, exist_ok=True)
+    archive.chmod(0o700)
+    automatic_profile = export_path(source, Path(".config") / BRAVE) if source else None
+    brave_source = explicit_profile
+    if brave_source is None and automatic_profile and automatic_profile.is_dir():
+        brave_source = automatic_profile
+    brave_target = home_directory(home, config / BRAVE)
+    if brave_source is not None and active_brave(brave_target):
+        raise ImportErrorMessage("Close every host Brave window before importing the profile.")
+
+    with (archive / "lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        job = Path(tempfile.mkdtemp(prefix="import-", dir=archive))
+        stage = job / "stage"
+        previous = job / "previous"
+        stage.mkdir()
+        previous.mkdir()
+        try:
+            entries = []
+            imported = []
+            if source:
+                destinations = (config / "alacritty", home / ".zshrc", home / ".oh-my-zsh/custom")
+                for (source_path, title), destination in zip(TERMINAL_DATA, destinations, strict=True):
+                    pending = stage / str(len(entries))
+                    item = export_path(source, source_path)
+                    if item is not None:
+                        copy_item(item, pending)
+                    if pending.exists():
+                        entries.append((pending, home_directory(home, destination)))
+                        imported.append(title)
+                for font_path in FONT_DIRS:
+                    item = export_path(source, font_path)
+                    if item is not None:
+                        copy_item(item, stage / "fonts")
+                if (stage / "fonts").exists():
+                    entries.append((stage / "fonts", home_directory(home, data / "fonts/zorin-import")))
+                    imported.append("Fonts")
+            if brave_source is not None:
+                stage_brave(brave_source, stage / "brave")
+                entries.append((stage / "brave", brave_target))
+                imported.append("Brave profile")
+            if not entries:
+                raise ImportErrorMessage("No terminal setup, fonts or Brave profile found.")
+            if brave_source is not None and active_brave(brave_target):
+                raise ImportErrorMessage("Close every host Brave window before importing the profile.")
+            have_backup = install_staged(entries, previous)
+        except (OSError, ImportErrorMessage):
+            # Leave recovered backups available if a filesystem failure interrupts rollback.
+            if not any(previous.glob("*/*")):
+                shutil.rmtree(job)
+            raise
+        if have_backup:
+            stage.rmdir()
+        else:
+            shutil.rmtree(job)
+        return have_backup, imported
+
+
+def import_environment():
+    if os.geteuid() == 0:
+        raise ImportErrorMessage("Run this as the kiosk user from the host terminal.")
+    os.umask(0o077)
+    home = Path.home().resolve()
+    if not os.path.ismount(home):
+        raise ImportErrorMessage("The persistent kiosk home is unavailable.")
+    config = home_directory(home, os.environ.get("XDG_CONFIG_HOME", home / ".config"))
+    data = home_directory(home, os.environ.get("XDG_DATA_HOME", home / ".local/share"))
+    return home, config, data
+
+
+def refresh_fonts():
+    try:
+        subprocess.run(["fc-cache", "-f"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=False)
+    except OSError:
+        # A missing cache utility does not undo the files already installed.
+        pass
+
+
+def receive_export(stream, home, config, data):
+    # This runs as the kiosk account. Keep the streamed copy private and on disk.
+    with tempfile.TemporaryDirectory(prefix=".zorin-import-", dir=home) as temporary:
+        source = Path(temporary)
+        with tarfile.open(fileobj=stream, mode="r|") as archive:
+            archive.extractall(source, filter="data")
+        if not (source / COMPLETE).is_file():
+            raise ImportErrorMessage("Reading the Zorin disk was interrupted. Try again.")
+        return import_files(source, None, home, config, data)
+
+
+def write_export(archive, home):
+    def add(source, relative):
+        try:
+            attributes = source.lstat()
+        except FileNotFoundError:
+            return
+        if stat.S_ISDIR(attributes.st_mode):
+            for child in source.iterdir():
+                if child.name != ".git":
+                    add(child, relative / child.name)
+        elif stat.S_ISREG(attributes.st_mode):
+            member = tarfile.TarInfo(relative.as_posix())
+            member.mode = 0o600
+            member.size = attributes.st_size
+            with source.open("rb") as stream:
+                archive.addfile(member, stream)
+
+    for relative in tuple(item for item, _ in TERMINAL_DATA) + FONT_DIRS:
+        source = export_path(home, relative)
+        if source is not None:
+            add(source, Path(relative))
+    brave = Path(".config") / BRAVE
+    profile = export_path(home, brave)
+    if profile is not None and not profile.is_symlink() and profile.is_dir():
+        try:
+            files = list(brave_files(profile))
+        except ImportErrorMessage:
+            return
+        for source, relative in files:
+            add(source, brave / relative)
+
+
+def managed_import(args):
+    try:
+        if args == ["--receive"]:
+            backup, imported = receive_export(sys.stdin.buffer, *import_environment())
+            if "Fonts" in imported:
+                refresh_fonts()
+            return {"ok": True, "state": "complete", "imported": imported, "backup": backup}
+        if args[:1] == ["--door"] and len(args) <= 2 and os.geteuid() == 0:
+            os.environ["PATH"] = "/usr/bin:/usr/sbin"
+            from zorin_import_disk import import_disk, ZorinDiskError
+            uid = int(args[1]) if len(args) == 2 else None
+            try:
+                return import_disk(uid, write_export, COMPLETE)
+            except ZorinDiskError as error:
+                return {"ok": False, "error": str(error)}
+        return {"ok": False, "error": "The Zorin import is unavailable."}
+    except ImportErrorMessage as error:
+        return {"ok": False, "error": str(error)}
+    except (OSError, ValueError, tarfile.TarError):
+        return {"ok": False, "error": "Import failed while reading or writing local files."}
+
+
+def main():
+    if sys.argv[1:2] in (["--door"], ["--receive"]):
+        print(json.dumps(managed_import(sys.argv[1:])))
+        return 0
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("source", nargs="?", type=Path, help="directory copied from Zorin")
+    parser.add_argument("--brave-profile", type=Path, help="separate Brave profile or user-data directory")
+    args = parser.parse_args()
+    if args.source is None and args.brave_profile is None:
+        parser.error("provide a Zorin export directory or a Brave profile directory")
+    try:
+        backup, imported = import_files(args.source, args.brave_profile, *import_environment())
+    except ImportErrorMessage as error:
+        print(str(error), file=sys.stderr)
+        return 1
+    except OSError:
+        # Filesystem and browser errors can contain private profile paths.
+        print("Import failed while reading or writing local files.", file=sys.stderr)
+        return 1
+    if "Fonts" in imported:
+        refresh_fonts()
+    print("Import complete. Previous files are in the private import archive." if backup else "Import complete.")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

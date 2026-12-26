@@ -1,0 +1,9 @@
+[{"tool":"list_desktops"},
+ {"tool":"screenshot"},
+ {"tool":"invoke","args":{"label":"Clear"},"fresh":true},
+ {"tool":"invoke","args":{"label":"Seven"},"fresh":true},
+ {"tool":"invoke","args":{"label":"Plus"},"fresh":true},
+ {"tool":"invoke","args":{"label":"Five"},"fresh":true},
+ {"tool":"invoke","args":{"label":"Equals"},"fresh":true},
+ {"tool":"find","args":{"label":"Display is 12"}},
+ {"tool":"screenshot","save":"OUT/windows-calc.png"}]

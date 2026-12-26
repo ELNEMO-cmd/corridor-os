@@ -1,0 +1,17 @@
+corridor-os 2026.12.22-r3
+- Numaralı masaüstlerinde simgeli dock ve Alt+Tab pencere seçici; uygulama araması aynı renklerde.
+- Asistan kartı cevabın tamamını gösterir, Home dışında da okunur; ilk yazılan harfler kaybolmaz.
+- Asistan açık Brave sayfasını doğrudan okur, tıklar, yazar ve sayfada arar; riskli düğmeler onay ister.
+- "Sesi kapatma" gibi yasaklar kesin uygulanır; onay penceresi her zaman açılır.
+- Yüklü her program adıyla açılır; süreç, parlaklık ve internet durumu okunur.
+- Home, çökmüş bir masaüstünden kalan soketleri yok sayar.
+- Her imaj sürümü kendi dosyasından açılır; güncelleme çalışan sistemin yanına konur, üstüne yazmaz.
+- Emoji, Arapça, İbranice, Hintçe, Tayca, Çince/Japonca/Korece yazı tipleri; gawk, diffutils, wl-clipboard.
+
+corridor-os 2026.12.22-r2
+- Saat eşitlemesi açıldı (timesyncd preset ve NTP ayarları).
+- Watchdog ve Wi-Fi kaydında no_new_privs ve ProtectHome etkin.
+- wifi-state canlı doğrulamasında BusyBox cmp/awk ve eksik içe aktarma koruması.
+- net-watchdog ile sınırlı Wi-Fi, DNS, saat ve Tailscale kurtarma denemeleri.
+- NetworkManager varsayılan yeniden denemesi 8, bağlantı denetimi 120 saniye.
+- Home sertleştirmeleri (yerel taban) — özel 0700 dizin ve bağlama öncesi yol denetimi.

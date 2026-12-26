@@ -1,0 +1,16 @@
+[Unit]
+Description=Corridor ultra power kiosk apps
+Requisite=corridor-sway.service
+After=corridor-sway.service
+PartOf=corridor-sway.service
+
+[Service]
+Type=notify
+NotifyAccess=all
+User=corridor
+Environment=MOZ_ENABLE_WAYLAND=1
+RuntimeDirectory=corridor-eco-session
+ExecStart=/usr/bin/dbus-run-session -- /bin/bash /usr/share/corridor/eco-session
+ExecStopPost=/bin/bash /usr/share/corridor/eco-session stop
+TimeoutStartSec=5s
+TimeoutStopSec=5s

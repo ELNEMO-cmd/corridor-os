@@ -1,0 +1,10 @@
+[Unit]
+Description=Watch NetworkManager Wi-Fi profiles for the Corridor state store
+ConditionPathIsMountPoint=/run/corridor/nm
+
+[Path]
+PathChanged=/etc/NetworkManager/system-connections
+Unit=corridor-wifi-state.service
+
+[Install]
+WantedBy=paths.target

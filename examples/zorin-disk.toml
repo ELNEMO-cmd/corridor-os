@@ -1,0 +1,31 @@
+disk_sectors = 2000409264
+sector_size = 512
+# GUID of the synthesized GPT. The partition GUIDs below are from the laptop.
+disk_guid = "00000001-0000-4000-8000-000000000001"
+
+[[partitions]]
+device = "/dev/nvme0n1p1"
+start_sector = 2048
+size_sectors = 532480
+type_guid = "C12A7328-F81F-11D2-BA4B-00A0C93EC93B"
+unique_guid = "00000002-0000-4000-8000-000000000002"
+name = ""
+attributes = 0
+
+[[partitions]]
+device = "/dev/nvme0n1p5"
+start_sector = 1382389760
+size_sectors = 205275136
+type_guid = "0FC63DAF-8483-4772-8E79-3D69D8477DE4"
+unique_guid = "00000004-0000-4000-8000-000000000004"
+name = "linux-data"
+attributes = 0
+
+[[partitions]]
+device = "/dev/nvme0n1p6"
+start_sector = 1587664896
+size_sectors = 409600000
+type_guid = "0FC63DAF-8483-4772-8E79-3D69D8477DE4"
+unique_guid = "00000003-0000-4000-8000-000000000003"
+name = ""
+attributes = 0

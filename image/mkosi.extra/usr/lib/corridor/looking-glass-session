@@ -1,0 +1,60 @@
+#!/bin/bash
+# Started by sway under its kiosk user. Follow the lifetime of the input socket
+# so each new VM gets a client attached to its own fresh frame buffer.
+set -eu
+spice=/run/corridor-display/windows.spice
+previous_generation=
+retry_at=0
+retry_delay=1
+viewer=
+stop_viewer() {
+    [[ -n $viewer ]] || return 0
+    kill "$viewer" 2>/dev/null || :
+    # A stuck viewer can keep the unlinked shared frame buffer mapped.
+    local attempt
+    for attempt in {1..10}; do
+        kill -0 "$viewer" 2>/dev/null || break
+        sleep 0.1
+    done
+    kill -KILL "$viewer" 2>/dev/null || :
+    wait "$viewer" 2>/dev/null || :
+    viewer=
+}
+trap stop_viewer EXIT
+trap 'exit 143' TERM
+trap 'exit 130' INT
+
+while :; do
+    if [[ -S $spice && -w $spice ]]; then
+        generation=$(stat -c '%i %z' "$spice" 2>/dev/null || :)
+        shm=/run/corridor-display/windows.shm
+        [[ -f $shm ]] || shm=/dev/kvmfr0
+        if [[ $generation != "$previous_generation" ]]; then
+            previous_generation=$generation
+            retry_at=0
+            retry_delay=1
+        fi
+        if [[ -n $generation && -w $shm && $SECONDS -ge $retry_at ]]; then
+            started=$SECONDS
+            client=/usr/bin/looking-glass-client
+            # The Windows server must match: b8 needs the B8 IDD in the guest.
+            [[ $(cat /var/lib/corridor/looking-glass 2>/dev/null) == b8 && -x ${client}-b8 ]] && client=${client}-b8
+            "$client" "app:shmFile=$shm" \
+                win:appId=corridor-windows win:requestActivation=no \
+                "spice:host=$spice" spice:port=0 spice:clipboard=no spice:audio=no &
+            viewer=$!
+            while kill -0 "$viewer" 2>/dev/null &&
+                [[ $(stat -c '%i %z' "$spice" 2>/dev/null || :) == "$generation" ]]; do
+                sleep 1
+            done
+            stop_viewer
+            # A healthy run or a fresh VM gets a prompt first retry.
+            if ((SECONDS - started >= 30)); then
+                retry_delay=1
+            fi
+            retry_at=$((SECONDS + retry_delay))
+            retry_delay=$((retry_delay < 16 ? retry_delay * 2 : 30))
+        fi
+    fi
+    sleep 1
+done

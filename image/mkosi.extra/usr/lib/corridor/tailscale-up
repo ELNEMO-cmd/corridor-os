@@ -1,0 +1,22 @@
+#!/bin/sh
+set -eu
+export PATH=/usr/bin:/usr/sbin
+
+authkey=/etc/corridor/tailscale.authkey
+hostname=$(cat /etc/hostname)
+
+status=$(tailscale status --json --peers=false)
+backend=$(printf '%s\n' "$status" | jq -er .BackendState)
+case "$backend" in
+    NeedsLogin)
+        [ -s "$authkey" ] || exit 0
+        # Pass only the path and keep any login diagnostics out of the journal.
+        if ! tailscale up --hostname="$hostname" --auth-key="file:$authkey" >/dev/null 2>&1; then
+            echo 'Corridor tailnet enrollment failed' >&2
+            exit 1
+        fi
+        ;;
+    *)
+        tailscale set --hostname="$hostname"
+        ;;
+esac

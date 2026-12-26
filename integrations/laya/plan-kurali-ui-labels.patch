@@ -1,0 +1,113 @@
+--- a/asistan/plan_kurali.py
++++ b/asistan/plan_kurali.py
+@@ -8,6 +8,44 @@
+ DANGER = re.compile(r"\b(?:sil\w*|kapat\w*|kapa|kaldir\w*|formatla\w*|yeniden baslat\w*)\b")
+ AMBIGUOUS = re.compile(r"\b(?:onu|ona|onun|bunu|buna|bunun|sunu|suna|burasini|orayi|orada|digerini|aynisi|eger|yoksa)\b")
+ LOCATION = re.compile(r"^\s*(?:(?:[\w-]+(?: +[\w-]+)*?)(?:['’]| +)(?:taki|teki|daki|deki|ta|te|da|de)\b\s*)+")
++
++
++UI_LABEL = re.compile(
++    r'\b(?P<label>[A-ZÇĞİÖŞÜ][\w-]*(?:[ \t]+[\w-]+)*?)'
++    r'(?=[ \t]+(?:düğmes(?:ine|ini|i)|dugmes(?:ine|ini|i)|'
++    r'buton(?:una|unu|u)|sekmes(?:ine|ini|i)|kutus(?:unu|una|u))\b)',
++)
++UI_CONTEXT = re.compile(
++    r'(?:lutfen|sonra|ardindan|once|ve|simdi|ust|alt|sag|sol|'
++    r'pencere\w*|kutu\w*|bolum\w*|panel\w*|cubuk\w*|icindeki|icinde|uzerindeki)$',
++)
++
++
++def tirnakla_ui_etiketleri(task):
++    """Quote literal UI labels without changing quoted text or window context."""
++    from .goose_loop import ALINTI, norm
++
++    masked = ALINTI.sub(lambda m: ' ' * len(m[0]), task)
++    edits = []
++    for match in UI_LABEL.finditer(masked):
++        words = list(re.finditer(r'[\w-]+', match['label']))
++        start = 0
++        for i, word in enumerate(words):
++            value = word[0]
++            # Lowercase English words are valid inside labels (Enable operand
++            # forwarding). Turkish context and polite prefixes end the label run.
++            if (UI_CONTEXT.fullmatch(norm(value))
++                    or not (value.isascii() or value.isupper())):
++                start = i + 1
++        while start < len(words) and not words[start][0][0].isupper():
++            start += 1
++        if start < len(words):
++            left = match.start('label') + words[start].start()
++            right = match.end('label')
++            edits.append((left, right))
++    for left, right in reversed(edits):
++        task = task[:left] + '"' + task[left:right] + '"' + task[right:]
++    return task
+ 
+ 
+ def masaustu_gorevi(active, target):
+@@ -93,7 +131,7 @@
+             context = location[0].strip()
+         task = clause if location or not context else context + " " + clause
+         if not yasak_eylem(task, rules):
+-            plan.append(dict(gorev=task, mode=mode))
++            plan.append(dict(gorev=tirnakla_ui_etiketleri(task), mode=mode))
+     if not plan:
+         return None
+     if active_desktop != target_desktop:
+--- a/test_goose_screen.py
++++ b/test_goose_screen.py
+@@ -282,6 +282,54 @@
+ 
+ 
+ class RulePlans(unittest.TestCase):
++    def test_unquoted_ui_labels_reach_worker_as_literals(self):
++        from asistan.plan_kurali import kural_plani
++        cases = [
++            ('SHOW PIPELINE dugmesine bas', '"SHOW PIPELINE" dugmesine bas'),
++            ('Enable operand forwarding kutusunu işaretle', '"Enable operand forwarding" kutusunu işaretle'),
++            ('CPU Help butonuna tıkla', '"CPU Help" butonuna tıkla'),
++            ('Reset Program düğmesine bas', '"Reset Program" düğmesine bas'),
++            ('Instruction Pipeline sekmesine tıkla', '"Instruction Pipeline" sekmesine tıkla'),
++            ('SHOW PIPELINE kutusuna tıkla', '"SHOW PIPELINE" kutusuna tıkla'),
++            ('ÖN İZLEME düğmesine bas', '"ÖN İZLEME" düğmesine bas'),
++            ("CPU Simulator'da SHOW PIPELINE düğmesine bas", "CPU Simulator'da \"SHOW PIPELINE\" düğmesine bas"),
++            ('Program Control kutusundaki RESET PROGRAM düğmesine bas', 'Program Control kutusundaki "RESET PROGRAM" düğmesine bas'),
++            ('Lütfen CPU Help düğmesine bas', 'Lütfen "CPU Help" düğmesine bas'),
++            ('Lutfen CPU Help dugmesine bas', 'Lutfen "CPU Help" dugmesine bas'),
++            ('CPU Simulator penceresindeki Enable operand forwarding kutusunu işaretle',
++             'CPU Simulator penceresindeki "Enable operand forwarding" kutusunu işaretle'),
++            ('Üst çubuktaki CPU Help düğmesine tıkla', 'Üst çubuktaki "CPU Help" düğmesine tıkla'),
++        ]
++        for task, expected in cases:
++            with self.subTest(task=task):
++                plan = kural_plani(task, 'windows', 'windows')
++                self.assertIsNotNone(plan)
++                self.assertEqual(plan[0]['gorev'], expected)
++                self.assertEqual(plan[0]['mode'], 'act')
++
++    def test_existing_quotes_payloads_and_lowercase_are_preserved(self):
++        from asistan.plan_kurali import kural_plani, tirnakla_ui_etiketleri
++        for task in [
++            '\"SHOW PIPELINE\" düğmesine bas',
++            '“Enable operand forwarding” kutusunu işaretle',
++            "'CPU Help' sekmesine tıkla",
++            'metin kutusuna tıkla',
++            'CPU değerini oku',
++            'Kutuya "CPU Help düğmesine bas" yaz',
++            'Kutuya "ŞİMDİ, sonra ve kapat" yaz',
++        ]:
++            with self.subTest(task=task):
++                self.assertEqual(tirnakla_ui_etiketleri(task), task)
++                self.assertEqual(kural_plani(task, 'windows', 'windows')[0]['gorev'], task)
++        task = '"CPU Help" düğmesine bas; SHOW PIPELINE sekmesine tıkla'
++        self.assertEqual(tirnakla_ui_etiketleri(task),
++                         '"CPU Help" düğmesine bas; "SHOW PIPELINE" sekmesine tıkla')
++        self.assertEqual(tirnakla_ui_etiketleri(tirnakla_ui_etiketleri(task)),
++                         tirnakla_ui_etiketleri(task))
++        plan = kural_plani('CPU Help düğmesine bas; SHOW PIPELINE sekmesine tıkla', 'windows', 'windows')
++        self.assertEqual([step['gorev'] for step in plan],
++                         ['"CPU Help" düğmesine bas', '"SHOW PIPELINE" sekmesine tıkla'])
++
+     def test_literal_plans(self):
+         from asistan.plan_kurali import kural_plani
+         cases = [

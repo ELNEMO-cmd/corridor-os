@@ -1,0 +1,3 @@
+#!/bin/sh
+set -eu
+exec /usr/lib/corridor/terminal --working-directory "${HOME:?}" -e /usr/bin/claude

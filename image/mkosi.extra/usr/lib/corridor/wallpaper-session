@@ -1,0 +1,3 @@
+#!/bin/sh
+# One session supervisor switches between animated and static backgrounds.
+"${CORRIDOR_ASCII:-/usr/bin/corridor-ascii}" --session || exec /usr/bin/swaybg -c '#101017'

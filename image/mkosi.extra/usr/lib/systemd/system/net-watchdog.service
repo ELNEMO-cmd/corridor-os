@@ -1,0 +1,22 @@
+[Unit]
+Description=Check Corridor uplink, DNS, clock and tailnet
+After=NetworkManager.service systemd-resolved.service systemd-timesyncd.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/lib/corridor/net-watchdog
+TimeoutStartSec=100s
+TimeoutStopSec=5s
+RuntimeDirectory=corridor-net-watchdog
+RuntimeDirectoryMode=0700
+RuntimeDirectoryPreserve=yes
+UMask=0077
+NoNewPrivileges=yes
+ProtectHome=yes
+ProtectSystem=strict
+PrivateTmp=yes
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes

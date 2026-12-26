@@ -1,0 +1,104 @@
+#!/bin/sh
+# Runs inside the image with the build overlay, so the binaries link against the image's own libraries.
+set -eu
+
+# 1. The corridor compiler (Rust, Cargo.lock pinned) -> /usr/bin/corridor, plus the example the selfcheck compiles.
+export CARGO_HOME=/var/tmp/cargo CARGO_TARGET_DIR=/var/tmp/corridor-target
+cargo build --release --locked --manifest-path "$SRCDIR/compiler-rs/Cargo.toml"
+[ "${WITH_TESTS:-1}" = 0 ] || cargo test --release --locked --manifest-path "$SRCDIR/compiler-rs/Cargo.toml"
+cargo build --release --locked --manifest-path "$SRCDIR/corridord/Cargo.toml"
+install -Dm755 "$CARGO_TARGET_DIR/release/corridord" "$DESTDIR/usr/bin/corridord"
+cargo build --release --locked --manifest-path "$SRCDIR/assistant-rs/Cargo.toml"
+[ "${WITH_TESTS:-1}" = 0 ] || cargo test --release --locked --manifest-path "$SRCDIR/assistant-rs/Cargo.toml"
+install -Dm755 "$CARGO_TARGET_DIR/release/corridor-assistant" "$DESTDIR/usr/bin/corridor-assistant"
+install -Dm644 "$SRCDIR/assistant-rs/FREEFALL-LICENSE" "$DESTDIR/usr/share/licenses/corridor-assistant/FREEFALL-LICENSE"
+cargo build --release --locked --manifest-path "$SRCDIR/corridor-ascii/Cargo.toml"
+install -Dm755 "$CARGO_TARGET_DIR/release/corridor-ascii" "$DESTDIR/usr/bin/corridor-ascii"
+install -Dm644 "$SRCDIR/corridor-ascii/THIRD_PARTY_NOTICES.md" "$DESTDIR/usr/share/licenses/corridor-ascii/THIRD_PARTY_NOTICES.md"
+install -Dm755 "$CARGO_TARGET_DIR/release/corridor" "$DESTDIR/usr/bin/corridor"
+install -Dm755 "$SRCDIR/windows/guest.py" "$DESTDIR/usr/bin/corridor-windows-guest"
+# Host UIA bridge for the worker's Windows route (served by corridor-uia.service).
+install -Dm644 "$SRCDIR/integrations/uia/uia_host.py" "$DESTDIR/usr/lib/corridor/uia_host.py"
+install -Dm644 "$SRCDIR/windows/looking-glass-recovery.ps1" "$DESTDIR/usr/share/corridor/windows/looking-glass-recovery.ps1"
+install -Dm644 "$SRCDIR/examples/um5606.toml" "$DESTDIR/usr/share/corridor/examples/um5606.toml"
+install -Dm644 "$SRCDIR/examples/zorin-disk.toml" "$DESTDIR/usr/share/corridor/examples/zorin-disk.toml"
+install -Dm644 "$SRCDIR/tests/fixtures/um5606.json" "$DESTDIR/usr/share/corridor/fixtures/um5606.json"
+
+# 2. virglrenderer with the amdgpu DRM native-context renderer. Fedora builds it on x86_64 without any
+#    drm renderer; same tarball (Fedora lookaside, sha512 from the f45 "sources" file) and same options plus amdgpu.
+v=1.3.0
+sha512=79f229040a0d4a6b96270603dbe111a791a2e542167b8f86524341640c742cec5263214c02138d520ee6e85da6bf95c7c273e86546d2acf53a21b5f6e5203095
+cd /var/tmp
+curl -fsSLo virglrenderer.tar.bz2 \
+    "https://src.fedoraproject.org/repo/pkgs/virglrenderer/virglrenderer-$v.tar.bz2/sha512/$sha512/virglrenderer-$v.tar.bz2"
+echo "$sha512  virglrenderer.tar.bz2" | sha512sum -c -
+rm -rf "virglrenderer-$v" vrbuild
+tar xjf virglrenderer.tar.bz2
+meson setup vrbuild "virglrenderer-$v" --prefix=/usr --libdir=lib64 --libexecdir=libexec --buildtype=release \
+    -Ddrm-renderers=amdgpu-experimental -Dvideo=true -Dvenus=true
+meson compile -C vrbuild
+meson install -C vrbuild --destdir "$DESTDIR"
+# runtime only (overwrites the Fedora package's library and render server)
+rm -rf "$DESTDIR/usr/include" "$DESTDIR/usr/lib64/pkgconfig" "$DESTDIR/usr/lib64/libvirglrenderer.so"
+
+# 3. Looking Glass B7. Stock IVSHMEM works with the signed Fedora kernel.
+lg=$(mktemp -d)
+trap 'rm -rf "$lg"' EXIT
+git clone --depth 1 --branch B7 --recurse-submodules --shallow-submodules \
+    https://github.com/gnif/LookingGlass.git "$lg/source"
+git -C "$lg/source" rev-parse --verify 27fe47cb^{commit} > "$lg/release"
+git -C "$lg/source" rev-parse HEAD | cmp - "$lg/release"
+# Nettle 4 dropped the length argument of the *_digest functions (PureSpice in B7 predates it).
+grep -rlE '(sha1|sha256|md5)_digest\(' "$lg/source/repos/PureSpice/src" |
+    xargs sed -i -E 's/\b(sha1|sha256|md5)_digest\(([^,]+), *[A-Z0-9_]+, */\1_digest(\2, /'
+# Fedora 45's GCC raises new warnings in vendored code; B7 builds with -Werror.
+grep -rl --include=CMakeLists.txt --include='*.cmake' -- '-Werror' "$lg/source" | xargs -r sed -i 's/-Werror\b[^ ")]*//g'
+cmake -S "$lg/source/client" -B "$lg/build" -G Ninja \
+    -DCMAKE_BUILD_TYPE=Release -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
+    -DOPTIMIZE_FOR_NATIVE=OFF -DENABLE_X11=OFF -DENABLE_WAYLAND=ON \
+    -DENABLE_BACKTRACE=OFF -DENABLE_PIPEWIRE=ON -DENABLE_PULSEAUDIO=OFF
+cmake --build "$lg/build"
+install -Dm755 "$lg/build/looking-glass-client" "$DESTDIR/usr/bin/looking-glass-client"
+
+# 3b. Looking Glass B8-rc1 beside B7: B8 is protocol-incompatible, so the session
+# picks one by the owner's choice in /var/lib/corridor/looking-glass (b7 default).
+lg8=$(mktemp -d)
+git clone --depth 1 --branch B8-rc1 --recurse-submodules --shallow-submodules \
+    https://github.com/gnif/LookingGlass.git "$lg8/source"
+git -C "$lg8/source" rev-parse HEAD | grep -qx '1b485305d9267207701d01adbe7907e90bfd6990'
+grep -rl --include=CMakeLists.txt --include='*.cmake' -- '-Werror' "$lg8/source" | xargs -r sed -i 's/-Werror\b[^ ")]*//g'
+cmake -S "$lg8/source/client" -B "$lg8/build" -G Ninja \
+    -DCMAKE_BUILD_TYPE=Release -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
+    -DOPTIMIZE_FOR_NATIVE=OFF -DENABLE_X11=OFF -DENABLE_WAYLAND=ON \
+    -DENABLE_BACKTRACE=OFF -DENABLE_PIPEWIRE=ON -DENABLE_PULSEAUDIO=OFF
+cmake --build "$lg8/build"
+install -Dm755 "$lg8/build/looking-glass-client" "$DESTDIR/usr/bin/looking-glass-client-b8"
+rm -rf "$lg8"
+
+# llmfit (MIT): which local LLMs fit this machine. Pinned release, checked by SHA-256.
+lf=$(mktemp -d)
+curl -fsSL -o "$lf/l.tgz" https://github.com/AlexsJones/llmfit/releases/download/v1.1.22/llmfit-v1.1.22-x86_64-unknown-linux-musl.tar.gz
+echo "c92cafcf4edf214642ea141111e16091cf3c160767f16ea6bbb6d3772f709483  $lf/l.tgz" | sha256sum -c --quiet
+tar xzf "$lf/l.tgz" -C "$lf"
+install -Dm755 "$(find "$lf" -type f -name llmfit | head -1)" "$DESTDIR/usr/bin/llmfit"
+rm -rf "$lf"
+
+# Claude Code (native Linux x86_64): bake the verified binary into the image.
+(
+    claude_version=2.1.332
+    claude_sha256=a2df1f41bb00250992926420d0063f89b127cb81abdd284dbefb80c50ff1d026
+    download=$(mktemp -d)
+    trap 'rm -rf "$download"' EXIT
+    curl -fsSL --retry 3 --proto '=https' --proto-redir '=https' -o "$download/claude" \
+        "https://downloads.claude.ai/claude-code-releases/$claude_version/linux-x64/claude"
+    printf '%s  %s\n' "$claude_sha256" "$download/claude" | sha256sum -c
+    install -Dm755 "$download/claude" "$DESTDIR/usr/lib/claude-code/claude"
+)
+
+# Pinned host desktop apps. The installer verifies SHA-256 before ar/tar extraction,
+# records Debian Depends/desktop paths, and installs root:root 4755 Electron sandboxes.
+python3 "$SRCDIR/image/install-desktop-apps.py" --dest "$DESTDIR"
+install -Dm440 "$SRCDIR/image/workbench.sudoers" \
+    "$DESTDIR/etc/sudoers.d/90-workbench"
+chown 0:0 "$DESTDIR/etc/sudoers.d/90-workbench"
+visudo -cf "$DESTDIR/etc/sudoers.d/90-workbench"
